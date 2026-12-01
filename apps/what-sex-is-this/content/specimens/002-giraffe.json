@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "002",
+  "slug": "giraffe",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Sommelier",
+  "commonName": "Giraffe",
+  "scientificName": "Giraffa spp.",
+  "taxonRank": "genus",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Follow your prospective partner around.",
+      "Wait for them to urinate.",
+      "Carefully sample the imaginary liquid.",
+      "Curl your upper lip like a pretentious wine critic.",
+      "Decide whether it's time to make your move."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm exceptionally tall.",
+  "answer": "Giraffe",
+  "multipleChoice": [
+    "Camel",
+    "Giraffe",
+    "Horse",
+    "Elephant"
+  ],
+  "acceptedAnswers": [
+    "Giraffe"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males investigate female urine to assess reproductive readiness, using a lip-curling response called flehmen.",
+    "facts": [
+      "Males can collect a prospective mate’s urine directly from the stream rather than waiting for it to hit the ground."
+    ],
+    "observation": "A delicate bouquet with strong reproductive notes."
+  },
+  "illustration": {
+    "file": "002-giraffe.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Hart et al. (2023), Flehmen, Osteophagia, and Other Behaviors of Giraffes: Vomeronasal Organ Adaptation. https://pmc.ncbi.nlm.nih.gov/articles/PMC9913868/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

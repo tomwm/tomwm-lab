@@ -1,0 +1,61 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "021",
+  "slug": "albatross",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "The wedding dance",
+  "commonName": "Black-footed albatross",
+  "scientificName": "Phoebastria nigripes",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Face your partner.",
+      "Bow simultaneously.",
+      "Pretend to clack your enormous beaks together.",
+      "Swing your heads from side to side.",
+      "Point dramatically towards the sky.",
+      "Repeat until perfectly synchronised."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm an ocean-going bird known for my enormous wingspan.",
+  "answer": "Albatross",
+  "multipleChoice": [
+    "Albatross",
+    "Pelican",
+    "Seagull",
+    "Heron"
+  ],
+  "acceptedAnswers": [
+    "Albatross",
+    "Black-footed albatross"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Albatrosses use complex, coordinated courtship rituals to establish and maintain pair bonds.",
+    "facts": [],
+    "observation": "Couples who rehearse together stay together."
+  },
+  "illustration": {
+    "file": "021-black-footed-albatross.webp",
+    "status": "delivered"
+  },
+  "sources": [],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "025",
+  "slug": "dandelion",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Go fuck yourself",
+  "commonName": "Dandelion",
+  "scientificName": "Taraxacum spp.",
+  "taxonRank": "genus",
+  "category": "plants",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Look around for a potential partner.",
+      "Decide you don't need one.",
+      "Produce an enormous imaginary fluffy ball of seeds.",
+      "Blow your offspring into the surrounding room."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a yellow flower commonly found growing in lawns.",
+  "answer": "Dandelion",
+  "multipleChoice": [
+    "Daisy",
+    "Daffodil",
+    "Dandelion",
+    "Buttercup"
+  ],
+  "acceptedAnswers": [
+    "Dandelion"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Many dandelion lineages produce seeds without fertilisation through a form of asexual reproduction known as apomixis.",
+    "facts": [
+      "Some lineages reproduce sexually, while others can make seeds without fertilisation."
+    ],
+    "observation": "Independent. Self-sufficient. An absolute menace in the garden."
+  },
+  "illustration": {
+    "file": "025-dandelion.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Tas and van Dijk (1999), Crosses between sexual and apomictic dandelions: the inheritance of apomixis. https://pubmed.ncbi.nlm.nih.gov/10651915/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

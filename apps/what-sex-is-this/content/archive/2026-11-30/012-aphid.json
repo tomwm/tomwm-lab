@@ -1,0 +1,95 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "012",
+  "slug": "aphid",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Self-starter",
+  "commonName": "Aphid",
+  "scientificName": "Aphidoidea",
+  "taxonRank": "superfamily",
+  "category": "insects",
+  "difficulty": "moderate",
+  "themes": [
+    "asexual-reproduction",
+    "parthenogenesis"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Give birth. Without any help.",
+      "Immediately give birth again. Your babies are already pregnant.",
+      "Keep going all summer. You need nobody.",
+      "When autumn comes, look around reluctantly for a man."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "Gardeners hate me. Ladybirds love me.",
+  "answer": "Aphid",
+  "multipleChoice": [
+    "Aphid",
+    "Ladybird",
+    "Woodlouse",
+    "Caterpillar"
+  ],
+  "acceptedAnswers": [
+    "aphid",
+    "aphids",
+    "greenfly",
+    "blackfly",
+    "plant louse",
+    "plant lice"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "fly",
+        "insect",
+        "bug"
+      ],
+      "response": "Small, yes. Smaller."
+    }
+  ],
+  "reveal": {
+    "explanation": "Through spring and summer, many aphids are all female and reproduce without males, giving birth to live clones of themselves. Development is so fast that a daughter can already have embryos growing inside her while still inside her mother. In autumn, males appear and sexual reproduction produces eggs that survive the winter.",
+    "facts": [
+      "Biologists call those stacked pregnancies telescoping generations: a grandmother carrying her granddaughters.",
+      "Some aphid species have lost the sexual stage altogether."
+    ],
+    "observation": "Nobody has ever needed a man less."
+  },
+  "illustration": {
+    "file": "012-aphid.webp",
+    "status": "not-started",
+    "composition": "A large wingless female on a rose stem giving birth to a nymph, with a cutaway inset showing an embryo inside an embryo.",
+    "anatomy": [
+      "Pear-shaped body",
+      "Siphunculi (rear tubes)",
+      "Piercing mouthparts in the stem",
+      "Nested embryos (inset)"
+    ],
+    "behaviour": "Live birth by parthenogenesis; telescoping generations.",
+    "orientation": "portrait",
+    "framing": "Stem diagonal; inset roundel."
+  },
+  "sources": [
+    {
+      "citation": "Dixon, A. F. G. (1998). Aphid Ecology (2nd ed.). London: Chapman & Hall.",
+      "kind": "book",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "who-needs-men",
+    "garden",
+    "british-wildlife"
+  ]
+}

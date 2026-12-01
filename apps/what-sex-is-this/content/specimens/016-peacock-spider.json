@@ -1,0 +1,67 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "016",
+  "slug": "peacock-spider",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Strictly come shagging",
+  "commonName": "Peacock spider",
+  "scientificName": "Maratus spp.",
+  "taxonRank": "genus",
+  "category": "insects",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "maxPerformers": 2,
+    "instructions": [
+      "Raise your arms.",
+      "Wave them rhythmically.",
+      "Wiggle your colourful imaginary backside.",
+      "Perform the most elaborate dance you can manage.",
+      "Wait nervously for the judge's verdict."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a tiny eight-legged animal from Australia.",
+  "answer": "Peacock spider",
+  "multipleChoice": [
+    "Peacock spider",
+    "Scorpion",
+    "Tarantula",
+    "Redback spider"
+  ],
+  "acceptedAnswers": [
+    "Peacock spider"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Male peacock spiders combine colourful abdominal displays, leg movements and vibrations in elaborate courtship performances.",
+    "facts": [
+      "The courtship show includes vibrations travelling through the ground as well as visible dancing."
+    ],
+    "observation": "Ten from Len. Hopefully."
+  },
+  "illustration": {
+    "file": "016-peacock-spider.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Girard, Kasumovic and Elias (2011), Multi-Modal Courtship in the Peacock Spider, Maratus volans. https://pmc.ncbi.nlm.nih.gov/articles/PMC3181266/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

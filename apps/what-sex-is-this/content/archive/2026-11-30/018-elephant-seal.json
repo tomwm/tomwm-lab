@@ -1,0 +1,102 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "018",
+  "slug": "elephant-seal",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Beach body",
+  "commonName": "Northern elephant seal",
+  "scientificName": "Mirounga angustirostris",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [
+    "sexual-competition",
+    "harem"
+  ],
+  "performance": {
+    "performers": 3,
+    "instructions": [
+      "Performer 1: you're enormous. Inflate your nose, rear up and bellow.",
+      "Lumber around guarding the others, who are lounging on a beach.",
+      "Performer 2: challenge him. Rear up, chest to chest, bellowing.",
+      "Whoever loses slinks off to the edge of the beach and sulks.",
+      "Everyone else: lie about, flicking sand over yourselves."
+    ],
+    "restrictions": [
+      "Chest to chest means an inch apart."
+    ]
+  },
+  "alternativePerformance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: you're enormous. Inflate your nose, rear up and bellow over your invisible harem.",
+      "Performer 2: challenge him. Rear up, chest to chest, bellowing.",
+      "Whoever loses slinks off to the edge of the beach and sulks."
+    ]
+  },
+  "clue": "I'm a mammal, and I spend most of the year far out at sea.",
+  "answer": "Elephant seal",
+  "multipleChoice": [
+    "Elephant seal",
+    "Walrus",
+    "Sea lion",
+    "Manatee"
+  ],
+  "acceptedAnswers": [
+    "elephant seal",
+    "elephant seals",
+    "seal",
+    "seals",
+    "sea elephant",
+    "mirounga"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "walrus",
+        "sea lion"
+      ],
+      "response": "Warmer. Bigger nose."
+    }
+  ],
+  "reveal": {
+    "explanation": "On breeding beaches, male elephant seals fight for control of groups of females, rearing up and slamming into each other. A dominant \"beachmaster\" may guard dozens of females. Most males never get to mate at all.",
+    "facts": [
+      "Adult males can weigh around two tonnes, several times as much as females.",
+      "The inflatable nose works as a resonating chamber, making the male's threat call louder."
+    ],
+    "observation": "Peak masculinity: shouting at other men on a beach."
+  },
+  "illustration": {
+    "file": "018-elephant-seal.webp",
+    "status": "not-started",
+    "composition": "Two bulls rearing chest to chest at the waterline, with females resting in the background.",
+    "anatomy": [
+      "Proboscis (inflatable nose)",
+      "Scarred chest shield",
+      "Clear size difference between bull and female"
+    ],
+    "behaviour": "Male-male competition on a breeding beach.",
+    "orientation": "portrait",
+    "framing": "Bulls dominate the centre; beach line low."
+  },
+  "sources": [
+    {
+      "citation": "Le Boeuf, B. J. (1974). Male–male competition and reproductive success in elephant seals. American Zoologist, 14, 163–176.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "battle-of-the-sexes",
+    "marine-mammals"
+  ]
+}

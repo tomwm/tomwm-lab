@@ -1,0 +1,110 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "005",
+  "slug": "bee-orchid",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Catfished",
+  "commonName": "Bee orchid",
+  "scientificName": "Ophrys apifera",
+  "taxonRank": "species",
+  "category": "plants",
+  "difficulty": "moderate",
+  "themes": [
+    "deception",
+    "pollination"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: stand very still and look as much like an attractive lady bee as you can.",
+      "Performer 2: you're a male bee. Fly in. You are smitten.",
+      "Try your luck. Fail. Get something stuck to your head.",
+      "Fly off, embarrassed, straight into another performer 1."
+    ],
+    "restrictions": [
+      "Performer 1 never moves. No contact."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "You'll find me growing wild on British grassland in early summer.",
+  "answer": "Bee orchid",
+  "multipleChoice": [
+    "Bee orchid",
+    "Honeysuckle",
+    "Lavender",
+    "Foxglove"
+  ],
+  "acceptedAnswers": [
+    "bee orchid",
+    "orchid",
+    "orchids",
+    "ophrys",
+    "bee orchids"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "bee",
+        "bees",
+        "bumblebee",
+        "honeybee",
+        "wasp"
+      ],
+      "response": "The bee is the victim here. Who's doing the fooling?"
+    },
+    {
+      "match": [
+        "flower",
+        "plant"
+      ],
+      "response": "Getting warmer. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "Many orchids in the genus Ophrys grow flowers that look, feel and smell like a female insect. Males try to mate with them and fly off with packets of pollen glued to their heads, to be fooled again at the next flower. The bee orchid has the costume, but in Britain it mostly skips the con and pollinates itself.",
+    "facts": [
+      "Some Ophrys orchids produce chemical copies of a female insect's sex pheromone.",
+      "Darwin was puzzled by the bee orchid's self-pollination and wrote about it in his 1862 book on orchids."
+    ],
+    "observation": "Even the honeytrap has given up dating."
+  },
+  "illustration": {
+    "file": "005-bee-orchid.webp",
+    "status": "not-started",
+    "composition": "A botanical plate of a flowering bee orchid stem with three or four flowers, plus an enlarged single flower and a detached pollinium.",
+    "anatomy": [
+      "Pink sepals",
+      "Furry brown labellum with yellow markings resembling a bee",
+      "Pollinia on their stalks",
+      "Basal leaves"
+    ],
+    "behaviour": "Sexual mimicry in flower form. No bee required.",
+    "orientation": "portrait",
+    "framing": "Classic herbarium layout: full stem centre, details around it."
+  },
+  "sources": [
+    {
+      "citation": "Darwin, C. (1862). On the Various Contrivances by which British and Foreign Orchids are Fertilised by Insects. London: John Murray.",
+      "kind": "book",
+      "status": "to-check"
+    },
+    {
+      "citation": "Schiestl, F. P., Ayasse, M., Paulus, H. F., Löfstedt, C., Hansson, B. S., Ibarra, F. & Francke, W. (1999). Orchid pollination by sexual swindle. Nature, 399, 421–422.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "deception",
+    "british-wildlife",
+    "plants"
+  ]
+}

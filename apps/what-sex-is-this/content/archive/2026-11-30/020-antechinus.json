@@ -1,0 +1,102 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "020",
+  "slug": "antechinus",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Live fast, die young",
+  "commonName": "Antechinus",
+  "scientificName": "Antechinus",
+  "taxonRank": "genus",
+  "category": "mammals",
+  "difficulty": "obscure",
+  "themes": [
+    "fatal-mating",
+    "semelparity"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "You have two weeks to live, and you know it.",
+      "Spend them looking for partners. Lots of them.",
+      "Each date lasts about twelve hours. Look exhausted.",
+      "Your fur falls out. Your body starts giving up.",
+      "Die. Happy-ish."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a small Australian marsupial that looks a lot like a mouse.",
+  "answer": "Antechinus",
+  "multipleChoice": [
+    "Antechinus",
+    "Sugar glider",
+    "Bandicoot",
+    "Bilby"
+  ],
+  "acceptedAnswers": [
+    "antechinus",
+    "antechinuses",
+    "antechini",
+    "marsupial mouse",
+    "broad footed marsupial mouse"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "mouse",
+        "rat",
+        "shrew",
+        "vole"
+      ],
+      "response": "Looks like one. Isn't one."
+    },
+    {
+      "match": [
+        "marsupial"
+      ],
+      "response": "Marsupial, yes. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "Male antechinuses live for about a year and get one breeding season. For a couple of weeks they mate frantically, in sessions that can last many hours. Stress hormones surge, their immune systems collapse, and every male dies, usually before his offspring are born.",
+    "facts": [
+      "Researchers think intense competition between males' sperm drove this all-or-nothing strategy.",
+      "The females often survive to breed again the following year."
+    ],
+    "observation": "There's going out on a high, and there's this."
+  },
+  "illustration": {
+    "file": "020-antechinus.webp",
+    "status": "not-started",
+    "composition": "A small brown marsupial on a fallen eucalyptus log, drawn in profile with a smaller inset of a tired, patchy-furred male late in the season.",
+    "anatomy": [
+      "Pointed snout",
+      "Large ears",
+      "Broad hind feet",
+      "No prominent pouch in most species (just folds of skin)"
+    ],
+    "behaviour": "Suicidal reproduction, shown by the before-and-after condition of the male.",
+    "orientation": "portrait",
+    "framing": "Main figure centre; inset roundel lower corner."
+  },
+  "sources": [
+    {
+      "citation": "Fisher, D. O., Dickman, C. R., Jones, M. E. & Blomberg, S. P. (2013). Sperm competition drives the evolution of suicidal reproduction in mammals. PNAS, 110, 17910–17914.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "fatal-attraction",
+    "australia",
+    "endurance"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "033",
+  "slug": "cuckoo-pint",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "You can check out tomorrow",
+  "commonName": "Cuckoo-pint",
+  "scientificName": "Arum maculatum",
+  "taxonRank": "species",
+  "category": "plants",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Stand rooted to the spot and put on your most alluring rotten smell.",
+      "Open an imaginary entrance and beckon a few tiny flying visitors inside.",
+      "Mime a one-way trap closing behind them, then settle in for the night.",
+      "In the morning, shake imaginary pollen over the trapped guests, open the exit and send them off to your next imaginary flower.",
+      "Do not touch anyone, trap anyone for real or remove clothes."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I am a British woodland plant with arrow-shaped leaves and a club inside a pale green hood.",
+  "answer": "Cuckoo-pint",
+  "multipleChoice": [
+    "Cuckoo-pint",
+    "Foxglove",
+    "Lily of the valley",
+    "Lily pad"
+  ],
+  "acceptedAnswers": [
+    "Cuckoo-pint",
+    "Cuckoo pint",
+    "Lords-and-ladies",
+    "Lords and ladies",
+    "Willy lily",
+    "Arum maculatum"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Cuckoo-pint attracts small flies, especially moth flies, with a dung-like scent and traps them overnight in a chamber at the base of its flower spike. Pollen brought from another plant can reach the female flowers first. In the later male phase, fresh pollen dusts the visitors; the trapping structures wither and the flies escape to carry pollen elsewhere. It is a pollination trap, not a carnivorous meal.",
+    "facts": [
+      "The apparent single bloom contains separate male and female flowers on one spike.",
+      "The female flowers are receptive before the same spike releases its own pollen."
+    ],
+    "observation": "An overnight stay with compulsory checkout duties."
+  },
+  "illustration": {
+    "file": "033-cuckoo-pint.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Laina et al. (2022), Local Insect Availability Partly Explains Geographical Differences in Floral Visitor Assemblages of Arum maculatum, Frontiers in Plant Science: brood-site deception, protogyny and overnight trapping. https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2022.838391/full",
+      "status": "to-check"
+    },
+    {
+      "citation": "Antennae of psychodid and sphaerocerid flies respond to a high variety of floral scent compounds of deceptive Arum maculatum (2022), Scientific Reports: flies trapped overnight and released after pollen dusting. https://doi.org/10.1038/s41598-022-08196-y",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked Arum maculatum identity, dung-like scent, small fly pollinators, overnight trap and female-before-male phases against the Frontiers study and the Scientific Reports account. Release is described as the next-day phase, not a fixed morning hour for all plants. Kept this about sexual cross-pollination rather than selfing or cloning; the plant does not eat its visitors. New artwork shows intact flowering spathe, spadix and small flies; final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

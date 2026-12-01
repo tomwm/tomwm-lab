@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "014",
+  "slug": "nursery-web-spider",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "It's the thought that counts",
+  "commonName": "Nursery web spider",
+  "scientificName": "Pisaura mirabilis",
+  "taxonRank": "species",
+  "category": "insects",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Find something completely worthless.",
+      "Wrap it beautifully.",
+      "Present it to your date.",
+      "Look increasingly nervous as they begin unwrapping it."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I have eight legs.",
+  "answer": "Nursery web spider",
+  "multipleChoice": [
+    "Scorpion",
+    "Nursery web spider",
+    "Tick",
+    "Harvestman"
+  ],
+  "acceptedAnswers": [
+    "Nursery web spider",
+    "spider"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males offer silk-wrapped gifts to females. Although these often contain food, some males conceal worthless items inside instead.",
+    "facts": [
+      "A beautifully wrapped courtship gift can conceal an empty insect husk instead of a meal."
+    ],
+    "observation": "Never underestimate the importance of packaging."
+  },
+  "illustration": {
+    "file": "014-nursery-web-spider.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Albo et al. (2011), Worthless donations: male deception and female counter play in a nuptial gift-giving spider. https://pmc.ncbi.nlm.nih.gov/articles/PMC3228764/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

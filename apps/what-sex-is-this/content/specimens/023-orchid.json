@@ -1,0 +1,74 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "023",
+  "slug": "orchid",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "All dressed up and nobody coming",
+  "commonName": "Bee orchid",
+  "scientificName": "Ophrys apifera",
+  "taxonRank": "species",
+  "category": "plants",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Pose as an irresistible female insect while keeping your feet rooted to the spot.",
+      "Check for admirers.",
+      "Wait.",
+      "Check again, increasingly offended.",
+      "Give up, bend an imaginary pollen parcel from above your head onto your own waiting flower, and look smugly satisfied.",
+      "Everything stays imaginary and your clothes stay on."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "My flower resembles a fuzzy female insect, but in Britain I usually handle pollination myself.",
+  "answer": "Orchid",
+  "multipleChoice": [
+    "Orchid",
+    "Rose",
+    "Tulip",
+    "Sunflower"
+  ],
+  "acceptedAnswers": [
+    "Orchid",
+    "Bee orchid",
+    "bee orchid"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "The bee orchid’s furry-looking lip resembles a female bee. In Britain, however, Ophrys apifera mainly self-pollinates: its own pollen reaches its stigma without a visiting bee. It still makes the insect-like costume, then sorts itself out; this is self-pollination, with fertilisation, rather than the dandelion’s seed-making without fertilisation.",
+    "facts": [
+      "The apparent insect is a modified petal called the labellum.",
+      "In British plants, pollen can reach the stigma without an insect carrying it there."
+    ],
+    "observation": "Dressed as a bee. The bees stopped coming, so it sorted itself out."
+  },
+  "illustration": {
+    "file": "023-orchid.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Royal Botanic Gardens, Kew (2024), Sneaky orchids and their pollination tricks: insect-like labellum and UK self-pollination. https://www.kew.org/read-and-watch/orchid-pollination-tricks",
+      "status": "to-check"
+    },
+    {
+      "citation": "Kew, Plants of the World Online, Ophrys apifera: thread-like pollinia stalks and self-pollination. https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A647746-1/general-information",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked the insect-like labellum and UK self-pollination against Kew’s account, and pollinia movement against its Plants of the World Online entry. The bees-stopped-coming observation is a joke about missing admirers, not evidence of a historical bee disappearance or the evolution of selfing. Distinguished self-pollination from apomixis; removed the acted pollinator visit. Existing pollinia-detail artwork remains suitable. Final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

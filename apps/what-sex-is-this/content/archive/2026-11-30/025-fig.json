@@ -1,0 +1,113 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "025",
+  "slug": "fig",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "A complicated relationship",
+  "commonName": "Fig",
+  "scientificName": "Ficus",
+  "taxonRank": "genus",
+  "category": "plants",
+  "difficulty": "obscure",
+  "themes": [
+    "pollination",
+    "mutualism"
+  ],
+  "performance": {
+    "performers": 3,
+    "instructions": [
+      "Performer 1: you're a small, round, closed room with one tiny door.",
+      "Performer 2: squeeze in through the door. It tears off your wings on the way. Lay eggs. Die inside.",
+      "Performer 3: hatch inside the room. Find a girl, then dig her an exit.",
+      "Performer 3: never see daylight. Die inside."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: you're a small, round, closed room with one tiny door.",
+      "Performer 2: squeeze in through the door. It tears off your wings on the way.",
+      "Lay eggs. Die inside.",
+      "Performer 1: digest them. Quietly."
+    ]
+  },
+  "clue": "There's a good chance you've eaten my fruit.",
+  "answer": "Fig",
+  "multipleChoice": [
+    "Fig",
+    "Pomegranate",
+    "Date palm",
+    "Olive"
+  ],
+  "acceptedAnswers": [
+    "fig",
+    "figs",
+    "fig tree",
+    "fig wasp",
+    "fig wasps",
+    "ficus"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "wasp",
+        "wasps"
+      ],
+      "response": "Warm. Where does the wasp live?"
+    },
+    {
+      "match": [
+        "tree",
+        "fruit"
+      ],
+      "response": "Getting warm. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "A fig is not really a fruit but an enclosed cluster of tiny flowers. Figs are pollinated by tiny wasps that squeeze in through a narrow opening, often losing their wings on the way. Inside, the female pollinates the flowers, lays eggs and dies. Her wingless sons mate with their sisters, chew exit holes, and die without ever leaving.",
+    "facts": [
+      "Many fig species have their own dedicated species of pollinating wasp.",
+      "Many cultivated figs develop without pollination, so not every fig you eat has a wasp story."
+    ],
+    "observation": "Next time you're offered a fig roll, think about it."
+  },
+  "illustration": {
+    "file": "025-fig.webp",
+    "status": "not-started",
+    "composition": "A fig cut in half showing the inner flowers, with an enlarged female fig wasp and a wingless male wasp drawn beside it.",
+    "anatomy": [
+      "Ostiole (the opening)",
+      "Inner florets",
+      "Winged female wasp",
+      "Wingless, pale male wasp"
+    ],
+    "behaviour": "Fig–wasp mutualism.",
+    "orientation": "portrait",
+    "framing": "Halved fig centred; wasps as enlarged figures with scale bars."
+  },
+  "sources": [
+    {
+      "citation": "Janzen, D. H. (1979). How to be a fig. Annual Review of Ecology and Systematics, 10, 13–51.",
+      "kind": "paper",
+      "status": "to-check"
+    },
+    {
+      "citation": "Weiblen, G. D. (2002). How to be a fig wasp. Annual Review of Entomology, 47, 299–330.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "plants",
+    "fatal-attraction"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "017",
+  "slug": "burying-beetle",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Love at first corpse",
+  "commonName": "Burying beetle",
+  "scientificName": "Nicrophorus spp.",
+  "taxonRank": "genus",
+  "category": "insects",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Both of you discover the same imaginary small dead animal.",
+      "Smell it appreciatively, then mime driving off imaginary rivals.",
+      "Step onto separate edges of the imaginary carcass and turn towards each other.",
+      "Mime an enthusiastic romantic encounter from a safe distance, then proudly gesture at your deeply questionable love nest.",
+      "No touching, mounting another performer or removing clothes."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm an insect named after my unusual approach to funerals.",
+  "answer": "Burying beetle",
+  "multipleChoice": [
+    "Dung beetle",
+    "Burying beetle",
+    "Cockroach",
+    "Earwig"
+  ],
+  "acceptedAnswers": [
+    "Burying beetle",
+    "carrion beetle"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Burying beetles compete to claim small animal carcasses, and a successful male and female can mate on the carcass they control. In studied Nicrophorus vespilloides, a male that finds carrion can release a sex pheromone to attract a female. The dead animal is a mating venue as well as a resource for reproduction.",
+    "facts": [
+      "A male that finds a carcass before a female can advertise with a sex pheromone.",
+      "In studied Nicrophorus vespilloides, males can mate both on carcasses and away from them."
+    ],
+    "observation": "The accommodation was dead cheap."
+  },
+  "illustration": {
+    "file": "017-burying-beetle.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "House et al. (2007), Sperm competition, alternative mating tactics and context-dependent fertilization success in the burying beetle, Nicrophorus vespilloides. https://pmc.ncbi.nlm.nih.gov/articles/PMC2176180/",
+      "status": "to-check"
+    },
+    {
+      "citation": "The effect of size and sex ratio experiences on reproductive competition in Nicrophorus vespilloides burying beetles in the wild (2016). https://pmc.ncbi.nlm.nih.gov/articles/PMC4785605/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked on-carcass mating, male–male competition and pheromone attraction against House et al. (2007) and the cited field study. Evidence is especially strong for N. vespilloides; the genus-level reveal identifies this example rather than universalising every detail. Nursery preparation replaced by mating on a claimed carcass. Existing carcass-preparation image retained within the five-image scope and does not itself show mating. Final scientific and artwork review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

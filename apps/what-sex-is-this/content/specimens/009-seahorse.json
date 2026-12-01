@@ -1,0 +1,71 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "009",
+  "slug": "seahorse",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Same dance, special delivery",
+  "commonName": "Seahorse",
+  "scientificName": "Hippocampus spp.",
+  "taxonRank": "genus",
+  "category": "marine",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Face each other at a comfortable distance and perform a slow, synchronised morning dance.",
+      "Repeat your greeting as though several days have passed.",
+      "On the final dance, rise onto tiptoes together.",
+      "One performer mimes sending a batch of eggs across the gap; the male mimes receiving them into an imaginary pouch on his lower front.",
+      "Finish at the handover, with no touching or clothes removed."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I swim upright and have a curled tail.",
+  "answer": "Seahorse",
+  "multipleChoice": [
+    "Seahorse",
+    "Dolphin",
+    "Penguin",
+    "Clownfish"
+  ],
+  "acceptedAnswers": [
+    "Seahorse"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "In some seahorse species, established pairs greet each other daily with coordinated courtship movements. At mating, the female transfers eggs through her ovipositor into the male’s brood pouch, where fertilisation occurs. The handover is the mating event; the daily greeting is not itself an egg transfer.",
+    "facts": [
+      "Some established pairs reinforce their bond with a daily morning greeting dance.",
+      "The female delivers her eggs through a small opening into the male’s brood pouch."
+    ],
+    "observation": "A standing morning appointment, followed by one very personal delivery."
+  },
+  "illustration": {
+    "file": "009-seahorse.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Marine Biological Association, MarLIN, Short snouted seahorse: daily pair greetings, courtship and egg transfer. https://www.marlin.ac.uk/species/detail/1788",
+      "status": "to-check"
+    },
+    {
+      "citation": "When more is not merrier: Using wild population dynamics to understand the effect of density on ex situ seahorse mating behaviors (2019): copulatory rise and egg transfer. https://pmc.ncbi.nlm.nih.gov/articles/PMC6605648/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked daily pair greetings and ovipositor-to-pouch transfer against the Marine Biological Association’s MarLIN account and copulatory-rise observations in the cited 2019 study. Wording says some species rather than all Hippocampus; daily greeting is distinguished from mating. Pregnancy and birth removed from the mime and reveal. Existing image retained within the requested five-image scope but still depicts newborns, so artwork alignment is unresolved. Final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

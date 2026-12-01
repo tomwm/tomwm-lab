@@ -1,0 +1,91 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "028",
+  "slug": "surinam-toad",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Skin in the game",
+  "commonName": "Surinam toad",
+  "scientificName": "Pipa pipa",
+  "taxonRank": "species",
+  "category": "reptiles",
+  "difficulty": "obscure",
+  "themes": [
+    "parental",
+    "unusual-strategy"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Both: do slow-motion somersaults together, underwater.",
+      "Performer 1: spread eggs carefully across performer 2's back.",
+      "Performer 2: feel the eggs sink into your skin, which grows over them.",
+      "Wait for months, looking itchy.",
+      "Babies burst out of your back, fully formed. Look relieved."
+    ],
+    "restrictions": [
+      "All mimed. No contact."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a very flat amphibian from South American rivers.",
+  "answer": "Surinam toad",
+  "multipleChoice": [
+    "Surinam toad",
+    "Axolotl",
+    "Cane toad",
+    "Darwin's frog"
+  ],
+  "acceptedAnswers": [
+    "surinam toad",
+    "suriname toad",
+    "surinam toads",
+    "pipa",
+    "pipa pipa",
+    "star fingered toad"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "toad",
+        "frog",
+        "amphibian"
+      ],
+      "response": "Right idea. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "Surinam toads mate in the water, turning a series of loops while the eggs are released and fertilised and land on the female's back. Her skin swells around them until each egg sits in its own pocket. Months later, fully formed toadlets push their way out of her back.",
+    "facts": [
+      "There is no free-swimming tadpole stage: the young develop entirely inside their pockets.",
+      "Surinam toads are almost completely flat, a little like a leaf."
+    ],
+    "observation": "The trypophobe's nightmare, and possibly yours."
+  },
+  "illustration": {
+    "file": "028-surinam-toad.webp",
+    "status": "not-started",
+    "composition": "A flat female Surinam toad in dorsal view, with the honeycomb of egg pockets on her back and one toadlet emerging.",
+    "anatomy": [
+      "Flat body and triangular head",
+      "Tiny eyes",
+      "Star-tipped fingers",
+      "Egg pockets embedded in the skin"
+    ],
+    "behaviour": "Young developing in the mother's back.",
+    "orientation": "portrait",
+    "framing": "Dorsal specimen view centred, like a museum preparation."
+  },
+  "sources": [],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Primary source still needed for the breeding description."
+  },
+  "packs": [
+    "core",
+    "parenting",
+    "south-america"
+  ]
+}

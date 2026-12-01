@@ -16,6 +16,7 @@
     { "source": "/isobars/:path*",               "destination": "/isobars/index.html" },
     { "source": "/dfal/:path*",                  "destination": "/dfal/index.html" },
     { "source": "/brother32/:path*",             "destination": "/brother32/index.html" },
+    { "source": "/what-sex-is-this/:path*",      "destination": "/what-sex-is-this/index.html" },
     { "source": "/morgan-map/api/:path*",        "destination": "https://morgan-map.vercel.app/api/:path*" },
     { "source": "/morgan-map/:path*",            "destination": "https://morgan-map.vercel.app/:path*" },
     { "source": "/morgan-map",                   "destination": "https://morgan-map.vercel.app" },

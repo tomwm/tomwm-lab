@@ -1,0 +1,61 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "022",
+  "slug": "peacock",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Full peacock mode",
+  "commonName": "Indian peafowl",
+  "scientificName": "Pavo cristatus",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Find an audience.",
+      "Unfold an enormous imaginary fan behind your backside.",
+      "Turn slowly.",
+      "Shake everything you've got.",
+      "Look offended if nobody seems impressed."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm famous for having hundreds of apparent eyes on my feathers.",
+  "answer": "Peacock",
+  "multipleChoice": [
+    "Turkey",
+    "Peacock",
+    "Pheasant",
+    "Ostrich"
+  ],
+  "acceptedAnswers": [
+    "Peacock",
+    "Indian peafowl",
+    "peafowl"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males display their elongated, eyespot-covered upper tail coverts and vibrate their magnificent trains during courtship.",
+    "facts": [],
+    "observation": "Subtlety is for the unattractive."
+  },
+  "illustration": {
+    "file": "022-indian-peafowl.webp",
+    "status": "delivered"
+  },
+  "sources": [],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

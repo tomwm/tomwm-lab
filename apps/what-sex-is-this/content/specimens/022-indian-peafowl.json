@@ -1,0 +1,72 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "022",
+  "slug": "indian-peafowl",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "An audience with my backside",
+  "commonName": "Indian peafowl",
+  "scientificName": "Pavo cristatus",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Find an audience.",
+      "Unfold an enormous imaginary fan behind your backside.",
+      "Turn slowly.",
+      "Shake everything you've got.",
+      "Look offended if nobody seems impressed."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I am a large, ground-dwelling bird native to South Asia, and males make conspicuous courtship displays.",
+  "answer": "Peacock",
+  "multipleChoice": [
+    "Turkey",
+    "Peacock",
+    "Pheasant",
+    "Ostrich"
+  ],
+  "acceptedAnswers": [
+    "Peacock",
+    "Indian peafowl",
+    "peafowl"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males display their elongated, eyespot-covered upper tail coverts and vibrate their magnificent trains during courtship.",
+    "facts": [
+      "During train-rattling, the eyespots can remain almost still while the surrounding feathers vibrate."
+    ],
+    "observation": "Subtlety is for the unattractive."
+  },
+  "illustration": {
+    "file": "022-indian-peafowl.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Smithsonian National Zoo, Common peafowl: native range in South Asia. https://nationalzoo.si.edu/animals/common-peafowl",
+      "status": "to-check"
+    },
+    {
+      "citation": "Dakin et al. (2016), Biomechanics of the Peacock’s Display: How Feather Structure and Resonance Influence Multimodal Signaling. https://pmc.ncbi.nlm.nih.gov/articles/PMC4847759/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked train-rattling, upper-tail-covert display and relatively stable eyespots against Dakin et al. (2016). Checked native range against Smithsonian’s species account. Replaced the answer-bearing title and the eyespot clue; scanned title, clue and instructions against all accepted answers. The original reveal and mime are retained. Final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "015",
+  "slug": "giraffe",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Taste test",
+  "commonName": "Giraffe",
+  "scientificName": "Giraffa camelopardalis",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [
+    "courtship",
+    "chemical-signalling"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: stand tall and aloof. Very tall.",
+      "Performer 2: nudge performer 1 politely from behind until they pee.",
+      "Performer 2: taste it. Thoughtfully.",
+      "Curl your top lip right up and hold it there, like a wine critic.",
+      "Decide whether it's worth your while."
+    ],
+    "restrictions": [
+      "Mime the nudge. No contact."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I live on the African savannah, and my tongue is dark purple.",
+  "answer": "Giraffe",
+  "multipleChoice": [
+    "Giraffe",
+    "Zebra",
+    "Rhinoceros",
+    "Elephant"
+  ],
+  "acceptedAnswers": [
+    "giraffe",
+    "giraffes",
+    "giraffa"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "camel",
+        "llama",
+        "okapi"
+      ],
+      "response": "Warmer. Taller."
+    }
+  ],
+  "reveal": {
+    "explanation": "A male giraffe checks whether a female is ready to mate by nudging her until she urinates, then tasting it. He curls back his upper lip in the flehmen response, which helps draw scent molecules towards a specialised organ in the roof of his mouth.",
+    "facts": [
+      "Male giraffes compete by \"necking\": swinging their necks to club rivals with their heads.",
+      "Giraffes give birth standing up, so a newborn's first experience is a drop of well over a metre."
+    ],
+    "observation": "Nothing says romance like a urine sample."
+  },
+  "illustration": {
+    "file": "015-giraffe.webp",
+    "status": "not-started",
+    "composition": "A male giraffe beside a female, head lowered, upper lip curled in flehmen, on a sparse savannah ground line.",
+    "anatomy": [
+      "Ossicones (tufted in the female, bald-topped in the male)",
+      "Accurate coat pattern for one named subspecies",
+      "Flehmen lip curl"
+    ],
+    "behaviour": "Testing reproductive readiness.",
+    "orientation": "portrait",
+    "framing": "Both animals full length; the plate's height used for the necks."
+  },
+  "sources": [
+    {
+      "citation": "Dagg, A. I. (2014). Giraffe: Biology, Behaviour and Conservation. Cambridge: Cambridge University Press.",
+      "kind": "book",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "safari",
+    "bodily-fluids"
+  ]
+}

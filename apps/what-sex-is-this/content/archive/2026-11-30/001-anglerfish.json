@@ -1,0 +1,108 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "001",
+  "slug": "anglerfish",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "The clingy boyfriend",
+  "commonName": "Deep-sea anglerfish",
+  "scientificName": "Ceratioidei",
+  "taxonRank": "suborder",
+  "category": "marine",
+  "difficulty": "moderate",
+  "themes": [
+    "sexual-parasitism",
+    "unusual-strategy"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Find a partner considerably larger than you.",
+      "Pretend to bite them.",
+      "Attach yourself to them. Permanently.",
+      "Gradually give up all hope of an independent existence.",
+      "Large partner: carry on with your life as if nothing has happened."
+    ],
+    "restrictions": [
+      "Mime the bite. Stay a polite inch apart."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I live where sunlight never reaches.",
+  "answer": "Anglerfish",
+  "multipleChoice": [
+    "Anglerfish",
+    "Lamprey",
+    "Remora",
+    "Gulper eel"
+  ],
+  "acceptedAnswers": [
+    "anglerfish",
+    "angler fish",
+    "angler",
+    "deep sea anglerfish",
+    "deep-sea angler",
+    "ceratioid",
+    "sea devil"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "fish",
+        "deep sea fish"
+      ],
+      "response": "Fish, yes. Which one?"
+    },
+    {
+      "match": [
+        "monkfish"
+      ],
+      "response": "Right family. Wrong neighbourhood. Go deeper."
+    }
+  ],
+  "reveal": {
+    "explanation": "In several families of deep-sea anglerfish, the tiny male finds a female by smell, bites into her and never lets go. Their tissues fuse and they come to share a blood supply. He becomes, in effect, a sperm-producing appendage she carries around for the rest of her life.",
+    "facts": [
+      "Some females have been found carrying several permanently attached males at once.",
+      "To make the merger possible, some species appear to have lost parts of the immune system that would normally reject foreign tissue."
+    ],
+    "observation": "And you thought your ex was clingy."
+  },
+  "illustration": {
+    "file": "001-anglerfish.webp",
+    "status": "not-started",
+    "composition": "A large female ceratioid anglerfish in three-quarter side view against an ivory ground, with one or two tiny males fused to her underside, plus an inset detail of the attachment point.",
+    "anatomy": [
+      "Female's illicium (fishing rod) and luminous esca (lure)",
+      "Large mouth with needle-like teeth",
+      "Males drawn at true relative scale: a small fraction of the female's length",
+      "Male fused by the jaws to the female's skin"
+    ],
+    "behaviour": "Permanent sexual parasitism: the male attached for life.",
+    "orientation": "portrait",
+    "framing": "Female fills the upper two-thirds; inset roundel of the attachment lower right."
+  },
+  "sources": [
+    {
+      "citation": "Pietsch, T. W. (2005). Dimorphism, parasitism, and sex revisited: modes of reproduction among deep-sea ceratioid anglerfishes (Teleostei: Lophiiformes). Ichthyological Research, 52, 207–236.",
+      "kind": "paper",
+      "status": "to-check"
+    },
+    {
+      "citation": "Swann, J. B., Holland, S. J., Petersen, M., Pietsch, T. W. & Boehm, T. (2020). The immunogenetics of sexual parasitism. Science, 369, 1608–1615.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "deep-sea",
+    "terrible-relationships"
+  ]
+}

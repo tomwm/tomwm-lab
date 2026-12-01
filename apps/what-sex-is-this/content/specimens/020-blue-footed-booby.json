@@ -1,0 +1,71 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "020",
+  "slug": "blue-footed-booby",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Nice shoes",
+  "commonName": "Blue-footed booby",
+  "scientificName": "Sula nebouxii",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "maxPerformers": 2,
+    "instructions": [
+      "Show off your magnificent feet.",
+      "Lift one slowly, then the other.",
+      "Strut around like you're on a catwalk.",
+      "Make absolutely certain your date has noticed your footwear."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a seabird with bright blue feet.",
+  "answer": "Blue-footed booby",
+  "multipleChoice": [
+    "Puffin",
+    "Blue-footed booby",
+    "Pelican",
+    "Flamingo"
+  ],
+  "acceptedAnswers": [
+    "Blue-footed booby",
+    "booby"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Courtship includes exaggerated high-stepping movements displaying the birds' distinctive blue feet.",
+    "facts": [
+      "Foot colour can signal a suitor’s condition rather than being merely decorative."
+    ],
+    "observation": "It's all about the boobies."
+  },
+  "illustration": {
+    "file": "020-blue-footed-booby.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Pigment-based skin colour in the blue-footed booby: an honest signal of current condition used by females to adjust reproductive investment (2006). https://pubmed.ncbi.nlm.nih.gov/16821015/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Galapagos Conservation Trust, Why do boobies have blue feet?: courtship foot-flaunting. https://galapagosconservation.org.uk/why-do-boobies-have-blue-feet-2/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

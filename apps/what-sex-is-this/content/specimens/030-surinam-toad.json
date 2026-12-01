@@ -1,0 +1,72 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "030",
+  "slug": "surinam-toad",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Head over heels",
+  "commonName": "Surinam toad",
+  "scientificName": "Pipa pipa",
+  "taxonRank": "species",
+  "category": "reptiles",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Stand side by side with a comfortable gap and pretend to float underwater.",
+      "Trace a big forward loop with your hands and tilt your torsos gently to mime a shared somersault; keep both feet on the floor.",
+      "At each imaginary turn, one performer releases a few pretend eggs and the other mimes guiding them through the air onto the first performer’s back.",
+      "Repeat the mating loop and finish there.",
+      "No touching, real rolls or clothes removed."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm an extremely flat aquatic amphibian.",
+  "answer": "Surinam toad",
+  "multipleChoice": [
+    "Axolotl",
+    "Surinam toad",
+    "Tree frog",
+    "Fire salamander"
+  ],
+  "acceptedAnswers": [
+    "Surinam toad",
+    "toad"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "During mating, the male Surinam toad clasps the female around the waist and the pair makes repeated vertical loops underwater. As they turn, she releases batches of eggs, which he fertilises and helps position on her back. The performance stops at this mating and egg-transfer sequence.",
+    "facts": [
+      "Males advertise with underwater clicks rather than a conventional croak.",
+      "A single mating sequence involves repeated vertical turns that transfer batches of eggs onto the female."
+    ],
+    "observation": "Synchronised swimming with exceptionally personal choreography."
+  },
+  "illustration": {
+    "file": "030-surinam-toad.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Animal Diversity Web, Pipa pipa: clicking calls, inguinal amplexus, vertical turnovers, fertilisation and egg transfer onto the back. https://animaldiversity.org/accounts/Pipa_pipa/",
+      "status": "to-check"
+    },
+    {
+      "citation": "PBS NOVA (2015), How Surinam Toads Give Birth: description of mating loops and egg placement. https://www.pbs.org/wgbh/nova/nature/surinam-toads.html",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked inguinal amplexus, female-initiated vertical turnovers, external fertilisation and transfer of eggs to the back against Animal Diversity Web and the NOVA description, which cites the characteristic mating loops. Eggs adhere first; embedding is later, so the revised reveal and artwork do not imply that somersaults instantly create brood pockets. Removed offspring emergence. New image shows turning adults and eggs only. Final scientific and artwork review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

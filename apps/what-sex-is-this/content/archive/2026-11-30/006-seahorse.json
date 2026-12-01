@@ -1,0 +1,98 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "006",
+  "slug": "seahorse",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Who's the daddy?",
+  "commonName": "Seahorse",
+  "scientificName": "Hippocampus",
+  "taxonRank": "genus",
+  "category": "marine",
+  "difficulty": "easy",
+  "themes": [
+    "parental",
+    "courtship",
+    "role-reversal"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Both: sway together at dawn, side by side, gazing into each other's eyes.",
+      "Performer 1: hand performer 2 a very large bundle of imaginary babies.",
+      "Performer 2: tuck them into your belly. Look pregnant.",
+      "Performer 2: go into labour. Deliver hundreds. Performer 1 is not involved."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a fish, though you'd never guess from the way I swim.",
+  "answer": "Seahorse",
+  "multipleChoice": [
+    "Seahorse",
+    "Emperor penguin",
+    "Stickleback",
+    "Octopus"
+  ],
+  "acceptedAnswers": [
+    "seahorse",
+    "sea horse",
+    "seahorses",
+    "hippocampus"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "penguin",
+        "emperor penguin"
+      ],
+      "response": "Right dad energy. Wrong animal."
+    },
+    {
+      "match": [
+        "fish"
+      ],
+      "response": "Fish, technically. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "In seahorses the male gets pregnant. The female transfers her eggs into a pouch on his belly, where he fertilises them and supplies oxygen, regulates their surroundings and possibly some nutrition. Weeks later he goes through contractions and pumps out the young.",
+    "facts": [
+      "Many seahorse pairs greet each other every morning with a short dance and a colour change.",
+      "Depending on species, a male can give birth to anything from a handful to over a thousand babies."
+    ],
+    "observation": "Finally, a man who carries the mental load. And the physical one."
+  },
+  "illustration": {
+    "file": "006-seahorse.webp",
+    "status": "not-started",
+    "composition": "A male and female seahorse facing each other among seagrass, with the male's brood pouch visible, plus a scatter of tiny newborns below.",
+    "anatomy": [
+      "Prehensile tails",
+      "Male brood pouch on the abdomen",
+      "Bony ring segments",
+      "Dorsal fin"
+    ],
+    "behaviour": "Courtship greeting and male pregnancy.",
+    "orientation": "portrait",
+    "framing": "The pair mirrored in the upper half; young as a frieze along the bottom."
+  },
+  "sources": [
+    {
+      "citation": "Stölting, K. N. & Wilson, A. B. (2007). Male pregnancy in seahorses and pipefish: beyond the mammalian model. BioEssays, 29, 884–896.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "daddy-issues",
+    "reef"
+  ]
+}

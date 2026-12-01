@@ -1,0 +1,72 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "015",
+  "slug": "western-honeybee",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "One-hit wonder",
+  "commonName": "Western honeybee",
+  "scientificName": "Apis mellifera",
+  "taxonRank": "species",
+  "category": "insects",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Fly around looking for royalty.",
+      "Find your queen.",
+      "Mime mating in mid-air.",
+      "Suddenly discover that you've sustained a catastrophic injury downstairs.",
+      "Mime falling dramatically."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I live in a colony ruled by a queen.",
+  "answer": "Honeybee",
+  "multipleChoice": [
+    "Honeybee",
+    "Termite",
+    "Wasp",
+    "Ant"
+  ],
+  "acceptedAnswers": [
+    "Honeybee",
+    "Western honeybee",
+    "bee"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Male drones mate with queens during flight. Successful mating fatally damages the drone's reproductive anatomy.",
+    "facts": [
+      "A queen can mate with several drones and store their sperm for later use."
+    ],
+    "observation": "An extremely short honeymoon."
+  },
+  "illustration": {
+    "file": "015-western-honeybee.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Putative Drone Copulation Factors Regulating Honey Bee Queen Reproduction and Health: A Review (2019). https://pmc.ncbi.nlm.nih.gov/articles/PMC6358756/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Animal Diversity Web, Apis mellifera: aerial mating and death of successful drones. https://animaldiversity.org/accounts/Apis_mellifera/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

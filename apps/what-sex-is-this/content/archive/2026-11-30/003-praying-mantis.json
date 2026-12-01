@@ -1,0 +1,100 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "003",
+  "slug": "praying-mantis",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Dinner date",
+  "commonName": "Praying mantis",
+  "scientificName": "Mantis religiosa",
+  "taxonRank": "species",
+  "category": "insects",
+  "difficulty": "easy",
+  "themes": [
+    "sexual-cannibalism",
+    "courtship"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: stand perfectly still, forearms folded up in front of you. Wait.",
+      "Performer 2: approach very, very slowly. Freeze whenever they look at you.",
+      "Get together.",
+      "Performer 1: start eating performer 2, head first.",
+      "Performer 2: carry on regardless, without a head."
+    ],
+    "restrictions": [
+      "All mimed. No contact."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm an insect, and I hunt by ambush.",
+  "answer": "Praying mantis",
+  "multipleChoice": [
+    "Praying mantis",
+    "Black widow spider",
+    "Stick insect",
+    "Dragonfly"
+  ],
+  "acceptedAnswers": [
+    "praying mantis",
+    "preying mantis",
+    "mantis",
+    "mantid",
+    "mantids",
+    "european mantis"
+  ],
+  "rejectedAnswers": [
+    "mantis shrimp"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "grasshopper",
+        "cricket",
+        "locust"
+      ],
+      "response": "Warmer. Think more murderous."
+    }
+  ],
+  "reveal": {
+    "explanation": "A female mantis sometimes eats the male during or after mating, often starting with the head. It is not inevitable: in the wild it happens in a minority of encounters, and the hungry, cramped conditions of early lab studies made it look routine.",
+    "facts": [
+      "A male can carry on mating after losing his head. Much of the movement is controlled by nerves in the abdomen.",
+      "In one study of Chinese mantises, nutrients from eaten males ended up in the female's eggs."
+    ],
+    "observation": "At least he was there for dinner."
+  },
+  "illustration": {
+    "file": "003-praying-mantis.webp",
+    "status": "not-started",
+    "composition": "A female mantis on a stem in side view, with a smaller male approaching from behind and above.",
+    "anatomy": [
+      "Raptorial forelegs with spines",
+      "Triangular head with large compound eyes",
+      "Female visibly larger than male",
+      "Wings folded over the abdomen"
+    ],
+    "behaviour": "Cautious male approach; no gore.",
+    "orientation": "portrait",
+    "framing": "The stem runs vertically through the plate."
+  },
+  "sources": [
+    {
+      "citation": "Brown, W. D. & Barry, K. L. (2016). Sexual cannibalism increases male material investment in offspring: quantifying terminal reproductive effort in a praying mantis. Proceedings of the Royal Society B, 283, 20160656.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "terrible-relationships",
+    "garden"
+  ]
+}

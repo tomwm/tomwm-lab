@@ -1,0 +1,21 @@
+{
+  "name": "what-sex-is-this",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/check-content.mjs --quiet && vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-content.mjs",
+    "manifest": "node scripts/build-manifest.mjs",
+    "import": "node scripts/import-chatgpt.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/eb-garamond": "^5.3.0",
+    "@fontsource-variable/inter-tight": "^5.3.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

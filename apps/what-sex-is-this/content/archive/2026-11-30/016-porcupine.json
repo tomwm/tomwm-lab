@@ -1,0 +1,93 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "016",
+  "slug": "porcupine",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Splash zone",
+  "commonName": "North American porcupine",
+  "scientificName": "Erethizon dorsatum",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "moderate",
+  "themes": [
+    "courtship",
+    "chemical-signalling"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: sit grumpily, covered in spikes.",
+      "Performer 2: rear up on your hind legs, whining softly.",
+      "Performer 2: pee on performer 1 from a respectful distance.",
+      "Performer 1: if you're not in the mood, shake it off and lash out. If you are, very carefully fold all your spikes away."
+    ],
+    "restrictions": [
+      "All mimed, obviously."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a rodent, and hugging me would be a mistake.",
+  "answer": "Porcupine",
+  "multipleChoice": [
+    "Porcupine",
+    "Hedgehog",
+    "Armadillo",
+    "Skunk"
+  ],
+  "acceptedAnswers": [
+    "porcupine",
+    "porcupines",
+    "porky",
+    "erethizon"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "hedgehog",
+        "echidna"
+      ],
+      "response": "Spiky, yes. Different animal."
+    }
+  ],
+  "reveal": {
+    "explanation": "When a female North American porcupine comes into season, males gather. The successful male rears up on his hind legs and sprays her with urine, sometimes from a couple of metres away. If she is ready, she relaxes her quills and raises her tail out of the way. If not, she shakes it off and may fight.",
+    "facts": [
+      "A female is receptive for only a few hours each year, which goes some way to explaining the urgency.",
+      "Porcupines have tens of thousands of quills, and cannot throw them."
+    ],
+    "observation": "Bold. Direct. Would not recommend."
+  },
+  "illustration": {
+    "file": "016-porcupine.webp",
+    "status": "not-started",
+    "composition": "A male porcupine reared on his hind legs facing a female on a low branch.",
+    "anatomy": [
+      "Quills and guard hairs",
+      "Male upright on hind feet",
+      "Curved claws for climbing",
+      "Female's quills relaxed"
+    ],
+    "behaviour": "Courtship stance. Urine implied, not drawn.",
+    "orientation": "portrait",
+    "framing": "Branch diagonal; pair facing each other."
+  },
+  "sources": [
+    {
+      "citation": "Roze, U. (2009). The North American Porcupine (2nd ed.). Ithaca, NY: Cornell University Press.",
+      "kind": "book",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "bodily-fluids",
+    "north-america"
+  ]
+}

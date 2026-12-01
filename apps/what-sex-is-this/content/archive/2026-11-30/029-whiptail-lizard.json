@@ -1,0 +1,102 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "029",
+  "slug": "whiptail-lizard",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Who needs men?",
+  "commonName": "New Mexico whiptail",
+  "scientificName": "Aspidoscelis neomexicanus",
+  "taxonRank": "species",
+  "category": "reptiles",
+  "difficulty": "obscure",
+  "themes": [
+    "asexual-reproduction",
+    "parthenogenesis"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Both: you're women. There are no men. There never have been.",
+      "Take turns pretending to be the man.",
+      "Perform an enthusiastic, entirely symbolic courtship.",
+      "Both lay eggs. Congratulate yourselves."
+    ],
+    "restrictions": [
+      "All mimed. No contact."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a lizard from the deserts of the American Southwest.",
+  "answer": "Whiptail lizard",
+  "multipleChoice": [
+    "Whiptail lizard",
+    "Gila monster",
+    "Horned lizard",
+    "Gecko"
+  ],
+  "acceptedAnswers": [
+    "whiptail",
+    "whiptail lizard",
+    "whiptails",
+    "new mexico whiptail",
+    "aspidoscelis",
+    "cnemidophorus"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "lizard",
+        "lizards",
+        "reptile"
+      ],
+      "response": "Lizard, yes. Which one?"
+    },
+    {
+      "match": [
+        "komodo dragon"
+      ],
+      "response": "Good instinct. Wrong lizard."
+    }
+  ],
+  "reveal": {
+    "explanation": "The New Mexico whiptail is an all-female species that arose from hybridisation between two other species. It reproduces by parthenogenesis, without males. Females still go through courtship: one plays the male role and mounts another, which seems to boost egg production.",
+    "facts": [
+      "Which female plays the \"male\" depends on her hormonal cycle, and the roles swap over time.",
+      "The offspring are essentially clones of their mother."
+    ],
+    "observation": "Kept the rituals, ditched the men."
+  },
+  "illustration": {
+    "file": "029-whiptail-lizard.webp",
+    "status": "not-started",
+    "composition": "Two striped whiptails on desert sand, one draped across the other in the pseudocopulation posture, with a single specimen drawn in side view.",
+    "anatomy": [
+      "Seven pale longitudinal stripes",
+      "Very long tail",
+      "Granular scales",
+      "All individuals female"
+    ],
+    "behaviour": "Pseudocopulation in an all-female species.",
+    "orientation": "portrait",
+    "framing": "Pair in the lower half; specimen above."
+  },
+  "sources": [
+    {
+      "citation": "Crews, D. & Fitzgerald, K. T. (1980). \"Sexual\" behavior in parthenogenetic lizards (Cnemidophorus). PNAS, 77, 499–502.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "who-needs-men",
+    "north-america"
+  ]
+}

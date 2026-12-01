@@ -1,0 +1,67 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "011",
+  "slug": "clownfish",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Management restructure",
+  "commonName": "Clownfish",
+  "scientificName": "Amphiprion spp.",
+  "taxonRank": "genus",
+  "category": "marine",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 3,
+    "instructions": [
+      "Establish a hierarchy.",
+      "One person is the dominant female.",
+      "One is her partner.",
+      "One is the junior employee.",
+      "The boss disappears.",
+      "Her partner becomes the new female, and the junior employee gets promoted."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I live among the tentacles of a sea anemone.",
+  "answer": "Clownfish",
+  "multipleChoice": [
+    "Clownfish",
+    "Goldfish",
+    "Guppy",
+    "Damselfish"
+  ],
+  "acceptedAnswers": [
+    "Clownfish"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "When the dominant female disappears, the breeding male changes sex and takes her position. A subordinate male can become the breeding male.",
+    "facts": [
+      "The largest member of a typical breeding group is female and the second-largest is the breeding male."
+    ],
+    "observation": "An unusually comprehensive succession plan."
+  },
+  "illustration": {
+    "file": "011-clownfish.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Moyer and Nakazono (1978), Protandrous Hermaphroditism in Six Species of the Anemonefish Genus Amphiprion in Japan. https://www.jstage.jst.go.jp/article/jji1950/25/2/25_2_101/_article",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

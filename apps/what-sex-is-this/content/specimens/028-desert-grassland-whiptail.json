@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "028",
+  "slug": "desert-grassland-whiptail",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "No men required",
+  "commonName": "Desert grassland whiptail",
+  "scientificName": "Aspidoscelis uniparens",
+  "taxonRank": "species",
+  "category": "reptiles",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Both of you are female.",
+      "Take turns performing the role of an imaginary male during courtship.",
+      "Afterwards, each of you produces offspring without needing any male involvement."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a fast-moving reptile found in North America.",
+  "answer": "Whiptail lizard",
+  "multipleChoice": [
+    "Gecko",
+    "Iguana",
+    "Whiptail lizard",
+    "Chameleon"
+  ],
+  "acceptedAnswers": [
+    "Whiptail lizard",
+    "Desert grassland whiptail",
+    "whiptail"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "This all-female species reproduces through parthenogenesis. Individuals can display mating-like behaviour with one another despite fertilisation being unnecessary.",
+    "facts": [
+      "An individual can switch between receptive and mounting behaviours at different stages of her ovarian cycle."
+    ],
+    "observation": "The men have been made redundant."
+  },
+  "illustration": {
+    "file": "028-desert-grassland-whiptail.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Regulation of Pseudosexual Behavior in the Parthenogenetic Whiptail Lizard, Cnemidophorus uniparens (2008): former genus name for Aspidoscelis uniparens. https://pmc.ncbi.nlm.nih.gov/articles/PMC2553382/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "011",
+  "slug": "honeybee",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Going out with a bang",
+  "commonName": "Honeybee",
+  "scientificName": "Apis mellifera",
+  "taxonRank": "species",
+  "category": "insects",
+  "difficulty": "easy",
+  "themes": [
+    "fatal-mating",
+    "sexual-competition"
+  ],
+  "performance": {
+    "performers": 4,
+    "instructions": [
+      "Performer 1: you're royalty. Take off and fly high and fast.",
+      "Everyone else: chase her. Desperately.",
+      "The first to catch her: enjoy a brief moment of triumph, then explode and drop dead.",
+      "Next!"
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: you're royalty. Take off and fly high and fast.",
+      "Performer 2: chase her. Desperately.",
+      "Catch her. Enjoy a brief moment of triumph, then explode and drop dead.",
+      "Get up as somebody else, and do it all again."
+    ]
+  },
+  "clue": "I live with tens of thousands of my sisters.",
+  "answer": "Honeybee",
+  "multipleChoice": [
+    "Honeybee",
+    "Wasp",
+    "Ant",
+    "Mayfly"
+  ],
+  "acceptedAnswers": [
+    "honeybee",
+    "honey bee",
+    "bee",
+    "bees",
+    "drone",
+    "drones",
+    "queen bee",
+    "apis",
+    "western honey bee"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "bumblebee"
+      ],
+      "response": "Close. Different bee."
+    }
+  ],
+  "reveal": {
+    "explanation": "A young queen flies out to an aerial gathering of males (drones). Mating happens in mid-air, and ends with part of the drone's genitals snapping off inside her. He falls away and dies. She goes on to mate with a string of drones, storing their sperm to use for the rest of her life.",
+    "facts": [
+      "Drones that never mate fare little better: at the end of the season, the workers turf them out of the hive.",
+      "A queen typically mates with around a dozen or more drones over one or a few flights."
+    ],
+    "observation": "The good news: you got the girl. The bad news: everything else."
+  },
+  "illustration": {
+    "file": "011-honeybee.webp",
+    "status": "not-started",
+    "composition": "A queen, a drone and a worker drawn side by side as a comparative plate, with a small vignette of a queen and drones in flight.",
+    "anatomy": [
+      "Queen's long abdomen",
+      "Drone's large eyes meeting on top of the head",
+      "Worker for scale",
+      "Accurate wing venation"
+    ],
+    "behaviour": "Mating flight; drone death implied, not shown.",
+    "orientation": "portrait",
+    "framing": "Three castes in a row, flight vignette above."
+  },
+  "sources": [
+    {
+      "citation": "Winston, M. L. (1987). The Biology of the Honey Bee. Cambridge, MA: Harvard University Press.",
+      "kind": "book",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "fatal-attraction",
+    "garden"
+  ]
+}

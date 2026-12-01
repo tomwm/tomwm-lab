@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "what-sex-is-this/specimen.schema.json",
+  "title": "What Sex Is This? specimen record",
+  "description": "One organism, one card. See CONTENT.md for guidance on writing each field. The app's own validator (npm run check) enforces a few extra rules this schema can't express, such as the answer appearing exactly once in multipleChoice.",
+  "type": "object",
+  "required": [
+    "id",
+    "slug",
+    "status",
+    "title",
+    "commonName",
+    "scientificName",
+    "taxonRank",
+    "category",
+    "difficulty",
+    "performance",
+    "clue",
+    "answer",
+    "multipleChoice",
+    "acceptedAnswers",
+    "reveal",
+    "illustration",
+    "sources",
+    "verification"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^\\d{3}$",
+      "description": "Unique, permanent, three digits. Never reuse a retired id."
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Short kebab-case name used in filenames, e.g. bee-orchid."
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "retired"
+      ],
+      "description": "Editorial status. Retired records are kept but never dealt."
+    },
+    "origin": {
+      "type": "string",
+      "description": "Who produced the record, e.g. provisional-claude or editorial-studio."
+    },
+    "title": {
+      "type": "string",
+      "description": "The humorous card title. Must not identify the organism."
+    },
+    "commonName": {
+      "type": "string",
+      "description": "Name shown on the reveal, e.g. Deep-sea anglerfish."
+    },
+    "scientificName": {
+      "type": "string"
+    },
+    "taxonRank": {
+      "enum": [
+        "species",
+        "subspecies",
+        "genus",
+        "family",
+        "superfamily",
+        "suborder",
+        "order",
+        "class"
+      ],
+      "description": "Genus, species and subspecies names are italicised."
+    },
+    "category": {
+      "enum": [
+        "mammals",
+        "marine",
+        "insects",
+        "birds",
+        "plants",
+        "reptiles"
+      ],
+      "description": "insects = insects & arachnids; plants = plants & fungi; reptiles = reptiles & amphibians."
+    },
+    "difficulty": {
+      "enum": [
+        "easy",
+        "moderate",
+        "obscure"
+      ],
+      "description": "How recognisable the organism is, not how hard it is to perform."
+    },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Free tags for the behaviour, e.g. deception, sex-change, courtship."
+    },
+    "performance": {
+      "$ref": "#/$defs/performance"
+    },
+    "alternativePerformance": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/performance"
+        }
+      ],
+      "description": "Version for fewer performers, used when the group is too small for the main one."
+    },
+    "clue": {
+      "type": "string",
+      "description": "Level 2 clue. Narrows it down without naming it."
+    },
+    "answer": {
+      "type": "string",
+      "description": "Canonical short answer, exactly as it appears in multipleChoice."
+    },
+    "multipleChoice": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "The answer plus three plausible decoys. Order doesn't matter; the game shuffles."
+    },
+    "acceptedAnswers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Other free-text answers that score. Typos and plurals are forgiven automatically."
+    },
+    "rejectedAnswers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Optional. Answers that contain an accepted one but are wrong, e.g. 'mantis shrimp'."
+    },
+    "nearMisses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "match",
+          "response"
+        ],
+        "properties": {
+          "match": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "response": {
+            "type": "string",
+            "description": "Shown to the guessers. Costs nothing. Must not give the answer away."
+          }
+        }
+      }
+    },
+    "reveal": {
+      "type": "object",
+      "required": [
+        "explanation",
+        "facts",
+        "observation"
+      ],
+      "properties": {
+        "explanation": {
+          "type": "string",
+          "description": "Concise account of the actual reproductive behaviour. Two to four sentences."
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "observation": {
+          "type": "string",
+          "description": "The short, deadpan closing line."
+        }
+      }
+    },
+    "illustration": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "<id>-<slug>.webp, in assets/specimens/."
+        },
+        "status": {
+          "enum": [
+            "not-started",
+            "commissioned",
+            "in-progress",
+            "delivered",
+            "approved"
+          ]
+        },
+        "composition": {
+          "type": "string"
+        },
+        "anatomy": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Details that must be accurate."
+        },
+        "behaviour": {
+          "type": "string",
+          "description": "The reproductive behaviour to communicate."
+        },
+        "orientation": {
+          "enum": [
+            "portrait",
+            "landscape",
+            "square"
+          ]
+        },
+        "framing": {
+          "type": "string"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "citation",
+          "status"
+        ],
+        "properties": {
+          "citation": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "paper",
+              "book",
+              "website",
+              "other"
+            ]
+          },
+          "status": {
+            "enum": [
+              "to-check",
+              "checked",
+              "rejected"
+            ]
+          },
+          "supports": {
+            "type": "string",
+            "description": "Which claim this source supports."
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unverified",
+            "partially-verified",
+            "verified"
+          ]
+        },
+        "verifiedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verifiedOn": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "ISO date"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Potential expansion packs. 'core' is the base game."
+    }
+  },
+  "$defs": {
+    "performance": {
+      "type": "object",
+      "required": [
+        "performers",
+        "instructions"
+      ],
+      "properties": {
+        "performers": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "instructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "restrictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxPerformers": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Optional. Upper limit when the card works with a range; null means 'or more'. Omit for an exact count. 'performers' is the minimum."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "018",
+  "slug": "firefly",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Flashing in public",
+  "commonName": "Firefly",
+  "scientificName": "Lampyridae",
+  "taxonRank": "family",
+  "category": "insects",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Pretend it's completely dark.",
+      "Switch your imaginary illuminated backside on and off in a particular rhythm.",
+      "Wait for your partner to flash back.",
+      "Approach each other while continuing your signals."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I can produce my own light.",
+  "answer": "Firefly",
+  "multipleChoice": [
+    "Firefly",
+    "Cicada",
+    "Dragonfly",
+    "Moth"
+  ],
+  "acceptedAnswers": [
+    "Firefly",
+    "lightning bug"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Many firefly species use characteristic patterns of bioluminescent flashes to identify and attract prospective mates.",
+    "facts": [
+      "These luminous insects are beetles rather than flies."
+    ],
+    "observation": "Nature's original dating signals."
+  },
+  "illustration": {
+    "file": "018-firefly.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "US National Park Service, Synchronous Fireflies: beetle identity and courtship flash patterns. https://home.nps.gov/grsm/learn/nature/fireflies.htm",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

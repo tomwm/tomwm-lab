@@ -1,0 +1,100 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "010",
+  "slug": "nursery-web-spider",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "It's the thought that counts",
+  "commonName": "Nursery web spider",
+  "scientificName": "Pisaura mirabilis",
+  "taxonRank": "species",
+  "category": "insects",
+  "difficulty": "obscure",
+  "themes": [
+    "nuptial-gift",
+    "deception"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: wrap up a present very carefully, using an absurd amount of string.",
+      "Present it to performer 2 with great ceremony.",
+      "While they unwrap it, try your luck.",
+      "Performer 2: discover the present is rubbish. Storm off.",
+      "Performer 1: drop dead. When they're not looking, come back to life and try again."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I have eight legs and I'm named after the way I look after my babies.",
+  "answer": "Nursery web spider",
+  "multipleChoice": [
+    "Nursery web spider",
+    "Black widow",
+    "Tarantula",
+    "Wolf spider"
+  ],
+  "acceptedAnswers": [
+    "nursery web spider",
+    "nursery spider",
+    "nursery web",
+    "pisaura",
+    "pisaura mirabilis"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "spider",
+        "spiders",
+        "arachnid"
+      ],
+      "response": "Spider, yes. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "Male nursery web spiders court females with a gift of prey wrapped in silk, and mate while she is busy eating it. Some males cheat, wrapping up inedible scraps or leftovers instead. If the female walks off, the male may play dead, still clutching the gift, and revive to mate once she starts eating.",
+    "facts": [
+      "The gift may also protect the male from being eaten himself.",
+      "Females lay eggs in a silk sac, then spin a tent-like nursery web for the spiderlings, which gives the species its name."
+    ],
+    "observation": "The original \"I got you something\" from a man who got you nothing."
+  },
+  "illustration": {
+    "file": "010-nursery-web-spider.webp",
+    "status": "not-started",
+    "composition": "A male offering a white silk-wrapped parcel to a larger female on a leaf, with an inset of a nursery web on a plant tip.",
+    "anatomy": [
+      "Long legs",
+      "Pale stripe along the cephalothorax",
+      "Female carrying the egg sac in her jaws (inset)",
+      "Gift wrapped in silk"
+    ],
+    "behaviour": "Nuptial gift giving.",
+    "orientation": "portrait",
+    "framing": "The pair in the upper half; nursery web inset below."
+  },
+  "sources": [
+    {
+      "citation": "Albo, M. J., Winther, G., Tuni, C., Toft, S. & Bilde, T. (2011). Worthless donations: male deception and female counter play in a nuptial gift-giving spider. BMC Evolutionary Biology, 11, 329.",
+      "kind": "paper",
+      "status": "to-check"
+    },
+    {
+      "citation": "Hansen, L. S., Gonzales, S. F., Toft, S. & Bilde, T. (2008). Thanatosis as an adaptive male mating strategy in the nuptial gift-giving spider Pisaura mirabilis. Behavioral Ecology, 19, 546–551.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "deception",
+    "british-wildlife",
+    "terrible-relationships"
+  ]
+}

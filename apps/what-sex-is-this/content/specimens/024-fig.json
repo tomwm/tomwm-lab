@@ -1,0 +1,81 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "024",
+  "slug": "fig",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "The family business",
+  "commonName": "Fig",
+  "scientificName": "Ficus spp.",
+  "taxonRank": "genus",
+  "category": "plants",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "You are two tiny adults inside a cramped, imaginary chamber: one male, one female.",
+      "The male wakes first and mimes nibbling a small opening in the female’s individual compartment.",
+      "Mime mating across the gap without contact; the female has not yet left that compartment.",
+      "The male then chews an imaginary exit tunnel, waves her out and slumps safely in place.",
+      "She flies away; he never leaves.",
+      "Keep all clothes on."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "My edible structure hides an entire insect dating scene inside its enclosed flowers.",
+  "answer": "Fig",
+  "multipleChoice": [
+    "Plum",
+    "Fig",
+    "Peach",
+    "Pomegranate"
+  ],
+  "acceptedAnswers": [
+    "Fig",
+    "fig wasp"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Inside many figs, wingless male pollinating fig wasps emerge from their galls first and chew mating holes into the galls holding adult females, often their sisters. They mate before the females emerge from those compartments—not before the females become adults. The males then chew an exit tunnel for the winged females, which leave carrying pollen; the short-lived males generally die inside. This is a common pollinator life cycle, not a rule for every wasp associated with figs.",
+    "facts": [
+      "In many pollinating species, wingless males mate with adult females before those females leave their flower galls.",
+      "Too few males can leave the females trapped without an escape tunnel."
+    ],
+    "observation": "A family business with a very questionable staff party."
+  },
+  "illustration": {
+    "file": "024-fig.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Pollinating fig wasps’ simple solutions to complex sex ratio problems: a review (2022): mating within female galls, sibling mating, exit tunnels and coffin figs. https://pmc.ncbi.nlm.nih.gov/articles/PMC8756665/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Australian Museum, Fig wasps: wingless males mate and die inside the fig. https://australian.museum/learn/animals/insects/fig-wasps/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Moving Your Sons to Safety: Galls Containing Male Fig Wasps Expand into the Centre of Figs, Away From Enemies (2012): females mate while still in galls. https://pmc.ncbi.nlm.nih.gov/articles/PMC3266273/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Pollination and other biotic interactions in figs of Ficus eximia (2000): wingless pollinator males emerge first, mate with enclosed females and cut an exit. https://www.scielo.br/scielo.php?pid=S0100-84042000000200011&script=sci_arttext",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked male-first emergence, wingless males, mating with adult females still enclosed in galls, frequent sibling mating and male-cut exits against the 2022 review and the Ficus eximia field account; cross-checked gall-stage mating in the 2012 paper and male death inside the fig against the Australian Museum account. Replaced before-they-hatch language with before-they-emerge-from-galls to avoid suggesting mating with eggs or larvae. Scoped claims to many pollinating species; kept Fig as answer and plants as category, and added fig wasp as accepted. Final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

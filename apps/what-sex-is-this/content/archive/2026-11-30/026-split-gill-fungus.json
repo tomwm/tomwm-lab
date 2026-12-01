@@ -1,0 +1,104 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "026",
+  "slug": "split-gill-fungus",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Spoilt for choice",
+  "commonName": "Split-gill fungus",
+  "scientificName": "Schizophyllum commune",
+  "taxonRank": "species",
+  "category": "plants",
+  "difficulty": "obscure",
+  "themes": [
+    "mating-types",
+    "unusual-strategy"
+  ],
+  "performance": {
+    "performers": 4,
+    "instructions": [
+      "Everyone: you're each a different sex. There are thousands of sexes.",
+      "Mingle, like at a party, sizing each other up.",
+      "Pair off with absolutely anyone, unless they're exactly the same as you.",
+      "Do all of this very, very slowly, on a rotting log."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": {
+    "performers": 2,
+    "instructions": [
+      "Both: you're two of thousands of different sexes.",
+      "Size each other up.",
+      "Check carefully that you're not exactly the same. You're not. Thrilling.",
+      "Pair off. Very, very slowly, on a rotting log."
+    ]
+  },
+  "clue": "I'm a fungus, and I grow on dead wood almost everywhere on Earth.",
+  "answer": "Split-gill fungus",
+  "multipleChoice": [
+    "Split-gill fungus",
+    "Fly agaric",
+    "Bread mould",
+    "Truffle"
+  ],
+  "acceptedAnswers": [
+    "split gill",
+    "split gill fungus",
+    "split gill mushroom",
+    "splitgill",
+    "schizophyllum",
+    "schizophyllum commune"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "fungus",
+        "fungi",
+        "mushroom",
+        "mould",
+        "mold",
+        "toadstool"
+      ],
+      "response": "Fungus, yes. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "Fungi do not have male and female. Instead they have mating types, and two individuals can mate only if their types differ. In the split-gill fungus, two genetic regions combine to give over 20,000 mating types. Almost any partner is compatible, as long as it is not your own type.",
+    "facts": [
+      "It is one of the most widespread mushrooms in the world.",
+      "When it dries out, the split gills curl shut. Add water, and it revives."
+    ],
+    "observation": "Twenty thousand options, and somehow still on a log."
+  },
+  "illustration": {
+    "file": "026-split-gill-fungus.webp",
+    "status": "not-started",
+    "composition": "A cluster of small, fan-shaped, fuzzy white caps on a dead branch, with a detail of the underside showing the split gills.",
+    "anatomy": [
+      "Fan-shaped, hairy, greyish-white caps",
+      "Split, longitudinally grooved gills",
+      "Attachment directly to wood without a stalk"
+    ],
+    "behaviour": "Mating types illustrated through form only; perhaps a small diagram of two compatible hyphae.",
+    "orientation": "portrait",
+    "framing": "Branch diagonal; underside detail as a roundel."
+  },
+  "sources": [
+    {
+      "citation": "Kothe, E. (1996). Tetrapolar fungal mating types: sexes by the thousands. FEMS Microbiology Reviews, 18, 65–87.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "plants",
+    "its-complicated"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "024",
+  "slug": "titan-arum",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Eau de corpse",
+  "commonName": "Titan arum",
+  "scientificName": "Amorphophallus titanum",
+  "taxonRank": "species",
+  "category": "plants",
+  "difficulty": "obscure",
+  "themes": [
+    "pollination",
+    "deception"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Stand completely still. For years.",
+      "Suddenly grow very, very tall.",
+      "Get hot. Then smell absolutely revolting.",
+      "Waft your stench around the room with enormous pride.",
+      "Collapse after two days."
+    ],
+    "restrictions": [
+      "Optional: anyone else may join in as flies who find you irresistible."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a plant from the rainforests of Sumatra.",
+  "answer": "Titan arum",
+  "multipleChoice": [
+    "Titan arum",
+    "Venus flytrap",
+    "Pitcher plant",
+    "Giant water lily"
+  ],
+  "acceptedAnswers": [
+    "titan arum",
+    "corpse flower",
+    "corpse plant",
+    "amorphophallus",
+    "amorphophallus titanum"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "flower",
+        "plant",
+        "lily"
+      ],
+      "response": "Plant, yes. Much smellier."
+    },
+    {
+      "match": [
+        "rafflesia"
+      ],
+      "response": "Similar perfume, different plant."
+    }
+  ],
+  "reveal": {
+    "explanation": "The titan arum flowers rarely, often years apart, sending up a giant flower spike that can be taller than a person. For a day or two it heats up and gives off the smell of rotting meat, attracting carrion beetles and flesh flies that carry its pollen.",
+    "facts": [
+      "Its scientific name, Amorphophallus, means \"misshapen penis\".",
+      "The flower spike can warm to around human body temperature, helping to carry its stench."
+    ],
+    "observation": "Waits years, makes an entrance, stinks the place out, leaves. We've all dated one."
+  },
+  "illustration": {
+    "file": "024-titan-arum.webp",
+    "status": "not-started",
+    "composition": "A flowering titan arum in full bloom, with a cross-section detail of the base showing the flowers inside the spathe.",
+    "anatomy": [
+      "Tall pale spadix",
+      "Frilled spathe, green outside and deep maroon inside",
+      "Ring of tiny male flowers above female flowers (cross-section)"
+    ],
+    "behaviour": "Carrion-mimic pollination.",
+    "orientation": "portrait",
+    "framing": "Spike runs the full height; small human silhouette scale bar optional."
+  },
+  "sources": [
+    {
+      "citation": "Barthlott, W., Szarzynski, J., Vlek, P., Lobin, W. & Korotkova, N. (2009). A torch in the rain forest: thermogenesis of the Titan arum (Amorphophallus titanum). Plant Biology, 11, 499–505.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "plants",
+    "deception",
+    "bodily-fluids"
+  ]
+}

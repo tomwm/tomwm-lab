@@ -1,0 +1,105 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "022",
+  "slug": "sage-grouse",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Speed dating",
+  "commonName": "Greater sage-grouse",
+  "scientificName": "Centrocercus urophasianus",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "obscure",
+  "themes": [
+    "lek",
+    "courtship",
+    "sexual-competition"
+  ],
+  "performance": {
+    "performers": 4,
+    "instructions": [
+      "Performer 1: you're a choosy woman. Wander along the line, unimpressed.",
+      "Everyone else: line up and strut.",
+      "Puff your chests out enormously. Make wet popping noises.",
+      "Fan out your tails into a spiky halo.",
+      "Performer 1: pick one. Everyone else: try again tomorrow."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: you're a choosy woman. Wander past, unimpressed.",
+      "Performer 2: strut. Puff your chest out enormously. Make wet popping noises.",
+      "Fan out your tail into a spiky halo.",
+      "Performer 1: walk off. Performer 2: try again tomorrow."
+    ]
+  },
+  "clue": "I'm a bird of the American West, named after a plant.",
+  "answer": "Sage grouse",
+  "multipleChoice": [
+    "Sage grouse",
+    "Turkey",
+    "Pheasant",
+    "Peacock"
+  ],
+  "acceptedAnswers": [
+    "sage grouse",
+    "sage-grouse",
+    "greater sage grouse",
+    "grouse",
+    "sage hen",
+    "sagehen"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "turkey",
+        "pheasant",
+        "chicken",
+        "partridge"
+      ],
+      "response": "Right sort of bird. Wrong one."
+    }
+  ],
+  "reveal": {
+    "explanation": "Each spring, male sage-grouse gather at traditional display grounds called leks. They strut, fan spiky tails and inflate two bare yellow air sacs on their chests, producing loud popping sounds. Females walk through, compare, and the great majority choose the same few males.",
+    "facts": [
+      "Some leks have been used by generations of grouse.",
+      "A large share of all matings at a lek can go to a small handful of top males."
+    ],
+    "observation": "Twenty men in a line making noises at you. Mondays in some bars."
+  },
+  "illustration": {
+    "file": "022-sage-grouse.webp",
+    "status": "not-started",
+    "composition": "A displaying male in full strut with air sacs inflated, two more males behind, and a female inspecting.",
+    "anatomy": [
+      "Two inflated yellow-green air sacs",
+      "White breast feathers",
+      "Spiky fanned tail",
+      "Sagebrush habitat"
+    ],
+    "behaviour": "Lek display.",
+    "orientation": "portrait",
+    "framing": "Lead male large in the foreground; lek receding behind."
+  },
+  "sources": [
+    {
+      "citation": "Gibson, R. M. & Bradbury, J. W. (1985). Sexual selection in lekking sage grouse: phenotypic correlates of male mating success. Behavioral Ecology and Sociobiology, 18, 117–123.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "battle-of-the-sexes",
+    "north-america"
+  ]
+}

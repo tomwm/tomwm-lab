@@ -1,0 +1,96 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "017",
+  "slug": "lion",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Stamina",
+  "commonName": "Lion",
+  "scientificName": "Panthera leo",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [
+    "courtship",
+    "frequency"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Both: get together. Very briefly.",
+      "Performer 2: snarl and swipe at performer 1 afterwards.",
+      "Both: have a nap.",
+      "Do it again. And again. Every twenty minutes, for four days.",
+      "Look increasingly exhausted."
+    ],
+    "restrictions": [
+      "All mimed. Keep a respectful gap."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I spend up to twenty hours a day doing absolutely nothing.",
+  "answer": "Lion",
+  "multipleChoice": [
+    "Lion",
+    "Tiger",
+    "Leopard",
+    "Cheetah"
+  ],
+  "acceptedAnswers": [
+    "lion",
+    "lions",
+    "lioness",
+    "lionesses",
+    "panthera leo"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "cat",
+        "big cat",
+        "tiger"
+      ],
+      "response": "Big cat, yes. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "When a lioness comes into season, she and a male pair off for several days and mate extremely often: every quarter to half an hour, day and night, for each brief encounter. The female often snarls and swipes at the male afterwards.",
+    "facts": [
+      "Like many cats, male lions have small backward-pointing spines on the penis, which may help trigger ovulation. This may explain the swipe.",
+      "The rest of the time, lions are among the laziest large mammals, resting for most of the day."
+    ],
+    "observation": "The king of the jungle. Four days. Hourly. Absolutely knackered."
+  },
+  "illustration": {
+    "file": "017-lion.webp",
+    "status": "not-started",
+    "composition": "A maned male and a lioness resting side by side in long grass, the lioness glancing back at him with ears flattened.",
+    "anatomy": [
+      "Male mane",
+      "Lioness's lean build",
+      "Tail tufts",
+      "Accurate feline proportions"
+    ],
+    "behaviour": "A mating pair at rest between bouts. No mating shown.",
+    "orientation": "portrait",
+    "framing": "Pair in the lower half; savannah sky above."
+  },
+  "sources": [
+    {
+      "citation": "Schaller, G. B. (1972). The Serengeti Lion: A Study of Predator–Prey Relations. Chicago: University of Chicago Press.",
+      "kind": "book",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "safari",
+    "endurance"
+  ]
+}

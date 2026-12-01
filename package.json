@@ -27,7 +27,8 @@
     "dev:dfal": "npm -w apps/dfal run dev",
     "dev:brother32": "npm -w apps/brother32 run dev",
     "dev:synths": "npm -w apps/dfal run dev:synths",
-    "test:tara-cards": "npm --prefix apps/tara-cards run test"
+    "test:tara-cards": "npm --prefix apps/tara-cards run test",
+    "dev:what-sex-is-this": "npm -w apps/what-sex-is-this run dev"
   },
   "overrides": {
     "react": "19.1.0",

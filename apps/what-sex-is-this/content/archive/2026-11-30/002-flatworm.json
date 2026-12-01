@@ -1,0 +1,94 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "002",
+  "slug": "flatworm",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "En garde",
+  "commonName": "Marine flatworm",
+  "scientificName": "Pseudobiceros bedfordi",
+  "taxonRank": "species",
+  "category": "marine",
+  "difficulty": "obscure",
+  "themes": [
+    "sexual-competition",
+    "hermaphrodite"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Face each other. You each have two swords.",
+      "Duel. The first to land a stab wins.",
+      "The loser is now responsible for the children. Look burdened.",
+      "The winner swans off, looking for another fight."
+    ],
+    "restrictions": [
+      "Imaginary swords. No contact."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm flat, colourful and live on coral reefs.",
+  "answer": "Marine flatworm",
+  "multipleChoice": [
+    "Marine flatworm",
+    "Swordfish",
+    "Sea slug",
+    "Narwhal"
+  ],
+  "acceptedAnswers": [
+    "flatworm",
+    "flat worm",
+    "marine flatworm",
+    "polyclad",
+    "polyclad flatworm",
+    "pseudobiceros"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "worm",
+        "sea worm"
+      ],
+      "response": "Worm-adjacent. Be more specific."
+    }
+  ],
+  "reveal": {
+    "explanation": "Some marine flatworms are hermaphrodites, and neither partner wants to be the one carrying the eggs. So they fence, each trying to stab the other with a penis (this species has two) and inject sperm straight through the skin. Whoever gets stabbed becomes the mother.",
+    "facts": [
+      "The bouts can last for a long time, and both parties can end up scarred.",
+      "Sperm injected through the skin finds its own way to the eggs. Biologists call this hypodermic insemination."
+    ],
+    "observation": "It's one way to decide whose turn it is."
+  },
+  "illustration": {
+    "file": "002-flatworm.webp",
+    "status": "not-started",
+    "composition": "Two flatworms rearing up face to face on a coral surface, viewed from slightly above, with an inset showing one animal's underside.",
+    "anatomy": [
+      "Thin, ruffled, leaf-like body",
+      "Accurate dorsal colour pattern for the species",
+      "Paired penis stylets visible in the inset only, drawn as a scientific diagram"
+    ],
+    "behaviour": "Penis fencing between two hermaphrodites.",
+    "orientation": "portrait",
+    "framing": "The pair centred and mirrored, like duellists."
+  },
+  "sources": [
+    {
+      "citation": "Michiels, N. K. & Newman, L. J. (1998). Sex and violence in hermaphrodites. Nature, 391, 647.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "reef",
+    "battle-of-the-sexes"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "004",
+  "slug": "bowerbird",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Location, location, location",
+  "commonName": "Satin bowerbird",
+  "scientificName": "Ptilonorhynchus violaceus",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "moderate",
+  "themes": [
+    "courtship",
+    "sexual-competition"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Build an elaborate archway out of imaginary twigs.",
+      "Decorate it with anything blue you can find in the room.",
+      "Rearrange everything. Again.",
+      "When someone walks past, dance at them, buzzing and whirring.",
+      "Then sneak off and steal a decoration from a rival."
+    ],
+    "restrictions": [
+      "Ask before borrowing anyone's things."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm an Australian bird, and I don't actually live in what I build.",
+  "answer": "Bowerbird",
+  "multipleChoice": [
+    "Bowerbird",
+    "Weaver bird",
+    "Magpie",
+    "Blue tit"
+  ],
+  "acceptedAnswers": [
+    "bowerbird",
+    "bower bird",
+    "satin bowerbird",
+    "satin bower bird"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "bird",
+        "magpie",
+        "jackdaw",
+        "crow"
+      ],
+      "response": "Bird, yes. Better taste in interiors."
+    }
+  ],
+  "reveal": {
+    "explanation": "The male satin bowerbird builds a bower, an avenue of upright sticks, purely for seduction. He decorates the front with blue objects, from feathers and flowers to bottle tops and drinking straws, and paints the inner walls with chewed plant matter. Females tour several bowers before choosing.",
+    "facts": [
+      "Males steal decorations from rivals and wreck rival bowers.",
+      "The bower is not a nest. After mating, the female builds a nest elsewhere and raises the chicks alone."
+    ],
+    "observation": "All that effort, and she still moved out."
+  },
+  "illustration": {
+    "file": "004-bowerbird.webp",
+    "status": "not-started",
+    "composition": "A glossy blue-black male beside his avenue bower, with a scatter of blue objects on the display court and an olive-green female watching from the edge.",
+    "anatomy": [
+      "Male plumage glossy blue-black with violet eyes",
+      "Female olive-green with scalloped underparts",
+      "Bower: two parallel walls of upright sticks"
+    ],
+    "behaviour": "Courtship display at a decorated bower.",
+    "orientation": "portrait",
+    "framing": "Bower in the centre foreground; decorations arranged like a still life."
+  },
+  "sources": [
+    {
+      "citation": "Borgia, G. (1985). Bower quality, number of decorations and mating success of male satin bowerbirds (Ptilonorhynchus violaceus): an experimental analysis. Animal Behaviour, 33, 266–271.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "grand-gestures",
+    "australia"
+  ]
+}

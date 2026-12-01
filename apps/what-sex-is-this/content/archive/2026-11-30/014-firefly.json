@@ -1,0 +1,102 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "014",
+  "slug": "firefly",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Femme fatale",
+  "commonName": "Firefly",
+  "scientificName": "Photuris",
+  "taxonRank": "genus",
+  "category": "insects",
+  "difficulty": "moderate",
+  "themes": [
+    "deception",
+    "aggressive-mimicry"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 2: drift about in the dark, blinking a light on and off in a flirty little code.",
+      "Performer 1: hide in the long grass. Blink back, perfectly copying his ideal woman.",
+      "Performer 2: rush over, thrilled.",
+      "Performer 1: eat him."
+    ],
+    "restrictions": [
+      "All mimed. No contact."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm out on warm summer nights.",
+  "answer": "Firefly",
+  "multipleChoice": [
+    "Firefly",
+    "Moth",
+    "Bat",
+    "Cricket"
+  ],
+  "acceptedAnswers": [
+    "firefly",
+    "fireflies",
+    "fire fly",
+    "lightning bug",
+    "lightning bugs",
+    "glow worm",
+    "glowworm",
+    "photuris"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "beetle",
+        "insect",
+        "bug"
+      ],
+      "response": "Warmer. Brighter."
+    }
+  ],
+  "reveal": {
+    "explanation": "Fireflies court with species-specific flash codes. Females of the genus Photuris can mimic the reply flashes of females of another genus, Photinus. When a hopeful Photinus male flies down to meet her, she eats him.",
+    "facts": [
+      "The victims are not just dinner: Photuris females take defensive chemicals from them that make the females themselves less palatable to predators.",
+      "Fireflies are beetles, not flies."
+    ],
+    "observation": "The original dating-app profile that didn't look like the photos."
+  },
+  "illustration": {
+    "file": "014-firefly.webp",
+    "status": "not-started",
+    "composition": "A Photuris female on a grass stem at dusk-toned ivory, with a smaller Photinus male approaching, their light organs shown pale yellow.",
+    "anatomy": [
+      "Elytra and pronotum markings",
+      "Light organs on the underside of the abdomen",
+      "Two clearly different genera"
+    ],
+    "behaviour": "Aggressive mimicry: the lure, not the kill.",
+    "orientation": "portrait",
+    "framing": "Grass stem vertical; dotted flash-pattern diagram along the margin."
+  },
+  "sources": [
+    {
+      "citation": "Lloyd, J. E. (1965). Aggressive mimicry in Photuris: firefly femmes fatales. Science, 149, 653–654.",
+      "kind": "paper",
+      "status": "to-check"
+    },
+    {
+      "citation": "Eisner, T., Goetz, M. A., Hill, D. E., Smedley, S. R. & Meinwald, J. (1997). Firefly \"femmes fatales\" acquire defensive steroids (lucibufagins) from their firefly prey. PNAS, 94, 9723–9728.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "deception",
+    "fatal-attraction"
+  ]
+}

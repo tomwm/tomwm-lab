@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "007",
+  "slug": "anglerfish",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "The clingy boyfriend",
+  "commonName": "Deep-sea anglerfish",
+  "scientificName": "Ceratioidei",
+  "taxonRank": "suborder",
+  "category": "marine",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Find a partner considerably larger than you.",
+      "Pretend to bite them.",
+      "Become permanently attached.",
+      "Gradually give up every aspect of your independent existence."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I live in the darkest depths of the ocean.",
+  "answer": "Anglerfish",
+  "multipleChoice": [
+    "Moray eel",
+    "Anglerfish",
+    "Octopus",
+    "Pufferfish"
+  ],
+  "acceptedAnswers": [
+    "Anglerfish",
+    "Deep-sea anglerfish"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "In certain species, tiny males fuse permanently with females and share their blood supply.",
+    "facts": [
+      "One female has been recorded with eight males attached to her body."
+    ],
+    "observation": "And you thought your ex was clingy."
+  },
+  "illustration": {
+    "file": "007-anglerfish.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Natural History Museum, The bizarre love life of the anglerfish. https://www.nhm.ac.uk/discover/bizarre-love-life-of-the-anglerfish.html",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

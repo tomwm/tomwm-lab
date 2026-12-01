@@ -1,0 +1,58 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "010",
+  "slug": "cuttlefish",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Undercover lover",
+  "commonName": "Giant Australian cuttlefish",
+  "scientificName": "Sepia apama",
+  "taxonRank": "species",
+  "category": "marine",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 3,
+    "instructions": [
+      "One of you guards your partner jealously.",
+      "The third performer disguises themselves as an innocent female.",
+      "Sneak past the guard and reveal your romantic intentions to their partner."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a marine animal that can rapidly change my appearance.",
+  "answer": "Cuttlefish",
+  "multipleChoice": [
+    "Octopus",
+    "Cuttlefish",
+    "Squid",
+    "Chameleon"
+  ],
+  "acceptedAnswers": [
+    "Cuttlefish",
+    "Giant Australian cuttlefish"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Smaller males may imitate females to get past larger rivals and gain mating opportunities.",
+    "facts": [],
+    "observation": "Dating under an assumed identity."
+  },
+  "illustration": {
+    "file": "010-giant-australian-cuttlefish.webp",
+    "status": "delivered"
+  },
+  "sources": [],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

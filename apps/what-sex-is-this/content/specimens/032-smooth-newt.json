@@ -1,0 +1,73 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "032",
+  "slug": "smooth-newt",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Scent with benefits",
+  "commonName": "Smooth newt",
+  "scientificName": "Lissotriton vulgaris",
+  "taxonRank": "species",
+  "category": "reptiles",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Face your partner at a comfortable distance and pretend to be underwater.",
+      "One performer curves an imaginary tail forward beside their body, fans it vigorously with one hand and wafts a seductive scent towards the other.",
+      "The admirer follows as the displaying performer turns and mimes leaving a tiny sperm packet on the pond floor.",
+      "The follower carefully positions their imaginary rear opening over the packet to collect it.",
+      "No touching, real scent, floor contact or clothes removed."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I am a small, four-legged pond amphibian; breeding males develop a wavy crest.",
+  "answer": "Smooth newt",
+  "multipleChoice": [
+    "Smooth newt",
+    "Axolotl",
+    "Fire salamander",
+    "Common frog"
+  ],
+  "acceptedAnswers": [
+    "Smooth newt",
+    "newt",
+    "Common newt"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "A male smooth newt folds his tail forward and fans water carrying courtship pheromones towards a female. If she follows his display, he deposits a spermatophore—a small sperm-bearing jelly packet—on the pond bottom. He guides her into position to take up its sperm cap with her cloaca, so fertilisation can occur internally without copulation.",
+    "facts": [
+      "A breeding male’s tail-fanning delivers chemical signals as well as a visual display.",
+      "The sperm packet is left on the substrate rather than passed through a mating organ."
+    ],
+    "observation": "A seductive dance, a waft of perfume, and a parcel left for collection."
+  },
+  "illustration": {
+    "file": "032-smooth-newt.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Froglife (2017), Croaking Science: Courtship & Reproductive Behaviour in Newts and Salamanders: Lissotriton displays, pheromones and spermatophore uptake. https://www.froglife.org/2017/03/27/croaking-science-courtship-reproductive-behaviour-newts-salamanders/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Development of the smooth newt, Lissotriton vulgaris, as observed in a garden pond during lockdown, Developmental Dynamics: breeding crest and wave, whip and fan before spermatophore transfer. https://doi.org/10.1002/dvdy.405",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked smooth-newt tail-fanning, pheromone delivery and the spermatophore sequence against Froglife, and crest morphology and observed display against the indexed Developmental Dynamics paper; the publisher page timed out. Chemical evidence cited by Froglife includes experiments on other newt species, so no specific isolated pheromone is claimed for L. vulgaris. Sperm-cap uptake distinguished from swallowing the whole jelly base; no touching needed in mime. New illustration depicts adult display; final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

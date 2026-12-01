@@ -1,0 +1,98 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "013",
+  "slug": "peacock-spider",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Jazz hands",
+  "commonName": "Peacock spider",
+  "scientificName": "Maratus volans",
+  "taxonRank": "species",
+  "category": "insects",
+  "difficulty": "moderate",
+  "themes": [
+    "courtship",
+    "display"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Stick your bottom in the air and unfurl it into a magnificent fan.",
+      "Raise one pair of legs high and wave them. Jazz hands.",
+      "Shuffle from side to side, vibrating.",
+      "Keep going with increasing desperation. If she's not impressed, she might eat you."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I'm about the size of a grain of rice, and I live in Australia.",
+  "answer": "Peacock spider",
+  "multipleChoice": [
+    "Peacock spider",
+    "Peacock",
+    "Fiddler crab",
+    "Tarantula"
+  ],
+  "acceptedAnswers": [
+    "peacock spider",
+    "peacock spiders",
+    "maratus",
+    "jumping spider"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "spider",
+        "arachnid"
+      ],
+      "response": "Spider, yes. Which one?"
+    },
+    {
+      "match": [
+        "peacock",
+        "peahen"
+      ],
+      "response": "Warmer. A lot smaller."
+    }
+  ],
+  "reveal": {
+    "explanation": "The male peacock spider, about five millimetres long, courts by raising a brightly patterned flap on his abdomen like a fan and waving his third pair of legs. He shuffles from side to side and drums vibrations through the ground. The female watches closely, and a male who fails to impress risks being eaten.",
+    "facts": [
+      "Peacock spiders are jumping spiders, with sharp eyesight to match the show.",
+      "Many new Maratus species have been described in recent years, several found with the help of amateur naturalists."
+    ],
+    "observation": "A man who will dance for you. A woman who might eat him for it."
+  },
+  "illustration": {
+    "file": "013-peacock-spider.webp",
+    "status": "not-started",
+    "composition": "A male peacock spider with fan raised facing a brown female, plus a dorsal-view detail of the fan pattern.",
+    "anatomy": [
+      "Iridescent abdominal flap with species-accurate pattern",
+      "Raised third legs with white tips",
+      "Large forward-facing eyes",
+      "Drab female"
+    ],
+    "behaviour": "Courtship dance.",
+    "orientation": "portrait",
+    "framing": "Enlarged as an entomological plate, scale bar included."
+  },
+  "sources": [
+    {
+      "citation": "Girard, M. B., Kasumovic, M. M. & Elias, D. O. (2011). Multi-modal courtship in the peacock spider, Maratus volans (O.P.-Cambridge, 1874). PLoS ONE, 6, e25390.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "grand-gestures",
+    "australia"
+  ]
+}

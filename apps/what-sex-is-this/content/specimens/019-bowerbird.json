@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "019",
+  "slug": "bowerbird",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Location, location, location",
+  "commonName": "Satin bowerbird",
+  "scientificName": "Ptilonorhynchus violaceus",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Build an elaborate bachelor pad.",
+      "Obsessively collect blue decorations.",
+      "Invite your date inside.",
+      "Dance enthusiastically while they inspect your interior design."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm an Australian bird with exceptional decorating skills.",
+  "answer": "Bowerbird",
+  "multipleChoice": [
+    "Magpie",
+    "Bowerbird",
+    "Parrot",
+    "Lyrebird"
+  ],
+  "acceptedAnswers": [
+    "Bowerbird",
+    "Satin bowerbird"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males build decorative structures and collect colourful objects, particularly blue ones, to attract females. These structures are courtship arenas, not nests.",
+    "facts": [
+      "A male may take about seven years to acquire his glossy blue-black adult plumage."
+    ],
+    "observation": "Sexual selection meets Homes & Gardens."
+  },
+  "illustration": {
+    "file": "019-bowerbird.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Australian Museum, Satin Bowerbird: male plumage, blue decorations and courtship bower. https://australian.museum/learn/animals/birds/satin-bowerbird/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

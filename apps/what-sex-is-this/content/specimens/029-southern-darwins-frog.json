@@ -1,0 +1,68 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "029",
+  "slug": "southern-darwins-frog",
+  "status": "retired",
+  "origin": "chatgpt",
+  "title": "A mouthful",
+  "commonName": "Southern Darwin's frog",
+  "scientificName": "Rhinoderma darwinii",
+  "taxonRank": "species",
+  "category": "reptiles",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Find a collection of imaginary developing eggs.",
+      "Gather them into your mouth.",
+      "Puff out your throat.",
+      "Carry your developing children around until they're ready to emerge.",
+      "Open wide and release them."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a small South American amphibian.",
+  "answer": "Frog",
+  "multipleChoice": [
+    "Frog",
+    "Salamander",
+    "Newt",
+    "Toad"
+  ],
+  "acceptedAnswers": [
+    "Frog",
+    "Southern Darwin's frog",
+    "Darwin's frog"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males protect their developing offspring inside their vocal sacs, eventually releasing fully developed froglets through their mouths.",
+    "facts": [
+      "The male’s vocal sac doubles as a protected chamber for developing tadpoles."
+    ],
+    "observation": "A compelling excuse not to talk to anyone."
+  },
+  "illustration": {
+    "file": "029-southern-darwins-frog.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Animal Diversity Web, Rhinoderma darwinii: vocal-sac brooding and release of froglets. https://animaldiversity.org/accounts/Rhinoderma_darwinii/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Review overlap among amphibian answer choices."
+  },
+  "packs": [
+    "core"
+  ]
+}

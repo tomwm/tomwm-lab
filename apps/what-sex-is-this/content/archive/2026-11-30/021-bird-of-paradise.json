@@ -1,0 +1,97 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "021",
+  "slug": "bird-of-paradise",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Smile for me",
+  "commonName": "Superb bird-of-paradise",
+  "scientificName": "Lophorina superba",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "moderate",
+  "themes": [
+    "courtship",
+    "display"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Hop into position in front of an imaginary woman.",
+      "Throw a black cape up over your head into a perfect oval.",
+      "Flash a dazzling smile across your chest.",
+      "Bounce around her in a circle with alarming intensity.",
+      "She leaves. Stand there in silence."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I live in the rainforests of New Guinea.",
+  "answer": "Bird-of-paradise",
+  "multipleChoice": [
+    "Bird-of-paradise",
+    "Peacock",
+    "Lyrebird",
+    "Toucan"
+  ],
+  "acceptedAnswers": [
+    "bird of paradise",
+    "birds of paradise",
+    "superb bird of paradise",
+    "lophorina"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "bird",
+        "peacock",
+        "lyrebird"
+      ],
+      "response": "Bird, yes. More fabulous."
+    }
+  ],
+  "reveal": {
+    "explanation": "The male superb bird-of-paradise clears a display spot, then raises a cape of black feathers into an oval with a shining blue-green breast shield, so that from the female's viewpoint he becomes a black ellipse with a grin. He bounces around her in this shape. Most males are rejected.",
+    "facts": [
+      "The cape feathers are some of the blackest known in nature, absorbing up to 99.95% of light that hits them.",
+      "The super-black frame makes the blue patches look as if they are glowing."
+    ],
+    "observation": "A man who's worked very hard on his routine. She has somewhere to be."
+  },
+  "illustration": {
+    "file": "021-bird-of-paradise.webp",
+    "status": "not-started",
+    "composition": "Two views of the male: perched at rest, and fully displaying as a black oval with a blue-green shield and eye spots, with a brown female on a branch.",
+    "anatomy": [
+      "Erect cape forming an ellipse",
+      "Iridescent breast shield",
+      "Blue eye-spot crown patches",
+      "Brown, barred female"
+    ],
+    "behaviour": "Courtship display.",
+    "orientation": "portrait",
+    "framing": "Display pose dominant; perched male and female smaller."
+  },
+  "sources": [
+    {
+      "citation": "Laman, T. & Scholes, E. (2012). Birds of Paradise: Revealing the World's Most Extraordinary Birds. Washington, DC: National Geographic.",
+      "kind": "book",
+      "status": "to-check"
+    },
+    {
+      "citation": "McCoy, D. E., Feo, T., Harvey, T. A. & Prum, R. O. (2018). Structural absorption by barbule microstructures of super black bird of paradise feathers. Nature Communications, 9, 1.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "grand-gestures"
+  ]
+}

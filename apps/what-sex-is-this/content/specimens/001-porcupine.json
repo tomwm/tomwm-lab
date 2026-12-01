@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "001",
+  "slug": "porcupine",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "The golden shower",
+  "commonName": "North American porcupine",
+  "scientificName": "Erethizon dorsatum",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Perform an elaborate courtship dance.",
+      "Turn towards your date.",
+      "Shower them with imaginary urine.",
+      "Wait to see if they're interested."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm covered in sharp defensive quills.",
+  "answer": "Porcupine",
+  "multipleChoice": [
+    "Skunk",
+    "Hedgehog",
+    "Porcupine",
+    "Badger"
+  ],
+  "acceptedAnswers": [
+    "Porcupine",
+    "North American porcupine"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males often spray females with urine as part of courtship. Their quills require careful positioning during mating.",
+    "facts": [
+      "A suitor can spray urine onto the female before she decides whether to accept him."
+    ],
+    "observation": "Some people bring flowers."
+  },
+  "illustration": {
+    "file": "001-porcupine.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Nevada Department of Wildlife, Porcupine: courtship urine-spraying and female acceptance. https://www.ndow.org/species/porcupine/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

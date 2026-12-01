@@ -1,0 +1,106 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "019",
+  "slug": "red-deer",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Lads on tour",
+  "commonName": "Red deer",
+  "scientificName": "Cervus elaphus",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [
+    "sexual-competition",
+    "harem",
+    "display"
+  ],
+  "performance": {
+    "performers": 3,
+    "instructions": [
+      "Performers 1 and 2: you're two big lads with spectacular headgear. Roar at each other.",
+      "Walk side by side, sizing each other up.",
+      "Lock heads. Push.",
+      "Winner: herd everyone else into a group and roar to keep them there.",
+      "Stop eating. You haven't got time."
+    ],
+    "restrictions": [
+      "Lock heads in mime only."
+    ]
+  },
+  "alternativePerformance": {
+    "performers": 2,
+    "instructions": [
+      "Both: you're two big lads with spectacular headgear. Roar at each other.",
+      "Walk side by side, sizing each other up.",
+      "Lock heads. Push.",
+      "Winner: roar triumphantly at an invisible group of women."
+    ]
+  },
+  "clue": "I'm Britain's largest native land mammal.",
+  "answer": "Red deer",
+  "multipleChoice": [
+    "Red deer",
+    "Wild boar",
+    "Highland cow",
+    "Wild goat"
+  ],
+  "acceptedAnswers": [
+    "red deer",
+    "deer",
+    "stag",
+    "stags",
+    "red stag",
+    "cervus elaphus"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "moose",
+        "elk",
+        "reindeer",
+        "caribou"
+      ],
+      "response": "Close. Think more Highlands."
+    }
+  ],
+  "reveal": {
+    "explanation": "In the autumn rut, red deer stags roar to advertise their size and stamina. Rivals walk in parallel to size each other up, and if neither backs down they lock antlers and shove. Winners hold a group of hinds and spend weeks defending it.",
+    "facts": [
+      "Stags eat little during the rut and can lose a substantial share of their body weight.",
+      "Roaring rate is an honest signal: it is hard to keep up unless you are genuinely in good condition."
+    ],
+    "observation": "Shouting, posturing, not eating, and losing a stone. A stag do, essentially."
+  },
+  "illustration": {
+    "file": "019-red-deer.webp",
+    "status": "not-started",
+    "composition": "Two stags engaged in a parallel walk on moorland, one roaring, with hinds in the middle distance.",
+    "anatomy": [
+      "Branched antlers with accurate tine counts",
+      "Shaggy neck mane in rut",
+      "Roaring posture with neck extended"
+    ],
+    "behaviour": "The rut: roaring and the parallel walk.",
+    "orientation": "portrait",
+    "framing": "Stags in the foreground; heather moorland horizon low."
+  },
+  "sources": [
+    {
+      "citation": "Clutton-Brock, T. H., Guinness, F. E. & Albon, S. D. (1982). Red Deer: Behavior and Ecology of Two Sexes. Chicago: University of Chicago Press.",
+      "kind": "book",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "british-wildlife",
+    "battle-of-the-sexes"
+  ]
+}

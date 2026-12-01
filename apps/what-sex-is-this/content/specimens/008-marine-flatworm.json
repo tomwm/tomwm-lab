@@ -1,0 +1,68 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "008",
+  "slug": "marine-flatworm",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "En garde",
+  "commonName": "Persian carpet flatworm",
+  "scientificName": "Pseudobiceros bedfordi",
+  "taxonRank": "species",
+  "category": "marine",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Challenge your partner to a sword fight.",
+      "Both swords are imaginary penises.",
+      "Try to stab your opponent without being stabbed yourself.",
+      "The objective is to inseminate rather than be inseminated.",
+      "Mime without contact."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a soft, ribbon-like marine invertebrate.",
+  "answer": "Flatworm",
+  "multipleChoice": [
+    "Flatworm",
+    "Sea cucumber",
+    "Jellyfish",
+    "Starfish"
+  ],
+  "acceptedAnswers": [
+    "Flatworm",
+    "Persian carpet flatworm",
+    "marine flatworm"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Some simultaneous hermaphroditic marine flatworms engage in reproductive competition commonly described as penis fencing.",
+    "facts": [
+      "These simultaneous hermaphrodites can produce both eggs and sperm."
+    ],
+    "observation": "A duel with considerably more at stake than honour."
+  },
+  "illustration": {
+    "file": "008-marine-flatworm.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Animal Diversity Web, Pseudobiceros bedfordi: simultaneous hermaphroditism and reproductive fencing. https://animaldiversity.org/accounts/Pseudobiceros_bedfordi/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Check exact species attribution and insemination mechanism."
+  },
+  "packs": [
+    "core"
+  ]
+}

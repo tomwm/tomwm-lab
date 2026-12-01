@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "003",
+  "slug": "echidna",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "The love train",
+  "commonName": "Short-beaked echidna",
+  "scientificName": "Tachyglossus aculeatus",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 3,
+    "maxPerformers": null,
+    "instructions": [
+      "One of you walks around looking completely uninterested.",
+      "Everyone else follows in single file.",
+      "Compete for the front of the queue without losing sight of your prospective partner."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm an Australian mammal that lays eggs.",
+  "answer": "Echidna",
+  "multipleChoice": [
+    "Echidna",
+    "Wombat",
+    "Koala",
+    "Platypus"
+  ],
+  "acceptedAnswers": [
+    "Echidna",
+    "Short-beaked echidna"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Multiple males may follow a female in a courtship formation known as an echidna train.",
+    "facts": [
+      "A single female can acquire a nose-to-tail queue of several competing male admirers."
+    ],
+    "observation": "Public transport has never been so desperate."
+  },
+  "illustration": {
+    "file": "003-echidna.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Australian Wildlife Conservancy, Short-beaked Echidna: courtship trains. https://www.australianwildlife.org/en-us/animals/short-beaked-echidna",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

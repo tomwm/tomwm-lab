@@ -1,0 +1,72 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "005",
+  "slug": "red-kangaroo",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Fight for your right to party",
+  "commonName": "Red kangaroo",
+  "scientificName": "Osphranter rufus",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "You are rival males trying to impress an imaginary female.",
+      "Square up at a safe distance and puff out your chests.",
+      "Shadowbox into empty space, then mime leaning back on a heavy tail and a slow kick without aiming at anyone.",
+      "One rival concedes; the winner turns towards the imaginary date and preens.",
+      "Keep your clothes on and never touch."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "My powerful hind legs and heavy balancing tail give me an unusual fighting stance.",
+  "answer": "Kangaroo",
+  "multipleChoice": [
+    "Kangaroo",
+    "Koala",
+    "Wombat",
+    "Opossum"
+  ],
+  "acceptedAnswers": [
+    "Kangaroo",
+    "Red kangaroo"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Male red kangaroos can box, wrestle and kick rivals in competition for mating opportunities. The female’s reproductive plumbing is unusual too: she has three vaginal passages, with two lateral vaginas carrying sperm towards the two uteri and a central vagina serving as the birth canal.",
+    "facts": [
+      "The largest males can weigh around 90 kilograms.",
+      "Females route sperm and newborns through different vaginal passages."
+    ],
+    "observation": "The boys fight outside; inside, it is a three-lane system."
+  },
+  "illustration": {
+    "file": "005-red-kangaroo.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Animal Diversity Web, Macropus rufus: male boxing for mating access, body size and tail support; older genus name for Osphranter rufus. https://animaldiversity.org/accounts/Macropus_rufus/",
+      "status": "to-check"
+    },
+    {
+      "citation": "CSIRO, Birth of the red kangaroo (1965), film transcript: paired lateral vaginae carry sperm, median vagina carries the young at birth. https://csiropedia.csiro.au/birth-red-kangaroo-1965/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked male boxing as competition for mating access and tail support against Animal Diversity Web; checked the two lateral sperm routes and median birth route against the indexed CSIRO film transcript. The CSIRO page itself returned 403, so its full text was not re-read. Pregnancy pause removed; birth is mentioned only to explain the third vaginal passage. New illustration replaces the joey and embryo. Final independent scientific and artwork review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

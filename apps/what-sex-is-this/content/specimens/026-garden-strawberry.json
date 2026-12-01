@@ -1,0 +1,67 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "026",
+  "slug": "garden-strawberry",
+  "status": "retired",
+  "origin": "chatgpt",
+  "title": "Send in the clones",
+  "commonName": "Garden strawberry",
+  "scientificName": "Fragaria × ananassa",
+  "taxonRank": "species",
+  "category": "plants",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Stretch an imaginary arm across the ground.",
+      "Plant a miniature version of yourself at the end.",
+      "Stretch another arm.",
+      "Make another copy.",
+      "Gradually attempt to take over the entire room."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "My fruit is traditionally served with cream at Wimbledon.",
+  "answer": "Strawberry",
+  "multipleChoice": [
+    "Raspberry",
+    "Strawberry",
+    "Blueberry",
+    "Cherry"
+  ],
+  "acceptedAnswers": [
+    "Strawberry",
+    "Garden strawberry"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Strawberry plants send out horizontal stems called runners, which develop daughter plants genetically identical to their parent, barring mutations.",
+    "facts": [
+      "Cultivated plants can reproduce through both seeds and clonal runners."
+    ],
+    "observation": "Why meet someone new when you're already perfect?"
+  },
+  "illustration": {
+    "file": "026-garden-strawberry.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "The PERPETUAL FLOWERING locus: Necessary but insufficient for genomic prediction of runnerless and other asexual reproduction phenotypes in strawberry (2025). https://pmc.ncbi.nlm.nih.gov/articles/PMC12365471/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

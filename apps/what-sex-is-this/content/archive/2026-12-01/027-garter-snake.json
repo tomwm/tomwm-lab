@@ -1,0 +1,61 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "027",
+  "slug": "garter-snake",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Everybody pile in",
+  "commonName": "Red-sided garter snake",
+  "scientificName": "Thamnophis sirtalis parietalis",
+  "taxonRank": "subspecies",
+  "category": "reptiles",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 3,
+    "maxPerformers": null,
+    "instructions": [
+      "One of you becomes the centre of attention.",
+      "Everybody else slithers towards them.",
+      "Form an imaginary writhing mass of competing bodies.",
+      "Try desperately to get closer to the person in the middle, without touching anyone."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a North American reptile with no legs.",
+  "answer": "Garter snake",
+  "multipleChoice": [
+    "Python",
+    "Garter snake",
+    "Rattlesnake",
+    "Cobra"
+  ],
+  "acceptedAnswers": [
+    "Garter snake",
+    "Red-sided garter snake",
+    "snake"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "During the breeding season, multiple males can gather around a female in a mass known as a mating ball.",
+    "facts": [],
+    "observation": "An absolute nightmare to organise on WhatsApp."
+  },
+  "illustration": {
+    "file": "027-red-sided-garter-snake.webp",
+    "status": "delivered"
+  },
+  "sources": [],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

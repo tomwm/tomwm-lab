@@ -21,6 +21,7 @@ const apps = [
   'isobars',
   'dfal',
   'brother32',
+  'what-sex-is-this',
 ]
 
 mkdirSync(join(__dirname, 'dist'), { recursive: true })

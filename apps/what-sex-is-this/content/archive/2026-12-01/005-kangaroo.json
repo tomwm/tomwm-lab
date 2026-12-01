@@ -1,0 +1,60 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "005",
+  "slug": "kangaroo",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "The pause button",
+  "commonName": "Red kangaroo",
+  "scientificName": "Osphranter rufus",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Pretend to become pregnant.",
+      "Look down at the baby you're already carrying.",
+      "Decide you've got enough on your plate.",
+      "Press an imaginary pause button on the pregnancy.",
+      "Wait until things calm down."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I carry my young in a pouch.",
+  "answer": "Kangaroo",
+  "multipleChoice": [
+    "Kangaroo",
+    "Koala",
+    "Wombat",
+    "Opossum"
+  ],
+  "acceptedAnswers": [
+    "Kangaroo",
+    "Red kangaroo"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Females can suspend early embryonic development until conditions permit the next pregnancy to progress.",
+    "facts": [],
+    "observation": "Your pregnancy is currently on hold. Thank you for your patience."
+  },
+  "illustration": {
+    "file": "005-red-kangaroo.webp",
+    "status": "delivered"
+  },
+  "sources": [],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

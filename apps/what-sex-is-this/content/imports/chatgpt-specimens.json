@@ -1,0 +1,1272 @@
+[
+  {
+    "id": "001",
+    "title": "The golden shower",
+    "category": "mammals",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "easy",
+    "performanceInstructions": "Perform an elaborate courtship dance. Turn towards your date. Shower them with imaginary urine. Wait to see if they're interested.",
+    "clue": "I'm covered in sharp defensive quills.",
+    "options": [
+      "Skunk",
+      "Hedgehog",
+      "Porcupine",
+      "Badger"
+    ],
+    "correctAnswer": "Porcupine",
+    "acceptedAnswers": [
+      "Porcupine",
+      "North American porcupine"
+    ],
+    "commonName": "North American porcupine",
+    "scientificName": "Erethizon dorsatum",
+    "reveal": "Males often spray females with urine as part of courtship. Their quills require careful positioning during mating.",
+    "humorousObservation": "Some people bring flowers.",
+    "imageFilename": "001-porcupine.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Nevada Department of Wildlife, Porcupine: courtship urine-spraying and female acceptance. https://www.ndow.org/species/porcupine/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "A suitor can spray urine onto the female before she decides whether to accept him."
+    ]
+  },
+  {
+    "id": "002",
+    "title": "Sommelier",
+    "category": "mammals",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "easy",
+    "performanceInstructions": "Follow your prospective partner around. Wait for them to urinate. Carefully sample the imaginary liquid. Curl your upper lip like a pretentious wine critic. Decide whether it's time to make your move.",
+    "clue": "I'm exceptionally tall.",
+    "options": [
+      "Camel",
+      "Giraffe",
+      "Horse",
+      "Elephant"
+    ],
+    "correctAnswer": "Giraffe",
+    "acceptedAnswers": [
+      "Giraffe"
+    ],
+    "commonName": "Giraffe",
+    "scientificName": "Giraffa spp.",
+    "reveal": "Males investigate female urine to assess reproductive readiness, using a lip-curling response called flehmen.",
+    "humorousObservation": "A delicate bouquet with strong reproductive notes.",
+    "imageFilename": "002-giraffe.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Hart et al. (2023), Flehmen, Osteophagia, and Other Behaviors of Giraffes: Vomeronasal Organ Adaptation. https://pmc.ncbi.nlm.nih.gov/articles/PMC9913868/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Males can collect a prospective mate’s urine directly from the stream rather than waiting for it to hit the ground."
+    ]
+  },
+  {
+    "id": "003",
+    "title": "The love train",
+    "category": "mammals",
+    "performers": "3+",
+    "minPerformers": 3,
+    "maxPerformers": null,
+    "difficulty": "hard",
+    "performanceInstructions": "One of you walks around looking completely uninterested. Everyone else follows in single file. Compete for the front of the queue without losing sight of your prospective partner.",
+    "clue": "I'm an Australian mammal that lays eggs.",
+    "options": [
+      "Echidna",
+      "Wombat",
+      "Koala",
+      "Platypus"
+    ],
+    "correctAnswer": "Echidna",
+    "acceptedAnswers": [
+      "Echidna",
+      "Short-beaked echidna"
+    ],
+    "commonName": "Short-beaked echidna",
+    "scientificName": "Tachyglossus aculeatus",
+    "reveal": "Multiple males may follow a female in a courtship formation known as an echidna train.",
+    "humorousObservation": "Public transport has never been so desperate.",
+    "imageFilename": "003-echidna.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Australian Wildlife Conservancy, Short-beaked Echidna: courtship trains. https://www.australianwildlife.org/en-us/animals/short-beaked-echidna"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "A single female can acquire a nose-to-tail queue of several competing male admirers."
+    ]
+  },
+  {
+    "id": "004",
+    "title": "The shag of a lifetime",
+    "category": "mammals",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "hard",
+    "performanceInstructions": "Begin frantically courting your partner. Mime mating. Find another imaginary partner. Repeat until you're exhausted. Continue anyway. Finally, mime collapsing.",
+    "clue": "I'm a tiny Australian marsupial.",
+    "options": [
+      "Shrew",
+      "Antechinus",
+      "Dormouse",
+      "Hamster"
+    ],
+    "correctAnswer": "Antechinus",
+    "acceptedAnswers": [
+      "Antechinus"
+    ],
+    "commonName": "Antechinus",
+    "scientificName": "Antechinus spp.",
+    "reveal": "In several species, males experience catastrophic physiological deterioration and die following an intensely competitive breeding season.",
+    "humorousObservation": "Live fast. Die shortly afterwards.",
+    "imageFilename": "004-antechinus.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Naylor et al. (2008), Boom and bust: a review of the physiology of the marsupial genus Antechinus. https://pubmed.ncbi.nlm.nih.gov/18210128/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "In studied species, an entire male generation can die after its first brief breeding season."
+    ]
+  },
+  {
+    "id": "005",
+    "title": "Fight for your right to party",
+    "category": "mammals",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "easy",
+    "performanceInstructions": "You are rival males trying to impress an imaginary female. Square up at a safe distance and puff out your chests. Shadowbox into empty space, then mime leaning back on a heavy tail and a slow kick without aiming at anyone. One rival concedes; the winner turns towards the imaginary date and preens. Keep your clothes on and never touch.",
+    "clue": "My powerful hind legs and heavy balancing tail give me an unusual fighting stance.",
+    "options": [
+      "Kangaroo",
+      "Koala",
+      "Wombat",
+      "Opossum"
+    ],
+    "correctAnswer": "Kangaroo",
+    "acceptedAnswers": [
+      "Kangaroo",
+      "Red kangaroo"
+    ],
+    "commonName": "Red kangaroo",
+    "scientificName": "Osphranter rufus",
+    "reveal": "Male red kangaroos can box, wrestle and kick rivals in competition for mating opportunities. The female’s reproductive plumbing is unusual too: she has three vaginal passages, with two lateral vaginas carrying sperm towards the two uteri and a central vagina serving as the birth canal.",
+    "humorousObservation": "The boys fight outside; inside, it is a three-lane system.",
+    "imageFilename": "005-red-kangaroo.webp",
+    "artworkStatus": "delivered",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Animal Diversity Web, Macropus rufus: male boxing for mating access, body size and tail support; older genus name for Osphranter rufus. https://animaldiversity.org/accounts/Macropus_rufus/",
+      "CSIRO, Birth of the red kangaroo (1965), film transcript: paired lateral vaginae carry sperm, median vagina carries the young at birth. https://csiropedia.csiro.au/birth-red-kangaroo-1965/"
+    ],
+    "reviewNotes": "Checked male boxing as competition for mating access and tail support against Animal Diversity Web; checked the two lateral sperm routes and median birth route against the indexed CSIRO film transcript. The CSIRO page itself returned 403, so its full text was not re-read. Pregnancy pause removed; birth is mentioned only to explain the third vaginal passage. New illustration replaces the joey and embryo. Final independent scientific and artwork review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "The largest males can weigh around 90 kilograms.",
+      "Females route sperm and newborns through different vaginal passages."
+    ]
+  },
+  {
+    "id": "006",
+    "title": "Absolutely no shame",
+    "category": "mammals",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "easy",
+    "performanceInstructions": "Turn around. Lift your backside. Pretend to propel poo in every direction by spinning your imaginary tail. Look extremely pleased with the territory you've marked.",
+    "clue": "I spend much of my time submerged in African rivers.",
+    "options": [
+      "Rhinoceros",
+      "Hippopotamus",
+      "Elephant",
+      "Warthog"
+    ],
+    "correctAnswer": "Hippopotamus",
+    "acceptedAnswers": [
+      "Hippopotamus",
+      "hippo"
+    ],
+    "commonName": "Hippopotamus",
+    "scientificName": "Hippopotamus amphibius",
+    "reveal": "Male hippos distribute dung to mark territory, part of the social system through which dominant males gain access to mates. This is reproductive competition rather than mating itself.",
+    "humorousObservation": "An unusual approach to personal branding.",
+    "imageFilename": "006-hippopotamus.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Animal Diversity Web, Hippopotamus amphibius: aquatic adaptations and dung-based communication. https://animaldiversity.org/accounts/Hippopotamus_amphibius/"
+    ],
+    "reviewNotes": "Peripheral reproductive behaviour; consider replacing.",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Their nostrils close and their ears fold when they submerge."
+    ],
+    "status": "retired"
+  },
+  {
+    "id": "007",
+    "title": "The clingy boyfriend",
+    "category": "marine life",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Find a partner considerably larger than you. Pretend to bite them. Become permanently attached. Gradually give up every aspect of your independent existence.",
+    "clue": "I live in the darkest depths of the ocean.",
+    "options": [
+      "Moray eel",
+      "Anglerfish",
+      "Octopus",
+      "Pufferfish"
+    ],
+    "correctAnswer": "Anglerfish",
+    "acceptedAnswers": [
+      "Anglerfish",
+      "Deep-sea anglerfish"
+    ],
+    "commonName": "Deep-sea anglerfish",
+    "scientificName": "Ceratioidei",
+    "reveal": "In certain species, tiny males fuse permanently with females and share their blood supply.",
+    "humorousObservation": "And you thought your ex was clingy.",
+    "imageFilename": "007-anglerfish.webp",
+    "artworkStatus": "pilot_created",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Natural History Museum, The bizarre love life of the anglerfish. https://www.nhm.ac.uk/discover/bizarre-love-life-of-the-anglerfish.html"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "One female has been recorded with eight males attached to her body."
+    ]
+  },
+  {
+    "id": "008",
+    "title": "En garde",
+    "category": "marine life",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "hard",
+    "performanceInstructions": "Challenge your partner to a sword fight. Both swords are imaginary penises. Try to stab your opponent without being stabbed yourself. The objective is to inseminate rather than be inseminated. Mime without contact.",
+    "clue": "I'm a soft, ribbon-like marine invertebrate.",
+    "options": [
+      "Flatworm",
+      "Sea cucumber",
+      "Jellyfish",
+      "Starfish"
+    ],
+    "correctAnswer": "Flatworm",
+    "acceptedAnswers": [
+      "Flatworm",
+      "Persian carpet flatworm",
+      "marine flatworm"
+    ],
+    "commonName": "Persian carpet flatworm",
+    "scientificName": "Pseudobiceros bedfordi",
+    "reveal": "Some simultaneous hermaphroditic marine flatworms engage in reproductive competition commonly described as penis fencing.",
+    "humorousObservation": "A duel with considerably more at stake than honour.",
+    "imageFilename": "008-marine-flatworm.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Animal Diversity Web, Pseudobiceros bedfordi: simultaneous hermaphroditism and reproductive fencing. https://animaldiversity.org/accounts/Pseudobiceros_bedfordi/"
+    ],
+    "reviewNotes": "Check exact species attribution and insemination mechanism.",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "These simultaneous hermaphrodites can produce both eggs and sperm."
+    ]
+  },
+  {
+    "id": "009",
+    "title": "Same dance, special delivery",
+    "category": "marine life",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "easy",
+    "performanceInstructions": "Face each other at a comfortable distance and perform a slow, synchronised morning dance. Repeat your greeting as though several days have passed. On the final dance, rise onto tiptoes together. One performer mimes sending a batch of eggs across the gap; the male mimes receiving them into an imaginary pouch on his lower front. Finish at the handover, with no touching or clothes removed.",
+    "clue": "I swim upright and have a curled tail.",
+    "options": [
+      "Seahorse",
+      "Dolphin",
+      "Penguin",
+      "Clownfish"
+    ],
+    "correctAnswer": "Seahorse",
+    "acceptedAnswers": [
+      "Seahorse"
+    ],
+    "commonName": "Seahorse",
+    "scientificName": "Hippocampus spp.",
+    "reveal": "In some seahorse species, established pairs greet each other daily with coordinated courtship movements. At mating, the female transfers eggs through her ovipositor into the male’s brood pouch, where fertilisation occurs. The handover is the mating event; the daily greeting is not itself an egg transfer.",
+    "humorousObservation": "A standing morning appointment, followed by one very personal delivery.",
+    "imageFilename": "009-seahorse.webp",
+    "artworkStatus": "pilot_created",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Marine Biological Association, MarLIN, Short snouted seahorse: daily pair greetings, courtship and egg transfer. https://www.marlin.ac.uk/species/detail/1788",
+      "When more is not merrier: Using wild population dynamics to understand the effect of density on ex situ seahorse mating behaviors (2019): copulatory rise and egg transfer. https://pmc.ncbi.nlm.nih.gov/articles/PMC6605648/"
+    ],
+    "reviewNotes": "Checked daily pair greetings and ovipositor-to-pouch transfer against the Marine Biological Association’s MarLIN account and copulatory-rise observations in the cited 2019 study. Wording says some species rather than all Hippocampus; daily greeting is distinguished from mating. Pregnancy and birth removed from the mime and reveal. Existing image retained within the requested five-image scope but still depicts newborns, so artwork alignment is unresolved. Final scientific review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "Some established pairs reinforce their bond with a daily morning greeting dance.",
+      "The female delivers her eggs through a small opening into the male’s brood pouch."
+    ]
+  },
+  {
+    "id": "010",
+    "title": "Undercover lover",
+    "category": "marine life",
+    "performers": "3",
+    "minPerformers": 3,
+    "maxPerformers": 3,
+    "difficulty": "hard",
+    "performanceInstructions": "One of you guards your partner jealously. The third performer disguises themselves as an innocent female. Sneak past the guard and reveal your romantic intentions to their partner.",
+    "clue": "I'm a marine animal that can rapidly change my appearance.",
+    "options": [
+      "Octopus",
+      "Cuttlefish",
+      "Squid",
+      "Chameleon"
+    ],
+    "correctAnswer": "Cuttlefish",
+    "acceptedAnswers": [
+      "Cuttlefish",
+      "Giant Australian cuttlefish"
+    ],
+    "commonName": "Giant Australian cuttlefish",
+    "scientificName": "Sepia apama",
+    "reveal": "Smaller males may imitate females to get past larger rivals and gain mating opportunities.",
+    "humorousObservation": "Dating under an assumed identity.",
+    "imageFilename": "010-giant-australian-cuttlefish.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Norman, Finn and Tregenza (1999), Female impersonation as an alternative reproductive strategy in giant cuttlefish. https://pmc.ncbi.nlm.nih.gov/articles/PMC1690068/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Small males can switch from female-like camouflage to a male mating display when a guard is distracted."
+    ]
+  },
+  {
+    "id": "011",
+    "title": "Management restructure",
+    "category": "marine life",
+    "performers": "3",
+    "minPerformers": 3,
+    "maxPerformers": 3,
+    "difficulty": "medium",
+    "performanceInstructions": "Establish a hierarchy. One person is the dominant female. One is her partner. One is the junior employee. The boss disappears. Her partner becomes the new female, and the junior employee gets promoted.",
+    "clue": "I live among the tentacles of a sea anemone.",
+    "options": [
+      "Clownfish",
+      "Goldfish",
+      "Guppy",
+      "Damselfish"
+    ],
+    "correctAnswer": "Clownfish",
+    "acceptedAnswers": [
+      "Clownfish"
+    ],
+    "commonName": "Clownfish",
+    "scientificName": "Amphiprion spp.",
+    "reveal": "When the dominant female disappears, the breeding male changes sex and takes her position. A subordinate male can become the breeding male.",
+    "humorousObservation": "An unusually comprehensive succession plan.",
+    "imageFilename": "011-clownfish.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Moyer and Nakazono (1978), Protandrous Hermaphroditism in Six Species of the Anemonefish Genus Amphiprion in Japan. https://www.jstage.jst.go.jp/article/jji1950/25/2/25_2_101/_article"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "The largest member of a typical breeding group is female and the second-largest is the breeding male."
+    ]
+  },
+  {
+    "id": "012",
+    "title": "Grand designs",
+    "category": "marine life",
+    "performers": "1-2",
+    "minPerformers": 1,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Meticulously draw an enormous geometric pattern on the imaginary seabed. Decorate it. Repair every imperfection. Present your masterpiece to a prospective partner.",
+    "clue": "I'm a fish famous for inflating myself.",
+    "options": [
+      "Pufferfish",
+      "Stingray",
+      "Flounder",
+      "Boxfish"
+    ],
+    "correctAnswer": "Pufferfish",
+    "acceptedAnswers": [
+      "Pufferfish",
+      "White-spotted pufferfish",
+      "blowfish"
+    ],
+    "commonName": "White-spotted pufferfish",
+    "scientificName": "Torquigener albomaculosus",
+    "reveal": "Males construct elaborate circular patterns in sand to attract females.",
+    "humorousObservation": "Seven days of landscaping for the possibility of a shag.",
+    "imageFilename": "012-white-spotted-pufferfish.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Simple rules for construction of a geometric nest structure by pufferfish (2018), Scientific Reports. https://www.nature.com/articles/s41598-018-30857-0"
+    ],
+    "reviewNotes": "Distractor wording simplified.",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "A male roughly ten centimetres long can build a sand circle about two metres across."
+    ]
+  },
+  {
+    "id": "013",
+    "title": "Dinner date",
+    "category": "insects and arachnids",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "easy",
+    "performanceInstructions": "Approach your date cautiously. Begin your romantic encounter. One of you suddenly gets hungry and pretends to eat the other's head. The unfortunate partner continues moving regardless.",
+    "clue": "I am an elongated ambush-hunting insect with a head that can turn to follow moving prey.",
+    "options": [
+      "Grasshopper",
+      "Praying mantis",
+      "Stick insect",
+      "Cricket"
+    ],
+    "correctAnswer": "Praying mantis",
+    "acceptedAnswers": [
+      "Praying mantis",
+      "mantis"
+    ],
+    "commonName": "Praying mantis",
+    "scientificName": "Mantodea",
+    "reveal": "Females sometimes consume males before, during or after mating. Sexual cannibalism is not inevitable.",
+    "humorousObservation": "Dinner for two. Dessert for one.",
+    "imageFilename": "013-praying-mantis.webp",
+    "artworkStatus": "pilot_created",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Low Mate Encounter Rate Increases Male Risk Taking in a Sexually Cannibalistic Praying Mantis (2012), experiments on Tenodera sinensis. https://pmc.ncbi.nlm.nih.gov/articles/PMC3338837/",
+      "Sexual cannibalism increases male material investment in offspring: quantifying terminal reproductive effort in a praying mantis (2016). https://pmc.ncbi.nlm.nih.gov/articles/PMC4936037/",
+      "Oxford University Museum of Natural History, Marvellous Mantodea: predatory anatomy and head mobility. https://www.oumnh.ox.ac.uk/marvellous-mantodea",
+      "Roeder (1935), An Experimental Analysis of the Sexual Behavior of the Praying Mantis: mating movements after decapitation. https://www.journals.uchicago.edu/doi/10.2307/1537420"
+    ],
+    "reviewNotes": "Checked that sexual cannibalism is possible but not inevitable against the cited Tenodera sinensis studies, and continuation of mating movements after decapitation against Roeder (1935). Those are species-specific examples within Mantodea, not a universal outcome. Checked the new head-mobility clue against Oxford University Museum’s anatomical account. Replaced the praying-pose clue and scanned performance text for answer leaks; original mime and reveal retained. Final scientific review pending.",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Males can adjust how cautiously they approach a female according to the risk of being eaten."
+    ]
+  },
+  {
+    "id": "014",
+    "title": "It's the thought that counts",
+    "category": "insects and arachnids",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Find something completely worthless. Wrap it beautifully. Present it to your date. Look increasingly nervous as they begin unwrapping it.",
+    "clue": "I have eight legs.",
+    "options": [
+      "Scorpion",
+      "Nursery web spider",
+      "Tick",
+      "Harvestman"
+    ],
+    "correctAnswer": "Nursery web spider",
+    "acceptedAnswers": [
+      "Nursery web spider",
+      "spider"
+    ],
+    "commonName": "Nursery web spider",
+    "scientificName": "Pisaura mirabilis",
+    "reveal": "Males offer silk-wrapped gifts to females. Although these often contain food, some males conceal worthless items inside instead.",
+    "humorousObservation": "Never underestimate the importance of packaging.",
+    "imageFilename": "014-nursery-web-spider.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Albo et al. (2011), Worthless donations: male deception and female counter play in a nuptial gift-giving spider. https://pmc.ncbi.nlm.nih.gov/articles/PMC3228764/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "A beautifully wrapped courtship gift can conceal an empty insect husk instead of a meal."
+    ]
+  },
+  {
+    "id": "015",
+    "title": "One-hit wonder",
+    "category": "insects and arachnids",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Fly around looking for royalty. Find your queen. Mime mating in mid-air. Suddenly discover that you've sustained a catastrophic injury downstairs. Mime falling dramatically.",
+    "clue": "I live in a colony ruled by a queen.",
+    "options": [
+      "Honeybee",
+      "Termite",
+      "Wasp",
+      "Ant"
+    ],
+    "correctAnswer": "Honeybee",
+    "acceptedAnswers": [
+      "Honeybee",
+      "Western honeybee",
+      "bee"
+    ],
+    "commonName": "Western honeybee",
+    "scientificName": "Apis mellifera",
+    "reveal": "Male drones mate with queens during flight. Successful mating fatally damages the drone's reproductive anatomy.",
+    "humorousObservation": "An extremely short honeymoon.",
+    "imageFilename": "015-western-honeybee.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Putative Drone Copulation Factors Regulating Honey Bee Queen Reproduction and Health: A Review (2019). https://pmc.ncbi.nlm.nih.gov/articles/PMC6358756/",
+      "Animal Diversity Web, Apis mellifera: aerial mating and death of successful drones. https://animaldiversity.org/accounts/Apis_mellifera/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "A queen can mate with several drones and store their sperm for later use."
+    ]
+  },
+  {
+    "id": "016",
+    "title": "Strictly come shagging",
+    "category": "insects and arachnids",
+    "performers": "1-2",
+    "minPerformers": 1,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Raise your arms. Wave them rhythmically. Wiggle your colourful imaginary backside. Perform the most elaborate dance you can manage. Wait nervously for the judge's verdict.",
+    "clue": "I'm a tiny eight-legged animal from Australia.",
+    "options": [
+      "Peacock spider",
+      "Scorpion",
+      "Tarantula",
+      "Redback spider"
+    ],
+    "correctAnswer": "Peacock spider",
+    "acceptedAnswers": [
+      "Peacock spider"
+    ],
+    "commonName": "Peacock spider",
+    "scientificName": "Maratus spp.",
+    "reveal": "Male peacock spiders combine colourful abdominal displays, leg movements and vibrations in elaborate courtship performances.",
+    "humorousObservation": "Ten from Len. Hopefully.",
+    "imageFilename": "016-peacock-spider.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Girard, Kasumovic and Elias (2011), Multi-Modal Courtship in the Peacock Spider, Maratus volans. https://pmc.ncbi.nlm.nih.gov/articles/PMC3181266/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "The courtship show includes vibrations travelling through the ground as well as visible dancing."
+    ]
+  },
+  {
+    "id": "017",
+    "title": "Love at first corpse",
+    "category": "insects and arachnids",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "hard",
+    "performanceInstructions": "Both of you discover the same imaginary small dead animal. Smell it appreciatively, then mime driving off imaginary rivals. Step onto separate edges of the imaginary carcass and turn towards each other. Mime an enthusiastic romantic encounter from a safe distance, then proudly gesture at your deeply questionable love nest. No touching, mounting another performer or removing clothes.",
+    "clue": "I'm an insect named after my unusual approach to funerals.",
+    "options": [
+      "Dung beetle",
+      "Burying beetle",
+      "Cockroach",
+      "Earwig"
+    ],
+    "correctAnswer": "Burying beetle",
+    "acceptedAnswers": [
+      "Burying beetle",
+      "carrion beetle"
+    ],
+    "commonName": "Burying beetle",
+    "scientificName": "Nicrophorus spp.",
+    "reveal": "Burying beetles compete to claim small animal carcasses, and a successful male and female can mate on the carcass they control. In studied Nicrophorus vespilloides, a male that finds carrion can release a sex pheromone to attract a female. The dead animal is a mating venue as well as a resource for reproduction.",
+    "humorousObservation": "The accommodation was dead cheap.",
+    "imageFilename": "017-burying-beetle.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "House et al. (2007), Sperm competition, alternative mating tactics and context-dependent fertilization success in the burying beetle, Nicrophorus vespilloides. https://pmc.ncbi.nlm.nih.gov/articles/PMC2176180/",
+      "The effect of size and sex ratio experiences on reproductive competition in Nicrophorus vespilloides burying beetles in the wild (2016). https://pmc.ncbi.nlm.nih.gov/articles/PMC4785605/"
+    ],
+    "reviewNotes": "Checked on-carcass mating, male–male competition and pheromone attraction against House et al. (2007) and the cited field study. Evidence is especially strong for N. vespilloides; the genus-level reveal identifies this example rather than universalising every detail. Nursery preparation replaced by mating on a claimed carcass. Existing carcass-preparation image retained within the five-image scope and does not itself show mating. Final scientific and artwork review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "A male that finds a carcass before a female can advertise with a sex pheromone.",
+      "In studied Nicrophorus vespilloides, males can mate both on carcasses and away from them."
+    ]
+  },
+  {
+    "id": "018",
+    "title": "Flashing in public",
+    "category": "insects and arachnids",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Pretend it's completely dark. Switch your imaginary illuminated backside on and off in a particular rhythm. Wait for your partner to flash back. Approach each other while continuing your signals.",
+    "clue": "I can produce my own light.",
+    "options": [
+      "Firefly",
+      "Cicada",
+      "Dragonfly",
+      "Moth"
+    ],
+    "correctAnswer": "Firefly",
+    "acceptedAnswers": [
+      "Firefly",
+      "lightning bug"
+    ],
+    "commonName": "Firefly",
+    "scientificName": "Lampyridae",
+    "reveal": "Many firefly species use characteristic patterns of bioluminescent flashes to identify and attract prospective mates.",
+    "humorousObservation": "Nature's original dating signals.",
+    "imageFilename": "018-firefly.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "US National Park Service, Synchronous Fireflies: beetle identity and courtship flash patterns. https://home.nps.gov/grsm/learn/nature/fireflies.htm"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "These luminous insects are beetles rather than flies."
+    ]
+  },
+  {
+    "id": "019",
+    "title": "Location, location, location",
+    "category": "birds",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Build an elaborate bachelor pad. Obsessively collect blue decorations. Invite your date inside. Dance enthusiastically while they inspect your interior design.",
+    "clue": "I'm an Australian bird with exceptional decorating skills.",
+    "options": [
+      "Magpie",
+      "Bowerbird",
+      "Parrot",
+      "Lyrebird"
+    ],
+    "correctAnswer": "Bowerbird",
+    "acceptedAnswers": [
+      "Bowerbird",
+      "Satin bowerbird"
+    ],
+    "commonName": "Satin bowerbird",
+    "scientificName": "Ptilonorhynchus violaceus",
+    "reveal": "Males build decorative structures and collect colourful objects, particularly blue ones, to attract females. These structures are courtship arenas, not nests.",
+    "humorousObservation": "Sexual selection meets Homes & Gardens.",
+    "imageFilename": "019-bowerbird.webp",
+    "artworkStatus": "pilot_created",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Australian Museum, Satin Bowerbird: male plumage, blue decorations and courtship bower. https://australian.museum/learn/animals/birds/satin-bowerbird/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "A male may take about seven years to acquire his glossy blue-black adult plumage."
+    ]
+  },
+  {
+    "id": "020",
+    "title": "Nice shoes",
+    "category": "birds",
+    "performers": "1-2",
+    "minPerformers": 1,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Show off your magnificent feet. Lift one slowly, then the other. Strut around like you're on a catwalk. Make absolutely certain your date has noticed your footwear.",
+    "clue": "I'm a seabird with bright blue feet.",
+    "options": [
+      "Puffin",
+      "Blue-footed booby",
+      "Pelican",
+      "Flamingo"
+    ],
+    "correctAnswer": "Blue-footed booby",
+    "acceptedAnswers": [
+      "Blue-footed booby",
+      "booby"
+    ],
+    "commonName": "Blue-footed booby",
+    "scientificName": "Sula nebouxii",
+    "reveal": "Courtship includes exaggerated high-stepping movements displaying the birds' distinctive blue feet.",
+    "humorousObservation": "It's all about the boobies.",
+    "imageFilename": "020-blue-footed-booby.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Pigment-based skin colour in the blue-footed booby: an honest signal of current condition used by females to adjust reproductive investment (2006). https://pubmed.ncbi.nlm.nih.gov/16821015/",
+      "Galapagos Conservation Trust, Why do boobies have blue feet?: courtship foot-flaunting. https://galapagosconservation.org.uk/why-do-boobies-have-blue-feet-2/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Foot colour can signal a suitor’s condition rather than being merely decorative."
+    ]
+  },
+  {
+    "id": "021",
+    "title": "The wedding dance",
+    "category": "birds",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Face your partner. Bow simultaneously. Pretend to clack your enormous beaks together. Swing your heads from side to side. Point dramatically towards the sky. Repeat until perfectly synchronised.",
+    "clue": "I'm an ocean-going bird known for my enormous wingspan.",
+    "options": [
+      "Albatross",
+      "Pelican",
+      "Seagull",
+      "Heron"
+    ],
+    "correctAnswer": "Albatross",
+    "acceptedAnswers": [
+      "Albatross",
+      "Black-footed albatross"
+    ],
+    "commonName": "Black-footed albatross",
+    "scientificName": "Phoebastria nigripes",
+    "reveal": "Albatrosses use complex, coordinated courtship rituals to establish and maintain pair bonds.",
+    "humorousObservation": "Couples who rehearse together stay together.",
+    "imageFilename": "021-black-footed-albatross.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Cornell Lab of Ornithology, Black-footed Albatross Life History. https://www.allaboutbirds.org/guide/Black-footed_Albatross/lifehistory"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Partners combine bill-clacking with coordinated postures during their courtship performance."
+    ]
+  },
+  {
+    "id": "022",
+    "title": "An audience with my backside",
+    "category": "birds",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "easy",
+    "performanceInstructions": "Find an audience. Unfold an enormous imaginary fan behind your backside. Turn slowly. Shake everything you've got. Look offended if nobody seems impressed.",
+    "clue": "I am a large, ground-dwelling bird native to South Asia, and males make conspicuous courtship displays.",
+    "options": [
+      "Turkey",
+      "Peacock",
+      "Pheasant",
+      "Ostrich"
+    ],
+    "correctAnswer": "Peacock",
+    "acceptedAnswers": [
+      "Peacock",
+      "Indian peafowl",
+      "peafowl"
+    ],
+    "commonName": "Indian peafowl",
+    "scientificName": "Pavo cristatus",
+    "reveal": "Males display their elongated, eyespot-covered upper tail coverts and vibrate their magnificent trains during courtship.",
+    "humorousObservation": "Subtlety is for the unattractive.",
+    "imageFilename": "022-indian-peafowl.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Smithsonian National Zoo, Common peafowl: native range in South Asia. https://nationalzoo.si.edu/animals/common-peafowl",
+      "Dakin et al. (2016), Biomechanics of the Peacock’s Display: How Feather Structure and Resonance Influence Multimodal Signaling. https://pmc.ncbi.nlm.nih.gov/articles/PMC4847759/"
+    ],
+    "reviewNotes": "Checked train-rattling, upper-tail-covert display and relatively stable eyespots against Dakin et al. (2016). Checked native range against Smithsonian’s species account. Replaced the answer-bearing title and the eyespot clue; scanned title, clue and instructions against all accepted answers. The original reveal and mime are retained. Final scientific review pending.",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "During train-rattling, the eyespots can remain almost still while the surrounding feathers vibrate."
+    ]
+  },
+  {
+    "id": "023",
+    "title": "All dressed up and nobody coming",
+    "category": "plants",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "medium",
+    "performanceInstructions": "Pose as an irresistible female insect while keeping your feet rooted to the spot. Check for admirers. Wait. Check again, increasingly offended. Give up, bend an imaginary pollen parcel from above your head onto your own waiting flower, and look smugly satisfied. Everything stays imaginary and your clothes stay on.",
+    "clue": "My flower resembles a fuzzy female insect, but in Britain I usually handle pollination myself.",
+    "options": [
+      "Orchid",
+      "Rose",
+      "Tulip",
+      "Sunflower"
+    ],
+    "correctAnswer": "Orchid",
+    "acceptedAnswers": [
+      "Orchid",
+      "Bee orchid",
+      "bee orchid"
+    ],
+    "commonName": "Bee orchid",
+    "scientificName": "Ophrys apifera",
+    "reveal": "The bee orchid’s furry-looking lip resembles a female bee. In Britain, however, Ophrys apifera mainly self-pollinates: its own pollen reaches its stigma without a visiting bee. It still makes the insect-like costume, then sorts itself out; this is self-pollination, with fertilisation, rather than the dandelion’s seed-making without fertilisation.",
+    "humorousObservation": "Dressed as a bee. The bees stopped coming, so it sorted itself out.",
+    "imageFilename": "023-orchid.webp",
+    "artworkStatus": "pilot_created",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Royal Botanic Gardens, Kew (2024), Sneaky orchids and their pollination tricks: insect-like labellum and UK self-pollination. https://www.kew.org/read-and-watch/orchid-pollination-tricks",
+      "Kew, Plants of the World Online, Ophrys apifera: thread-like pollinia stalks and self-pollination. https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A647746-1/general-information"
+    ],
+    "reviewNotes": "Checked the insect-like labellum and UK self-pollination against Kew’s account, and pollinia movement against its Plants of the World Online entry. The bees-stopped-coming observation is a joke about missing admirers, not evidence of a historical bee disappearance or the evolution of selfing. Distinguished self-pollination from apomixis; removed the acted pollinator visit. Existing pollinia-detail artwork remains suitable. Final scientific review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "The apparent insect is a modified petal called the labellum.",
+      "In British plants, pollen can reach the stigma without an insect carrying it there."
+    ]
+  },
+  {
+    "id": "024",
+    "title": "The family business",
+    "category": "plants",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "hard",
+    "performanceInstructions": "You are two tiny adults inside a cramped, imaginary chamber: one male, one female. The male wakes first and mimes nibbling a small opening in the female’s individual compartment. Mime mating across the gap without contact; the female has not yet left that compartment. The male then chews an imaginary exit tunnel, waves her out and slumps safely in place. She flies away; he never leaves. Keep all clothes on.",
+    "clue": "My edible structure hides an entire insect dating scene inside its enclosed flowers.",
+    "options": [
+      "Plum",
+      "Fig",
+      "Peach",
+      "Pomegranate"
+    ],
+    "correctAnswer": "Fig",
+    "acceptedAnswers": [
+      "Fig",
+      "fig wasp"
+    ],
+    "commonName": "Fig",
+    "scientificName": "Ficus spp.",
+    "reveal": "Inside many figs, wingless male pollinating fig wasps emerge from their galls first and chew mating holes into the galls holding adult females, often their sisters. They mate before the females emerge from those compartments—not before the females become adults. The males then chew an exit tunnel for the winged females, which leave carrying pollen; the short-lived males generally die inside. This is a common pollinator life cycle, not a rule for every wasp associated with figs.",
+    "humorousObservation": "A family business with a very questionable staff party.",
+    "imageFilename": "024-fig.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Pollinating fig wasps’ simple solutions to complex sex ratio problems: a review (2022): mating within female galls, sibling mating, exit tunnels and coffin figs. https://pmc.ncbi.nlm.nih.gov/articles/PMC8756665/",
+      "Australian Museum, Fig wasps: wingless males mate and die inside the fig. https://australian.museum/learn/animals/insects/fig-wasps/",
+      "Moving Your Sons to Safety: Galls Containing Male Fig Wasps Expand into the Centre of Figs, Away From Enemies (2012): females mate while still in galls. https://pmc.ncbi.nlm.nih.gov/articles/PMC3266273/",
+      "Pollination and other biotic interactions in figs of Ficus eximia (2000): wingless pollinator males emerge first, mate with enclosed females and cut an exit. https://www.scielo.br/scielo.php?pid=S0100-84042000000200011&script=sci_arttext"
+    ],
+    "reviewNotes": "Checked male-first emergence, wingless males, mating with adult females still enclosed in galls, frequent sibling mating and male-cut exits against the 2022 review and the Ficus eximia field account; cross-checked gall-stage mating in the 2012 paper and male death inside the fig against the Australian Museum account. Replaced before-they-hatch language with before-they-emerge-from-galls to avoid suggesting mating with eggs or larvae. Scoped claims to many pollinating species; kept Fig as answer and plants as category, and added fig wasp as accepted. Final scientific review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "In many pollinating species, wingless males mate with adult females before those females leave their flower galls.",
+      "Too few males can leave the females trapped without an escape tunnel."
+    ]
+  },
+  {
+    "id": "025",
+    "title": "Go fuck yourself",
+    "category": "plants",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "medium",
+    "performanceInstructions": "Look around for a potential partner. Decide you don't need one. Produce an enormous imaginary fluffy ball of seeds. Blow your offspring into the surrounding room.",
+    "clue": "I'm a yellow flower commonly found growing in lawns.",
+    "options": [
+      "Daisy",
+      "Daffodil",
+      "Dandelion",
+      "Buttercup"
+    ],
+    "correctAnswer": "Dandelion",
+    "acceptedAnswers": [
+      "Dandelion"
+    ],
+    "commonName": "Dandelion",
+    "scientificName": "Taraxacum spp.",
+    "reveal": "Many dandelion lineages produce seeds without fertilisation through a form of asexual reproduction known as apomixis.",
+    "humorousObservation": "Independent. Self-sufficient. An absolute menace in the garden.",
+    "imageFilename": "025-dandelion.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Tas and van Dijk (1999), Crosses between sexual and apomictic dandelions: the inheritance of apomixis. https://pubmed.ncbi.nlm.nih.gov/10651915/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Some lineages reproduce sexually, while others can make seeds without fertilisation."
+    ]
+  },
+  {
+    "id": "026",
+    "title": "Send in the clones",
+    "category": "plants",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "medium",
+    "performanceInstructions": "Stretch an imaginary arm across the ground. Plant a miniature version of yourself at the end. Stretch another arm. Make another copy. Gradually attempt to take over the entire room.",
+    "clue": "My fruit is traditionally served with cream at Wimbledon.",
+    "options": [
+      "Raspberry",
+      "Strawberry",
+      "Blueberry",
+      "Cherry"
+    ],
+    "correctAnswer": "Strawberry",
+    "acceptedAnswers": [
+      "Strawberry",
+      "Garden strawberry"
+    ],
+    "commonName": "Garden strawberry",
+    "scientificName": "Fragaria × ananassa",
+    "reveal": "Strawberry plants send out horizontal stems called runners, which develop daughter plants genetically identical to their parent, barring mutations.",
+    "humorousObservation": "Why meet someone new when you're already perfect?",
+    "imageFilename": "026-garden-strawberry.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "The PERPETUAL FLOWERING locus: Necessary but insufficient for genomic prediction of runnerless and other asexual reproduction phenotypes in strawberry (2025). https://pmc.ncbi.nlm.nih.gov/articles/PMC12365471/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "Cultivated plants can reproduce through both seeds and clonal runners."
+    ],
+    "status": "retired"
+  },
+  {
+    "id": "027",
+    "title": "Everybody pile in",
+    "category": "reptiles and amphibians",
+    "performers": "3+",
+    "minPerformers": 3,
+    "maxPerformers": null,
+    "difficulty": "hard",
+    "performanceInstructions": "One of you becomes the centre of attention. Everybody else slithers towards them. Form an imaginary writhing mass of competing bodies. Try desperately to get closer to the person in the middle, without touching anyone.",
+    "clue": "I'm a North American reptile with no legs.",
+    "options": [
+      "Python",
+      "Garter snake",
+      "Rattlesnake",
+      "Cobra"
+    ],
+    "correctAnswer": "Garter snake",
+    "acceptedAnswers": [
+      "Garter snake",
+      "Red-sided garter snake",
+      "snake"
+    ],
+    "commonName": "Red-sided garter snake",
+    "scientificName": "Thamnophis sirtalis parietalis",
+    "reveal": "During the breeding season, multiple males can gather around a female in a mass known as a mating ball.",
+    "humorousObservation": "An absolute nightmare to organise on WhatsApp.",
+    "imageFilename": "027-red-sided-garter-snake.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Government of Manitoba, Narcisse Snake Dens: spring emergence and mating balls. https://www.gov.mb.ca/nrnd/fish-wildlife/snakes_narcisse/index.html"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "At Manitoba’s Narcisse dens, a single female may be surrounded by up to a hundred males."
+    ]
+  },
+  {
+    "id": "028",
+    "title": "No men required",
+    "category": "reptiles and amphibians",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "hard",
+    "performanceInstructions": "Both of you are female. Take turns performing the role of an imaginary male during courtship. Afterwards, each of you produces offspring without needing any male involvement.",
+    "clue": "I'm a fast-moving reptile found in North America.",
+    "options": [
+      "Gecko",
+      "Iguana",
+      "Whiptail lizard",
+      "Chameleon"
+    ],
+    "correctAnswer": "Whiptail lizard",
+    "acceptedAnswers": [
+      "Whiptail lizard",
+      "Desert grassland whiptail",
+      "whiptail"
+    ],
+    "commonName": "Desert grassland whiptail",
+    "scientificName": "Aspidoscelis uniparens",
+    "reveal": "This all-female species reproduces through parthenogenesis. Individuals can display mating-like behaviour with one another despite fertilisation being unnecessary.",
+    "humorousObservation": "The men have been made redundant.",
+    "imageFilename": "028-desert-grassland-whiptail.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Regulation of Pseudosexual Behavior in the Parthenogenetic Whiptail Lizard, Cnemidophorus uniparens (2008): former genus name for Aspidoscelis uniparens. https://pmc.ncbi.nlm.nih.gov/articles/PMC2553382/"
+    ],
+    "reviewNotes": "",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "An individual can switch between receptive and mounting behaviours at different stages of her ovarian cycle."
+    ]
+  },
+  {
+    "id": "029",
+    "title": "A mouthful",
+    "category": "reptiles and amphibians",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "medium",
+    "performanceInstructions": "Find a collection of imaginary developing eggs. Gather them into your mouth. Puff out your throat. Carry your developing children around until they're ready to emerge. Open wide and release them.",
+    "clue": "I'm a small South American amphibian.",
+    "options": [
+      "Frog",
+      "Salamander",
+      "Newt",
+      "Toad"
+    ],
+    "correctAnswer": "Frog",
+    "acceptedAnswers": [
+      "Frog",
+      "Southern Darwin's frog",
+      "Darwin's frog"
+    ],
+    "commonName": "Southern Darwin's frog",
+    "scientificName": "Rhinoderma darwinii",
+    "reveal": "Males protect their developing offspring inside their vocal sacs, eventually releasing fully developed froglets through their mouths.",
+    "humorousObservation": "A compelling excuse not to talk to anyone.",
+    "imageFilename": "029-southern-darwins-frog.webp",
+    "artworkStatus": "pending",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Animal Diversity Web, Rhinoderma darwinii: vocal-sac brooding and release of froglets. https://animaldiversity.org/accounts/Rhinoderma_darwinii/"
+    ],
+    "reviewNotes": "Review overlap among amphibian answer choices.",
+    "safetyNote": "Mime all actions; no contact or acrobatics required.",
+    "facts": [
+      "The male’s vocal sac doubles as a protected chamber for developing tadpoles."
+    ],
+    "status": "retired"
+  },
+  {
+    "id": "030",
+    "title": "Head over heels",
+    "category": "reptiles and amphibians",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "hard",
+    "performanceInstructions": "Stand side by side with a comfortable gap and pretend to float underwater. Trace a big forward loop with your hands and tilt your torsos gently to mime a shared somersault; keep both feet on the floor. At each imaginary turn, one performer releases a few pretend eggs and the other mimes guiding them through the air onto the first performer’s back. Repeat the mating loop and finish there. No touching, real rolls or clothes removed.",
+    "clue": "I'm an extremely flat aquatic amphibian.",
+    "options": [
+      "Axolotl",
+      "Surinam toad",
+      "Tree frog",
+      "Fire salamander"
+    ],
+    "correctAnswer": "Surinam toad",
+    "acceptedAnswers": [
+      "Surinam toad",
+      "toad"
+    ],
+    "commonName": "Surinam toad",
+    "scientificName": "Pipa pipa",
+    "reveal": "During mating, the male Surinam toad clasps the female around the waist and the pair makes repeated vertical loops underwater. As they turn, she releases batches of eggs, which he fertilises and helps position on her back. The performance stops at this mating and egg-transfer sequence.",
+    "humorousObservation": "Synchronised swimming with exceptionally personal choreography.",
+    "imageFilename": "030-surinam-toad.webp",
+    "artworkStatus": "delivered",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Animal Diversity Web, Pipa pipa: clicking calls, inguinal amplexus, vertical turnovers, fertilisation and egg transfer onto the back. https://animaldiversity.org/accounts/Pipa_pipa/",
+      "PBS NOVA (2015), How Surinam Toads Give Birth: description of mating loops and egg placement. https://www.pbs.org/wgbh/nova/nature/surinam-toads.html"
+    ],
+    "reviewNotes": "Checked inguinal amplexus, female-initiated vertical turnovers, external fertilisation and transfer of eggs to the back against Animal Diversity Web and the NOVA description, which cites the characteristic mating loops. Eggs adhere first; embedding is later, so the revised reveal and artwork do not imply that somersaults instantly create brood pockets. Removed offspring emergence. New image shows turning adults and eggs only. Final scientific and artwork review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "Males advertise with underwater clicks rather than a conventional croak.",
+      "A single mating sequence involves repeated vertical turns that transfer batches of eggs onto the female."
+    ]
+  },
+  {
+    "id": "031",
+    "title": "A nose for romance",
+    "category": "mammals",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "hard",
+    "performanceInstructions": "Spot an imaginary prospective partner across a patch of ice. Sit or stand comfortably and show off your bulk. Mime inflating a dark cushion over your nose, then use your hands to outline an enormous balloon growing from one nostril. Waggle your spectacular imaginary nose decoration towards your date and wait for a reaction. Do not hold your breath, block your nostrils or remove clothes.",
+    "clue": "I breed on drifting North Atlantic pack ice and have flippers instead of feet.",
+    "options": [
+      "Hooded seal",
+      "Walrus",
+      "Sea lion",
+      "Elephant seal"
+    ],
+    "correctAnswer": "Hooded seal",
+    "acceptedAnswers": [
+      "Hooded seal",
+      "seal",
+      "Bladder-nosed seal"
+    ],
+    "commonName": "Hooded seal",
+    "scientificName": "Cystophora cristata",
+    "reveal": "Male hooded seals use extraordinary inflatable nasal structures in breeding displays. They can inflate a dark hood over the head and blow part of the nasal septum out through one nostril as a pink-red balloon. The display attracts females’ attention and also warns competing males.",
+    "humorousObservation": "Nothing says available like a balloon made of your own face.",
+    "imageFilename": "031-hooded-seal.webp",
+    "artworkStatus": "delivered",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "NOAA Fisheries, Hooded Seal: nasal hood, red septal balloon and use during mating season. https://www.fisheries.noaa.gov/species/hooded-seal",
+      "Witmer et al., The Narial Anatomy of Hooded Seals with Respect to other Carnivora, Society for Integrative and Comparative Biology: two inflatable devices and septal mucosa extruded through one nostril. https://sicb.org/abstracts/the-narial-anatomy-of-hooded-seals-cystophora-cristata-with-respect-to-other-carnivora/"
+    ],
+    "reviewNotes": "Checked attraction of females during mating season against NOAA, and separate hood versus extruded septal tissue against the SICB anatomical research abstract. This is a breeding display as well as a competitive signal, not a substitute territory-marking card. Solo mime uses hands rather than actual nasal inflation. New illustration checked visually for nostril attachment and adult pair; final scientific review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "The red balloon is living nasal tissue, not something the animal has found.",
+      "The dark hood and red balloon are two distinct inflatable structures."
+    ],
+    "rejectedAnswers": [
+      "Elephant seal",
+      "Grey seal",
+      "Harbour seal",
+      "Common seal",
+      "Harp seal",
+      "Leopard seal",
+      "Fur seal",
+      "Monk seal",
+      "Bearded seal",
+      "Ringed seal"
+    ]
+  },
+  {
+    "id": "032",
+    "title": "Scent with benefits",
+    "category": "reptiles and amphibians",
+    "performers": "2",
+    "minPerformers": 2,
+    "maxPerformers": 2,
+    "difficulty": "medium",
+    "performanceInstructions": "Face your partner at a comfortable distance and pretend to be underwater. One performer curves an imaginary tail forward beside their body, fans it vigorously with one hand and wafts a seductive scent towards the other. The admirer follows as the displaying performer turns and mimes leaving a tiny sperm packet on the pond floor. The follower carefully positions their imaginary rear opening over the packet to collect it. No touching, real scent, floor contact or clothes removed.",
+    "clue": "I am a small, four-legged pond amphibian; breeding males develop a wavy crest.",
+    "options": [
+      "Smooth newt",
+      "Axolotl",
+      "Fire salamander",
+      "Common frog"
+    ],
+    "correctAnswer": "Smooth newt",
+    "acceptedAnswers": [
+      "Smooth newt",
+      "newt",
+      "Common newt"
+    ],
+    "commonName": "Smooth newt",
+    "scientificName": "Lissotriton vulgaris",
+    "reveal": "A male smooth newt folds his tail forward and fans water carrying courtship pheromones towards a female. If she follows his display, he deposits a spermatophore—a small sperm-bearing jelly packet—on the pond bottom. He guides her into position to take up its sperm cap with her cloaca, so fertilisation can occur internally without copulation.",
+    "humorousObservation": "A seductive dance, a waft of perfume, and a parcel left for collection.",
+    "imageFilename": "032-smooth-newt.webp",
+    "artworkStatus": "delivered",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Froglife (2017), Croaking Science: Courtship & Reproductive Behaviour in Newts and Salamanders: Lissotriton displays, pheromones and spermatophore uptake. https://www.froglife.org/2017/03/27/croaking-science-courtship-reproductive-behaviour-newts-salamanders/",
+      "Development of the smooth newt, Lissotriton vulgaris, as observed in a garden pond during lockdown, Developmental Dynamics: breeding crest and wave, whip and fan before spermatophore transfer. https://doi.org/10.1002/dvdy.405"
+    ],
+    "reviewNotes": "Checked smooth-newt tail-fanning, pheromone delivery and the spermatophore sequence against Froglife, and crest morphology and observed display against the indexed Developmental Dynamics paper; the publisher page timed out. Chemical evidence cited by Froglife includes experiments on other newt species, so no specific isolated pheromone is claimed for L. vulgaris. Sperm-cap uptake distinguished from swallowing the whole jelly base; no touching needed in mime. New illustration depicts adult display; final scientific review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "A breeding male’s tail-fanning delivers chemical signals as well as a visual display.",
+      "The sperm packet is left on the substrate rather than passed through a mating organ."
+    ]
+  },
+  {
+    "id": "033",
+    "title": "You can check out tomorrow",
+    "category": "plants",
+    "performers": "1",
+    "minPerformers": 1,
+    "maxPerformers": 1,
+    "difficulty": "hard",
+    "performanceInstructions": "Stand rooted to the spot and put on your most alluring rotten smell. Open an imaginary entrance and beckon a few tiny flying visitors inside. Mime a one-way trap closing behind them, then settle in for the night. In the morning, shake imaginary pollen over the trapped guests, open the exit and send them off to your next imaginary flower. Do not touch anyone, trap anyone for real or remove clothes.",
+    "clue": "I am a British woodland plant with arrow-shaped leaves and a club inside a pale green hood.",
+    "options": [
+      "Cuckoo-pint",
+      "Foxglove",
+      "Lily of the valley",
+      "Lily pad"
+    ],
+    "correctAnswer": "Cuckoo-pint",
+    "acceptedAnswers": [
+      "Cuckoo-pint",
+      "Cuckoo pint",
+      "Lords-and-ladies",
+      "Lords and ladies",
+      "Willy lily",
+      "Arum maculatum"
+    ],
+    "commonName": "Cuckoo-pint",
+    "scientificName": "Arum maculatum",
+    "reveal": "Cuckoo-pint attracts small flies, especially moth flies, with a dung-like scent and traps them overnight in a chamber at the base of its flower spike. Pollen brought from another plant can reach the female flowers first. In the later male phase, fresh pollen dusts the visitors; the trapping structures wither and the flies escape to carry pollen elsewhere. It is a pollination trap, not a carnivorous meal.",
+    "humorousObservation": "An overnight stay with compulsory checkout duties.",
+    "imageFilename": "033-cuckoo-pint.webp",
+    "artworkStatus": "delivered",
+    "verificationStatus": "pending",
+    "scientificSources": [
+      "Laina et al. (2022), Local Insect Availability Partly Explains Geographical Differences in Floral Visitor Assemblages of Arum maculatum, Frontiers in Plant Science: brood-site deception, protogyny and overnight trapping. https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2022.838391/full",
+      "Antennae of psychodid and sphaerocerid flies respond to a high variety of floral scent compounds of deceptive Arum maculatum (2022), Scientific Reports: flies trapped overnight and released after pollen dusting. https://doi.org/10.1038/s41598-022-08196-y"
+    ],
+    "reviewNotes": "Checked Arum maculatum identity, dung-like scent, small fly pollinators, overnight trap and female-before-male phases against the Frontiers study and the Scientific Reports account. Release is described as the next-day phase, not a fixed morning hour for all plants. Kept this about sexual cross-pollination rather than selfing or cloning; the plant does not eat its visitors. New artwork shows intact flowering spathe, spadix and small flies; final scientific review pending.",
+    "safetyNote": "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing.",
+    "facts": [
+      "The apparent single bloom contains separate male and female flowers on one spike.",
+      "The female flowers are receptive before the same spike releases its own pollen."
+    ]
+  }
+]

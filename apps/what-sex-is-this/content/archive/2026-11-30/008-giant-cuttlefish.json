@@ -1,0 +1,107 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "008",
+  "slug": "giant-cuttlefish",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Undercover lover",
+  "commonName": "Giant cuttlefish",
+  "scientificName": "Sepia apama",
+  "taxonRank": "species",
+  "category": "marine",
+  "difficulty": "moderate",
+  "themes": [
+    "deception",
+    "sexual-competition"
+  ],
+  "performance": {
+    "performers": 3,
+    "instructions": [
+      "Performer 1: you're a large, impressive male. Guard performer 2 jealously.",
+      "Performer 2: be female. Look unimpressed.",
+      "Performer 3: you're a small male. Disguise yourself as a woman: tuck your arms in and sway demurely.",
+      "Performer 3: slip past performer 1 and woo performer 2 under his nose."
+    ],
+    "restrictions": [
+      "All mimed. No contact."
+    ]
+  },
+  "alternativePerformance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: you're a large, impressive male, guarding an invisible lady.",
+      "Performer 2: you're a small male. Disguise yourself as a woman: tuck your arms in and sway demurely.",
+      "Performer 2: slip past performer 1 and woo the invisible lady under his nose."
+    ]
+  },
+  "clue": "I have three hearts and blue blood.",
+  "answer": "Giant cuttlefish",
+  "multipleChoice": [
+    "Giant cuttlefish",
+    "Octopus",
+    "Squid",
+    "Nautilus"
+  ],
+  "acceptedAnswers": [
+    "cuttlefish",
+    "cuttle fish",
+    "giant cuttlefish",
+    "cuttle",
+    "sepia",
+    "australian giant cuttlefish"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "octopus",
+        "squid"
+      ],
+      "response": "Close family. Not quite."
+    }
+  ],
+  "reveal": {
+    "explanation": "In giant cuttlefish aggregations, males greatly outnumber females, and large males guard their partners. Some small males get round this by disguising themselves as females: they adopt female skin patterns and hide the long arms that would mark them as male, then slip past the guard and mate.",
+    "facts": [
+      "Each winter, thousands gather to breed on rocky reefs near Whyalla in South Australia.",
+      "In a related species, males have been seen showing a courtship pattern to a female on one side of the body and a female pattern to a rival male on the other."
+    ],
+    "observation": "A disguise, a heist, a happy ending. Hollywood would never."
+  },
+  "illustration": {
+    "file": "008-giant-cuttlefish.webp",
+    "status": "not-started",
+    "composition": "A large displaying male, a female, and a small male in female-mimicking pattern approaching from the side, over a rocky reef.",
+    "anatomy": [
+      "W-shaped pupils",
+      "Fin running around the mantle",
+      "Male's zebra-striped display pattern",
+      "Mottled female pattern copied by the sneaker"
+    ],
+    "behaviour": "Female mimicry by a sneaker male.",
+    "orientation": "portrait",
+    "framing": "Large male upper left, female centre, sneaker lower right."
+  },
+  "sources": [
+    {
+      "citation": "Norman, M. D., Finn, J. & Tregenza, T. (1999). Female impersonation as an alternative reproductive strategy in giant cuttlefish. Proceedings of the Royal Society B, 266, 1347–1349.",
+      "kind": "paper",
+      "status": "to-check"
+    },
+    {
+      "citation": "Hanlon, R. T., Naud, M.-J., Shaw, P. W. & Havenhand, J. N. (2005). Transient sexual mimicry leads to fertilization. Nature, 433, 212.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "deception",
+    "reef"
+  ]
+}

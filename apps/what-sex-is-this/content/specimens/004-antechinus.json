@@ -1,0 +1,67 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "004",
+  "slug": "antechinus",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "The shag of a lifetime",
+  "commonName": "Antechinus",
+  "scientificName": "Antechinus spp.",
+  "taxonRank": "genus",
+  "category": "mammals",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Begin frantically courting your partner.",
+      "Mime mating.",
+      "Find another imaginary partner.",
+      "Repeat until you're exhausted.",
+      "Continue anyway.",
+      "Finally, mime collapsing."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a tiny Australian marsupial.",
+  "answer": "Antechinus",
+  "multipleChoice": [
+    "Shrew",
+    "Antechinus",
+    "Dormouse",
+    "Hamster"
+  ],
+  "acceptedAnswers": [
+    "Antechinus"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "In several species, males experience catastrophic physiological deterioration and die following an intensely competitive breeding season.",
+    "facts": [
+      "In studied species, an entire male generation can die after its first brief breeding season."
+    ],
+    "observation": "Live fast. Die shortly afterwards."
+  },
+  "illustration": {
+    "file": "004-antechinus.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Naylor et al. (2008), Boom and bust: a review of the physiology of the marsupial genus Antechinus. https://pubmed.ncbi.nlm.nih.gov/18210128/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": ""
+  },
+  "packs": [
+    "core"
+  ]
+}

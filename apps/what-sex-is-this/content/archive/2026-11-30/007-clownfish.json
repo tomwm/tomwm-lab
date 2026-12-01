@@ -1,0 +1,94 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "007",
+  "slug": "clownfish",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Career change",
+  "commonName": "Clownfish",
+  "scientificName": "Amphiprion ocellaris",
+  "taxonRank": "species",
+  "category": "marine",
+  "difficulty": "easy",
+  "themes": [
+    "sex-change",
+    "social-hierarchy"
+  ],
+  "performance": {
+    "performers": 3,
+    "instructions": [
+      "Line up from tallest to shortest. The tallest is in charge.",
+      "Everyone: shelter together in a cosy home that stings everyone else. Bob about.",
+      "Tallest: dramatically leave. Forever.",
+      "Second tallest: you're a woman now. Take charge.",
+      "Everyone else: move up one place."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a small, stripy fish, and my home would sting you.",
+  "answer": "Clownfish",
+  "multipleChoice": [
+    "Clownfish",
+    "Lionfish",
+    "Angelfish",
+    "Zebrafish"
+  ],
+  "acceptedAnswers": [
+    "clownfish",
+    "clown fish",
+    "anemonefish",
+    "anemone fish",
+    "amphiprion",
+    "nemo"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "fish",
+        "goldfish"
+      ],
+      "response": "Fish, yes. Stripier."
+    }
+  ],
+  "reveal": {
+    "explanation": "Clownfish live in small groups in a sea anemone, ruled by one large breeding female and her male partner, with smaller non-breeding males below. All clownfish start out male. If the female dies, her partner becomes female, and the largest of the juniors becomes the new breeding male.",
+    "facts": [
+      "Biologists call this sequential hermaphroditism: male first, female later.",
+      "The body sizes in a group are tightly controlled, partly by the dominant fish keeping subordinates in line."
+    ],
+    "observation": "In the scientifically accurate version of Finding Nemo, Marlin becomes Nemo's mum."
+  },
+  "illustration": {
+    "file": "007-clownfish.webp",
+    "status": "not-started",
+    "composition": "Three clownfish of graded sizes among the tentacles of a sea anemone.",
+    "anatomy": [
+      "Three white bands edged in black",
+      "Orange body",
+      "Size difference between female, male and juvenile clearly shown",
+      "Anemone tentacles"
+    ],
+    "behaviour": "Size-ranked hierarchy in a single anemone.",
+    "orientation": "portrait",
+    "framing": "Anemone at the base, fish ascending by size."
+  },
+  "sources": [
+    {
+      "citation": "Fricke, H. & Fricke, S. (1977). Monogamy and sex change by aggressive dominance in coral reef fish. Nature, 266, 830–832.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "sex-change",
+    "reef"
+  ]
+}

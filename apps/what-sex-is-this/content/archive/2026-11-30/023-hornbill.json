@@ -1,0 +1,95 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "023",
+  "slug": "hornbill",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Lockdown",
+  "commonName": "Great hornbill",
+  "scientificName": "Buceros bicornis",
+  "taxonRank": "species",
+  "category": "birds",
+  "difficulty": "moderate",
+  "themes": [
+    "parental",
+    "nesting"
+  ],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Performer 1: squeeze into a small hole. Brick yourself in with mud and your own poo.",
+      "Leave a narrow slit. Just enough for a beak.",
+      "Performer 2: fly back and forth, feeding performer 1 through the slit. For months.",
+      "Performer 1: get bored. Moult all your feathers."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I have an enormous beak with a helmet on top of it.",
+  "answer": "Hornbill",
+  "multipleChoice": [
+    "Hornbill",
+    "Toucan",
+    "Pelican",
+    "Woodpecker"
+  ],
+  "acceptedAnswers": [
+    "hornbill",
+    "hornbills",
+    "great hornbill",
+    "buceros"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "toucan"
+      ],
+      "response": "Good beak. Wrong bird."
+    },
+    {
+      "match": [
+        "bird"
+      ],
+      "response": "Bird, yes. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "Before laying her eggs, a female hornbill seals herself inside a tree hollow, plastering the entrance with mud, droppings and food until only a narrow slit remains. For the weeks or months she is inside, the male feeds her and later the chicks through the gap.",
+    "facts": [
+      "In many hornbill species the female moults her flight feathers while sealed in, and regrows them before breaking out.",
+      "The great hornbill's casque, the \"helmet\" on its bill, is mostly hollow."
+    ],
+    "observation": "Self-isolation, delivery dinners and a lot of trust in one man."
+  },
+  "illustration": {
+    "file": "023-hornbill.webp",
+    "status": "not-started",
+    "composition": "A tree trunk with a sealed nest hole showing a slit, the female's bill tip visible inside, and the male clinging outside passing food.",
+    "anatomy": [
+      "Yellow and black casque",
+      "Black and white plumage with white tail bands",
+      "Mud seal around the hole"
+    ],
+    "behaviour": "Nest sealing and male provisioning.",
+    "orientation": "portrait",
+    "framing": "Trunk runs the full height; nest hole at the centre."
+  },
+  "sources": [
+    {
+      "citation": "Kemp, A. C. (1995). The Hornbills: Bucerotiformes. Oxford: Oxford University Press.",
+      "kind": "book",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "daddy-issues",
+    "asia"
+  ]
+}

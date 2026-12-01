@@ -1,0 +1,93 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "009",
+  "slug": "pufferfish",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Crop circles",
+  "commonName": "White-spotted pufferfish",
+  "scientificName": "Torquigener albomaculosus",
+  "taxonRank": "species",
+  "category": "marine",
+  "difficulty": "moderate",
+  "themes": [
+    "courtship",
+    "construction"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Using only your body, carve an enormous, perfect circle into the floor.",
+      "Add ridges and grooves radiating out from the middle. Precision matters.",
+      "Decorate it with tiny fragments of shell.",
+      "Sit in the middle and wait. Hopefully.",
+      "Nobody comes. Start again somewhere else."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "Divers once thought my handiwork was the work of aliens.",
+  "answer": "Pufferfish",
+  "multipleChoice": [
+    "Pufferfish",
+    "Stingray",
+    "Flounder",
+    "Octopus"
+  ],
+  "acceptedAnswers": [
+    "pufferfish",
+    "puffer fish",
+    "puffer",
+    "blowfish",
+    "white spotted pufferfish",
+    "torquigener",
+    "fugu"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "fish"
+      ],
+      "response": "Fish, yes. Which one?"
+    }
+  ],
+  "reveal": {
+    "explanation": "The male white-spotted pufferfish, about the length of your hand, spends a week or so ploughing the seabed with his fins to make a circle about two metres across, with radiating ridges and a soft centre decorated with shell fragments. Females inspect it and lay their eggs in the middle.",
+    "facts": [
+      "The circles were spotted by divers off Amami-Ōshima in Japan for years before anyone knew what made them.",
+      "A male usually builds a new circle each time rather than reusing an old one."
+    ],
+    "observation": "Somewhere, a man with a garden shed feels seen."
+  },
+  "illustration": {
+    "file": "009-pufferfish.webp",
+    "status": "not-started",
+    "composition": "A small mottled pufferfish at the rim of a large geometric sand circle, shown in plan view from above, like a diagram.",
+    "anatomy": [
+      "Small, white-spotted brown pufferfish",
+      "Circle with radiating ridges and a central maze",
+      "Shell fragments on the ridges"
+    ],
+    "behaviour": "Nest building as courtship display.",
+    "orientation": "portrait",
+    "framing": "The circle as a near-full-plate roundel; fish small at the rim for scale."
+  },
+  "sources": [
+    {
+      "citation": "Kawase, H., Okata, Y. & Ito, K. (2013). Role of huge geometric circular structures in the reproduction of a marine pufferfish. Scientific Reports, 3, 2106.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "grand-gestures",
+    "reef"
+  ]
+}

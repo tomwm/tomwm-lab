@@ -1,0 +1,61 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "012",
+  "slug": "pufferfish",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Grand designs",
+  "commonName": "White-spotted pufferfish",
+  "scientificName": "Torquigener albomaculosus",
+  "taxonRank": "species",
+  "category": "marine",
+  "difficulty": "moderate",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "maxPerformers": 2,
+    "instructions": [
+      "Meticulously draw an enormous geometric pattern on the imaginary seabed.",
+      "Decorate it.",
+      "Repair every imperfection.",
+      "Present your masterpiece to a prospective partner."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a fish famous for inflating myself.",
+  "answer": "Pufferfish",
+  "multipleChoice": [
+    "Pufferfish",
+    "Stingray",
+    "Flounder",
+    "Boxfish"
+  ],
+  "acceptedAnswers": [
+    "Pufferfish",
+    "White-spotted pufferfish",
+    "blowfish"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Males construct elaborate circular patterns in sand to attract females.",
+    "facts": [],
+    "observation": "Seven days of landscaping for the possibility of a shag."
+  },
+  "illustration": {
+    "file": "012-white-spotted-pufferfish.webp",
+    "status": "delivered"
+  },
+  "sources": [],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Distractor wording simplified."
+  },
+  "packs": [
+    "core"
+  ]
+}

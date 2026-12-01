@@ -1,0 +1,96 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "030",
+  "slug": "alligator",
+  "status": "draft",
+  "origin": "provisional-claude",
+  "title": "Turn up the heat",
+  "commonName": "American alligator",
+  "scientificName": "Alligator mississippiensis",
+  "taxonRank": "species",
+  "category": "reptiles",
+  "difficulty": "easy",
+  "themes": [
+    "courtship",
+    "temperature-dependent-sex",
+    "parental"
+  ],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Lie low in the water. Only your eyes show.",
+      "Bellow from deep in your chest, so hard the water on your back dances.",
+      "Build a big pile of rotting leaves and lay your eggs in it.",
+      "Fuss over the temperature: a few degrees decide whether you have sons or daughters.",
+      "Carry your babies around in your mouth."
+    ],
+    "restrictions": []
+  },
+  "alternativePerformance": null,
+  "clue": "I'm a reptile, and my family has barely changed since the dinosaurs.",
+  "answer": "Alligator",
+  "multipleChoice": [
+    "Alligator",
+    "Komodo dragon",
+    "Snapping turtle",
+    "Hippopotamus"
+  ],
+  "acceptedAnswers": [
+    "alligator",
+    "alligators",
+    "american alligator",
+    "gator",
+    "gators"
+  ],
+  "nearMisses": [
+    {
+      "match": [
+        "crocodile",
+        "croc",
+        "caiman",
+        "crocodiles"
+      ],
+      "response": "Very close relative. Not quite."
+    }
+  ],
+  "reveal": {
+    "explanation": "During courtship, male alligators bellow with sound so low that it makes the water on their backs dance. Females lay eggs in mounds of rotting vegetation, and the temperature of the nest decides each hatchling's sex: cooler nests produce females, warmer ones males.",
+    "facts": [
+      "Mothers guard the nest, help the young out when they call from inside the eggs, and carry them to the water in their mouths.",
+      "The \"water dance\" is driven by infrasound, below the range of human hearing."
+    ],
+    "observation": "In alligators, gender is a thermostat setting."
+  },
+  "illustration": {
+    "file": "030-alligator.webp",
+    "status": "not-started",
+    "composition": "A male alligator bellowing in the water with droplets dancing on his back, plus a nest mound with a cutaway of eggs.",
+    "anatomy": [
+      "Broad U-shaped snout",
+      "Bony scutes along the back",
+      "Raised head and tail in bellowing posture",
+      "Nest mound of vegetation"
+    ],
+    "behaviour": "Water-dance courtship and temperature-dependent sex.",
+    "orientation": "portrait",
+    "framing": "Bellowing male above; nest cross-section below."
+  },
+  "sources": [
+    {
+      "citation": "Ferguson, M. W. J. & Joanen, T. (1982). Temperature of egg incubation determines sex in Alligator mississippiensis. Nature, 296, 850–853.",
+      "kind": "paper",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Provisional development content drafted by Claude. Facts and citations not yet checked."
+  },
+  "packs": [
+    "core",
+    "parenting",
+    "north-america"
+  ]
+}

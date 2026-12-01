@@ -1,0 +1,66 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "006",
+  "slug": "hippopotamus",
+  "status": "retired",
+  "origin": "chatgpt",
+  "title": "Absolutely no shame",
+  "commonName": "Hippopotamus",
+  "scientificName": "Hippopotamus amphibius",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Turn around.",
+      "Lift your backside.",
+      "Pretend to propel poo in every direction by spinning your imaginary tail.",
+      "Look extremely pleased with the territory you've marked."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I spend much of my time submerged in African rivers.",
+  "answer": "Hippopotamus",
+  "multipleChoice": [
+    "Rhinoceros",
+    "Hippopotamus",
+    "Elephant",
+    "Warthog"
+  ],
+  "acceptedAnswers": [
+    "Hippopotamus",
+    "hippo"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Male hippos distribute dung to mark territory, part of the social system through which dominant males gain access to mates. This is reproductive competition rather than mating itself.",
+    "facts": [
+      "Their nostrils close and their ears fold when they submerge."
+    ],
+    "observation": "An unusual approach to personal branding."
+  },
+  "illustration": {
+    "file": "006-hippopotamus.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Animal Diversity Web, Hippopotamus amphibius: aquatic adaptations and dung-based communication. https://animaldiversity.org/accounts/Hippopotamus_amphibius/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Peripheral reproductive behaviour; consider replacing."
+  },
+  "packs": [
+    "core"
+  ]
+}

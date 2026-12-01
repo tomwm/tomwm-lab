@@ -1,0 +1,85 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "031",
+  "slug": "hooded-seal",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "A nose for romance",
+  "commonName": "Hooded seal",
+  "scientificName": "Cystophora cristata",
+  "taxonRank": "species",
+  "category": "mammals",
+  "difficulty": "obscure",
+  "themes": [],
+  "performance": {
+    "performers": 1,
+    "instructions": [
+      "Spot an imaginary prospective partner across a patch of ice.",
+      "Sit or stand comfortably and show off your bulk.",
+      "Mime inflating a dark cushion over your nose, then use your hands to outline an enormous balloon growing from one nostril.",
+      "Waggle your spectacular imaginary nose decoration towards your date and wait for a reaction.",
+      "Do not hold your breath, block your nostrils or remove clothes."
+    ],
+    "restrictions": [
+      "Mime every action at a comfortable distance; no touching, actual fighting, acrobatics or removal of clothing."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I breed on drifting North Atlantic pack ice and have flippers instead of feet.",
+  "answer": "Hooded seal",
+  "multipleChoice": [
+    "Hooded seal",
+    "Walrus",
+    "Sea lion",
+    "Elephant seal"
+  ],
+  "acceptedAnswers": [
+    "Hooded seal",
+    "seal",
+    "Bladder-nosed seal"
+  ],
+  "rejectedAnswers": [
+    "Elephant seal",
+    "Grey seal",
+    "Harbour seal",
+    "Common seal",
+    "Harp seal",
+    "Leopard seal",
+    "Fur seal",
+    "Monk seal",
+    "Bearded seal",
+    "Ringed seal"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Male hooded seals use extraordinary inflatable nasal structures in breeding displays. They can inflate a dark hood over the head and blow part of the nasal septum out through one nostril as a pink-red balloon. The display attracts females’ attention and also warns competing males.",
+    "facts": [
+      "The red balloon is living nasal tissue, not something the animal has found.",
+      "The dark hood and red balloon are two distinct inflatable structures."
+    ],
+    "observation": "Nothing says available like a balloon made of your own face."
+  },
+  "illustration": {
+    "file": "031-hooded-seal.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "NOAA Fisheries, Hooded Seal: nasal hood, red septal balloon and use during mating season. https://www.fisheries.noaa.gov/species/hooded-seal",
+      "status": "to-check"
+    },
+    {
+      "citation": "Witmer et al., The Narial Anatomy of Hooded Seals with Respect to other Carnivora, Society for Integrative and Comparative Biology: two inflatable devices and septal mucosa extruded through one nostril. https://sicb.org/abstracts/the-narial-anatomy-of-hooded-seals-cystophora-cristata-with-respect-to-other-carnivora/",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked attraction of females during mating season against NOAA, and separate hood versus extruded septal tissue against the SICB anatomical research abstract. This is a breeding display as well as a competitive signal, not a substitute territory-marking card. Solo mime uses hands rather than actual nasal inflation. New illustration checked visually for nostril attachment and adult pair; final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

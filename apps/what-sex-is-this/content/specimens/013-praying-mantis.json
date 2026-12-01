@@ -1,0 +1,78 @@
+{
+  "$schema": "../specimen.schema.json",
+  "id": "013",
+  "slug": "praying-mantis",
+  "status": "draft",
+  "origin": "chatgpt",
+  "title": "Dinner date",
+  "commonName": "Praying mantis",
+  "scientificName": "Mantodea",
+  "taxonRank": "order",
+  "category": "insects",
+  "difficulty": "easy",
+  "themes": [],
+  "performance": {
+    "performers": 2,
+    "instructions": [
+      "Approach your date cautiously.",
+      "Begin your romantic encounter.",
+      "One of you suddenly gets hungry and pretends to eat the other's head.",
+      "The unfortunate partner continues moving regardless."
+    ],
+    "restrictions": [
+      "Mime all actions; no contact or acrobatics required."
+    ]
+  },
+  "alternativePerformance": null,
+  "clue": "I am an elongated ambush-hunting insect with a head that can turn to follow moving prey.",
+  "answer": "Praying mantis",
+  "multipleChoice": [
+    "Grasshopper",
+    "Praying mantis",
+    "Stick insect",
+    "Cricket"
+  ],
+  "acceptedAnswers": [
+    "Praying mantis",
+    "mantis"
+  ],
+  "nearMisses": [],
+  "reveal": {
+    "explanation": "Females sometimes consume males before, during or after mating. Sexual cannibalism is not inevitable.",
+    "facts": [
+      "Males can adjust how cautiously they approach a female according to the risk of being eaten."
+    ],
+    "observation": "Dinner for two. Dessert for one."
+  },
+  "illustration": {
+    "file": "013-praying-mantis.webp",
+    "status": "delivered"
+  },
+  "sources": [
+    {
+      "citation": "Low Mate Encounter Rate Increases Male Risk Taking in a Sexually Cannibalistic Praying Mantis (2012), experiments on Tenodera sinensis. https://pmc.ncbi.nlm.nih.gov/articles/PMC3338837/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Sexual cannibalism increases male material investment in offspring: quantifying terminal reproductive effort in a praying mantis (2016). https://pmc.ncbi.nlm.nih.gov/articles/PMC4936037/",
+      "status": "to-check"
+    },
+    {
+      "citation": "Oxford University Museum of Natural History, Marvellous Mantodea: predatory anatomy and head mobility. https://www.oumnh.ox.ac.uk/marvellous-mantodea",
+      "status": "to-check"
+    },
+    {
+      "citation": "Roeder (1935), An Experimental Analysis of the Sexual Behavior of the Praying Mantis: mating movements after decapitation. https://www.journals.uchicago.edu/doi/10.2307/1537420",
+      "status": "to-check"
+    }
+  ],
+  "verification": {
+    "status": "unverified",
+    "verifiedBy": null,
+    "verifiedOn": null,
+    "notes": "Checked that sexual cannibalism is possible but not inevitable against the cited Tenodera sinensis studies, and continuation of mating movements after decapitation against Roeder (1935). Those are species-specific examples within Mantodea, not a universal outcome. Checked the new head-mobility clue against Oxford University Museum’s anatomical account. Replaced the praying-pose clue and scanned performance text for answer leaks; original mime and reveal retained. Final scientific review pending."
+  },
+  "packs": [
+    "core"
+  ]
+}

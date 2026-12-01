@@ -1,0 +1,583 @@
+{
+  "generated": "2026-12-01",
+  "location": "assets/specimens/",
+  "spec": {
+    "format": "WebP (lossy, quality 85–90). PNG accepted.",
+    "dimensions": "1024 × 1536 px or larger (2:3 portrait).",
+    "maxFileSize": "600 KB for the web file",
+    "background": "Plain warm ivory (#F2EBDC) or transparent. No paper texture, border, frame, text, labels or numbering: the app adds those.",
+    "master": "Keep a lossless master (TIFF or PNG, 300 dpi at final print size, at least 3000 × 4000 px) outside the repo for print."
+  },
+  "specimens": [
+    {
+      "id": "001",
+      "file": "001-porcupine.webp",
+      "delivered": "001-porcupine.webp",
+      "commonName": "North American porcupine",
+      "scientificName": "Erethizon dorsatum",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "002",
+      "file": "002-giraffe.webp",
+      "delivered": "002-giraffe.webp",
+      "commonName": "Giraffe",
+      "scientificName": "Giraffa spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "003",
+      "file": "003-echidna.webp",
+      "delivered": "003-echidna.webp",
+      "commonName": "Short-beaked echidna",
+      "scientificName": "Tachyglossus aculeatus",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "004",
+      "file": "004-antechinus.webp",
+      "delivered": "004-antechinus.webp",
+      "commonName": "Antechinus",
+      "scientificName": "Antechinus spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "005",
+      "file": "005-red-kangaroo.webp",
+      "delivered": "005-red-kangaroo.webp",
+      "commonName": "Red kangaroo",
+      "scientificName": "Osphranter rufus",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "007",
+      "file": "007-anglerfish.webp",
+      "delivered": "007-anglerfish.webp",
+      "commonName": "Deep-sea anglerfish",
+      "scientificName": "Ceratioidei",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "008",
+      "file": "008-marine-flatworm.webp",
+      "delivered": "008-marine-flatworm.webp",
+      "commonName": "Persian carpet flatworm",
+      "scientificName": "Pseudobiceros bedfordi",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "009",
+      "file": "009-seahorse.webp",
+      "delivered": "009-seahorse.webp",
+      "commonName": "Seahorse",
+      "scientificName": "Hippocampus spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "010",
+      "file": "010-giant-australian-cuttlefish.webp",
+      "delivered": "010-giant-australian-cuttlefish.webp",
+      "commonName": "Giant Australian cuttlefish",
+      "scientificName": "Sepia apama",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "011",
+      "file": "011-clownfish.webp",
+      "delivered": "011-clownfish.webp",
+      "commonName": "Clownfish",
+      "scientificName": "Amphiprion spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "012",
+      "file": "012-white-spotted-pufferfish.webp",
+      "delivered": "012-white-spotted-pufferfish.webp",
+      "commonName": "White-spotted pufferfish",
+      "scientificName": "Torquigener albomaculosus",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "013",
+      "file": "013-praying-mantis.webp",
+      "delivered": "013-praying-mantis.webp",
+      "commonName": "Praying mantis",
+      "scientificName": "Mantodea",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "014",
+      "file": "014-nursery-web-spider.webp",
+      "delivered": "014-nursery-web-spider.webp",
+      "commonName": "Nursery web spider",
+      "scientificName": "Pisaura mirabilis",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "015",
+      "file": "015-western-honeybee.webp",
+      "delivered": "015-western-honeybee.webp",
+      "commonName": "Western honeybee",
+      "scientificName": "Apis mellifera",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "016",
+      "file": "016-peacock-spider.webp",
+      "delivered": "016-peacock-spider.webp",
+      "commonName": "Peacock spider",
+      "scientificName": "Maratus spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "017",
+      "file": "017-burying-beetle.webp",
+      "delivered": "017-burying-beetle.webp",
+      "commonName": "Burying beetle",
+      "scientificName": "Nicrophorus spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "018",
+      "file": "018-firefly.webp",
+      "delivered": "018-firefly.webp",
+      "commonName": "Firefly",
+      "scientificName": "Lampyridae",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "019",
+      "file": "019-bowerbird.webp",
+      "delivered": "019-bowerbird.webp",
+      "commonName": "Satin bowerbird",
+      "scientificName": "Ptilonorhynchus violaceus",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "020",
+      "file": "020-blue-footed-booby.webp",
+      "delivered": "020-blue-footed-booby.webp",
+      "commonName": "Blue-footed booby",
+      "scientificName": "Sula nebouxii",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "021",
+      "file": "021-black-footed-albatross.webp",
+      "delivered": "021-black-footed-albatross.webp",
+      "commonName": "Black-footed albatross",
+      "scientificName": "Phoebastria nigripes",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "022",
+      "file": "022-indian-peafowl.webp",
+      "delivered": "022-indian-peafowl.webp",
+      "commonName": "Indian peafowl",
+      "scientificName": "Pavo cristatus",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "023",
+      "file": "023-orchid.webp",
+      "delivered": "023-orchid.webp",
+      "commonName": "Bee orchid",
+      "scientificName": "Ophrys apifera",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "024",
+      "file": "024-fig.webp",
+      "delivered": "024-fig.webp",
+      "commonName": "Fig",
+      "scientificName": "Ficus spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "025",
+      "file": "025-dandelion.webp",
+      "delivered": "025-dandelion.webp",
+      "commonName": "Dandelion",
+      "scientificName": "Taraxacum spp.",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "027",
+      "file": "027-red-sided-garter-snake.webp",
+      "delivered": "027-red-sided-garter-snake.webp",
+      "commonName": "Red-sided garter snake",
+      "scientificName": "Thamnophis sirtalis parietalis",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "028",
+      "file": "028-desert-grassland-whiptail.webp",
+      "delivered": "028-desert-grassland-whiptail.webp",
+      "commonName": "Desert grassland whiptail",
+      "scientificName": "Aspidoscelis uniparens",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "030",
+      "file": "030-surinam-toad.webp",
+      "delivered": "030-surinam-toad.webp",
+      "commonName": "Surinam toad",
+      "scientificName": "Pipa pipa",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "031",
+      "file": "031-hooded-seal.webp",
+      "delivered": "031-hooded-seal.webp",
+      "commonName": "Hooded seal",
+      "scientificName": "Cystophora cristata",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "032",
+      "file": "032-smooth-newt.webp",
+      "delivered": "032-smooth-newt.webp",
+      "commonName": "Smooth newt",
+      "scientificName": "Lissotriton vulgaris",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    },
+    {
+      "id": "033",
+      "file": "033-cuckoo-pint.webp",
+      "delivered": "033-cuckoo-pint.webp",
+      "commonName": "Cuckoo-pint",
+      "scientificName": "Arum maculatum",
+      "status": "delivered",
+      "composition": null,
+      "anatomy": [],
+      "behaviour": null,
+      "orientation": "portrait",
+      "framing": null,
+      "use": [
+        "Reveal plate (game)",
+        "Collection card",
+        "Shared specimen page",
+        "Future: printed card back"
+      ]
+    }
+  ]
+}
