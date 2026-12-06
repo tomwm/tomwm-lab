@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "SYNTH=dfal PORT=${PORT:-5185} vite --config ../dfal/synths.config.js",
     "dev:synths": "vite --config synths.config.js",
     "build": "vite build",
     "preview": "vite preview"

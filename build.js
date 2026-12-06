@@ -21,6 +21,8 @@ const apps = [
   'isobars',
   'dfal',
   'brother32',
+  'tl909',
+  'tl303',
   'what-sex-is-this',
 ]
 

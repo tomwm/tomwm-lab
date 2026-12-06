@@ -127,6 +127,11 @@ export function createRack({ kind, title, jacks, workletUrl, processor, options,
       }
     }
     rack.post({ type: 'routes', routes, patched })
+    // Which outputs have a cable to a present module (a voice may take a
+    // patched output out of its mix; voices that don't care ignore this)
+    const outPatched = outs.map((id) =>
+      bus.cables.some((c) => c.from.mod === bus.id && c.from.jack === id && bus.present(c.to.mod)) ? 1 : 0)
+    rack.post({ type: 'outs', patched: outPatched })
     const gone = [...remoteIds].filter((id) => !live.has(id))
     if (gone.length) rack.post({ type: 'unremote', ids: gone })
     remoteIds = live

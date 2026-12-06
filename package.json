@@ -26,6 +26,8 @@
     "dev:isobars": "npm -w apps/isobars run dev",
     "dev:dfal": "npm -w apps/dfal run dev",
     "dev:brother32": "npm -w apps/brother32 run dev",
+    "dev:tl909": "npm -w apps/tl909 run dev",
+    "dev:tl303": "npm -w apps/tl303 run dev",
     "dev:synths": "npm -w apps/dfal run dev:synths",
     "test:tara-cards": "npm --prefix apps/tara-cards run test",
     "dev:what-sex-is-this": "npm -w apps/what-sex-is-this run dev"

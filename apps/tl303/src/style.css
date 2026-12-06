@@ -1,0 +1,88 @@
+@import '../../dfal/src/style.css';
+
+/* TL-303: the same rack, in graphite with acid-green keys */
+:root {
+  --bg: #111312;
+  --panel: #1b1e1c;
+  --panel-2: #242826;
+  --line: #3a403c;
+  --text: #ebede9;
+  --muted: #9aa09b;
+  --accent: #b6f23a;
+  --on-accent: #182400;
+  --acc: #ffb238;
+  --slide: #6fc7ff;
+}
+.knob.bipolar .knob-arc { stroke: var(--acc); }
+.jack.armed .hole { box-shadow: 0 0 0 3px #b6f23a55, 0 0 14px var(--accent); }
+.sec-master { flex-basis: 100%; }
+.bay { grid-template-columns: repeat(4, 1fr); }
+
+.patterns { display: flex; flex-wrap: wrap; gap: 4px; }
+.patterns button { min-width: 34px; padding: 6px 0; font-weight: 600; }
+.patterns button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+.seq-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.seq-bar h2 { margin: 0 8px 0 0; }
+.seq-bar h2 span { color: var(--accent); }
+.seq-bar label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.seq-bar select { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.seq-bar button { padding: 5px 10px; font-size: 13px; }
+
+.grid {
+  display: grid; grid-template-columns: minmax(44px, 92px) repeat(16, minmax(0, 1fr));
+  gap: 2px; margin-bottom: 10px; user-select: none; touch-action: none;
+}
+.grid .corner { display: block; }
+.grid .num { font-size: 10px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; padding-bottom: 2px; border-radius: 4px; }
+.grid .num.beat { color: var(--text); }
+.grid .num.current { background: var(--accent); color: var(--on-accent); }
+
+.row-label {
+  display: flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 4px;
+  font-size: 11px; text-align: left; overflow: hidden; white-space: nowrap; min-width: 0;
+}
+.row-label b { font-size: 11px; letter-spacing: 0.04em; color: var(--text); flex: none; }
+.row-label span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.row-label.key { height: 17px; background: #d9dcd6; border-color: #d9dcd6; }
+.row-label.key b { color: #1b1e1c; }
+.row-label.key.black { background: #0b0c0b; border-color: #2c302d; }
+.row-label.key.black b { color: var(--muted); }
+.row-label.key:active { background: var(--accent); }
+.row-label.key:active b { color: var(--on-accent); }
+.row-label.flag { border: 1px solid transparent; }
+.row-label.flag .short { display: none; }
+.row-label.flag.acc b { color: var(--acc); }
+.row-label.flag.slide b { color: var(--slide); }
+.row-label.flag.oct { margin-top: 6px; }
+.flag.oct.cell { margin-top: 6px; }
+
+.cell {
+  padding: 0; border-radius: 3px; background: #262a27; min-width: 0;
+  font-size: 11px; line-height: 1; color: var(--on-accent); font-weight: 700;
+}
+.cell.alt { background: #2e322f; }
+.cell.note { height: 17px; }
+.cell.note.black { background: #1f2220; }
+.cell.note.black.alt { background: #272b28; }
+.cell.note.rest { opacity: 0.55; }
+.cell.note.cell[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); opacity: 1; }
+.cell.note.cell.tied { background: #6f9425; border-color: #6f9425; opacity: 1; }
+.cell.flag { height: 22px; color: var(--muted); }
+.cell.flag.oct[aria-pressed='true'] { background: #4a5149; color: var(--text); }
+.cell.flag.gate { color: var(--muted); font-size: 13px; }
+.cell.flag.gate[aria-pressed='true'] { color: var(--accent); }
+.cell.flag.gate.tie { color: #8fbf34; }
+.cell.flag.acc[aria-pressed='true'] { background: var(--acc); border-color: var(--acc); }
+.cell.flag.slide[aria-pressed='true'] { background: var(--slide); border-color: var(--slide); }
+.cell.current { box-shadow: inset 0 0 0 2px #ffffffaa; }
+.cell.off { opacity: 0.2; }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 30px repeat(16, minmax(0, 1fr)); gap: 1px; }
+  .row-label { padding: 0 3px; }
+  .row-label span { display: none; }
+  .row-label.flag b { font-size: 9px; }
+  .row-label.flag .long { display: none; }
+  .row-label.flag .short { display: inline; }
+  .cell { border-radius: 2px; font-size: 9px; }
+}

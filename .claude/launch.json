@@ -68,6 +68,18 @@
       "port": 5186
     },
     {
+      "name": "tl909",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:tl909"],
+      "port": 5188
+    },
+    {
+      "name": "tl303",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:tl303"],
+      "port": 5189
+    },
+    {
       "name": "synths",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev:synths"],
