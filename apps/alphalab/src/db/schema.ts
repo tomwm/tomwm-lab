@@ -220,6 +220,49 @@ export const snapshotMetrics = sqliteTable(
   (t) => [primaryKey({ columns: [t.snapshotId, t.securityId, t.metric] }), index("sm_metric").on(t.snapshotId, t.metric)],
 );
 
+// ---------------------------------------------------------------- strategies
+
+/** IMMUTABLE. A frozen quantitative strategy config; a change is a new version. */
+export const strategyVersions = sqliteTable("strategy_versions", {
+  id: text("id").primaryKey(), // e.g. buffett-quant@1
+  philosophy: text("philosophy").notNull(),
+  name: text("name").notNull(),
+  engineVersion: integer("engine_version").notNull(),
+  configJson: text("config_json").notNull(),
+  configHash: text("config_hash").notNull(),
+  frozenAt: text("frozen_at").notNull().$defaultFn(now),
+});
+
+/** IMMUTABLE. One strategy version applied to one snapshot. */
+export const rankingRuns = sqliteTable(
+  "ranking_runs",
+  {
+    id: text("id").primaryKey(), // rank_<strategy>_<snapshot>
+    strategyVersionId: text("strategy_version_id").notNull().references(() => strategyVersions.id),
+    snapshotId: text("snapshot_id").notNull().references(() => marketSnapshots.id),
+    contentHash: text("content_hash").notNull(),
+    funnelJson: text("funnel_json").notNull(),
+    builtAt: text("built_at").notNull().$defaultFn(now),
+  },
+  (t) => [uniqueIndex("ranking_runs_unique").on(t.strategyVersionId, t.snapshotId)],
+);
+
+/** IMMUTABLE. Every security's gates, scores and ranks in one ranking run. */
+export const quantRankings = sqliteTable(
+  "quant_rankings",
+  {
+    rankingRunId: text("ranking_run_id").notNull().references(() => rankingRuns.id),
+    securityId: text("security_id").notNull().references(() => securities.id),
+    eligible: integer("eligible", { mode: "boolean" }).notNull(),
+    rank: integer("rank"), // among eligible (buy list)
+    holdRank: integer("hold_rank"), // among those passing the hold gates
+    totalScore: real("total_score"),
+    failed: text("failed"), // comma-separated gate ids
+    detailJson: text("detail_json").notNull(), // gates with branches, factors, percentiles
+  },
+  (t) => [primaryKey({ columns: [t.rankingRunId, t.securityId] }), index("qr_rank").on(t.rankingRunId, t.rank)],
+);
+
 // ---------------------------------------------------------------- operations
 
 export const jobRuns = sqliteTable("job_runs", {

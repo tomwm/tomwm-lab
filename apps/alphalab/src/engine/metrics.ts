@@ -5,6 +5,7 @@
 
 import { PitFacts, type Picked, days } from "./pit";
 import type { ConceptName } from "./concepts";
+import { fcfDcf, impliedGrowth, ownerEarningsValue, type ValuationInputs } from "./valuation";
 
 export type PriceBar = { date: string; close: number }; // raw close, ascending dates
 export type SplitEvent = { exDate: string; ratio: number }; // new shares per old share
@@ -248,7 +249,6 @@ export function computeMetrics(inp: MetricInputs): Metrics {
   set("operating_income_ttm", opT?.value ?? null, opE.derived ? "derived: pre-tax income + interest" : undefined);
 
   // --- balance sheet (latest)
-  const li = (c: ConceptName) => pf.latestInstant(c)?.value ?? null;
   const latestBs = pf.latestInstant("totalAssets")?.periodEnd ?? null;
   const at = (c: ConceptName) => (latestBs ? pf.latestInstant(c) && pf.latestInstant(c)!.periodEnd === latestBs ? pf.latestInstant(c) : null : null);
   const debt = latestBs ? debtAt(pf, at) : { value: null, note: "no balance sheet" };
@@ -345,5 +345,56 @@ export function computeMetrics(inp: MetricInputs): Metrics {
   const traded = window.map((b) => b.close * (vols.find((x) => x.date === b.date)?.volume ?? NaN)).filter(Number.isFinite);
   set("adv_20d_value", traded.length >= 15 ? traded.reduce((a, b) => a + b, 0) / traded.length : null);
 
+  // --- Buffett inputs (BUFFETT_QUANT.md)
+  set("net_income_last_fy", fy?.netIncome ?? null);
+  set("interest_reported", intT ? 1 : opT ? 0 : null, intT ? undefined : "interest expense not reported as its own line");
+  const fcf3 = years.slice(-3).map((y) => y.fcf);
+  const fcfAvg3y = fcf3.length === 3 && fcf3.every((x) => x != null) ? (fcf3 as number[]).reduce((a, b) => a + b, 0) / 3 : null;
+  set("fcf_avg_3y", fcfAvg3y);
+  set("reinvestment_return_5y", reinvestmentReturn(years.slice(-6)));
+
+  // --- valuation models
+  const vin: ValuationInputs = {
+    fcfTtm,
+    fcfAvg3y,
+    revenueCagr5y: m.revenue_cagr_5y?.value ?? null,
+    revenueCagr3y: m.revenue_cagr_3y?.value ?? null,
+    netDebt,
+    shares: sharesN,
+  };
+  const dcf = fcfDcf(vin);
+  set("dcf_value_pessimistic", dcf.perShare.pessimistic, dcf.note);
+  set("dcf_value_base", dcf.perShare.base, dcf.assumptions.base ? `start FCF ${Math.round(dcf.assumptions.base.startingCashFlow / 1e6)}M, growth ${(dcf.assumptions.base.growthYears1to5 * 100).toFixed(1)}%, discount 9%, terminal 2.5%` : dcf.note);
+  set("dcf_value_optimistic", dcf.perShare.optimistic, dcf.note);
+  const base = dcf.perShare.base;
+  set("margin_of_safety", base != null && base > 0 && price != null ? (base - price) / base : null, base != null && base <= 0 ? "base value not positive" : undefined);
+  set("implied_growth", impliedGrowth(price, vin));
+  const oe = niT && daT && capexT ? niT.value + daT.value - capexT.value : null;
+  set("owner_earnings_ttm", oe, "net income + depreciation − total capex");
+  set("owner_earnings_value", ownerEarningsValue(oe, vin));
+
   return m;
+}
+
+/**
+ * Change in operating income over the period ÷ cumulative net investment
+ * (capex − depreciation + change in working capital). Null when the company
+ * did not reinvest on net, where the ratio means nothing. Capped at ±100%.
+ */
+export function reinvestmentReturn(years: Year[]): number | null {
+  if (years.length < 2) return null;
+  const first = years[0];
+  const last = years.at(-1)!;
+  if (first.operatingIncome == null || last.operatingIncome == null) return null;
+  const wc = (y: Year) => (y.currentAssets == null || y.currentLiabilities == null ? null : y.currentAssets - (y.cash ?? 0) - (y.sti ?? 0) - y.currentLiabilities);
+  let invest = 0;
+  for (const y of years.slice(1)) {
+    if (y.capex == null || y.depreciation == null) return null;
+    invest += y.capex - y.depreciation;
+  }
+  const w0 = wc(first);
+  const w1 = wc(last);
+  if (w0 != null && w1 != null) invest += w1 - w0;
+  if (invest <= 0) return null;
+  return Math.max(-1, Math.min(1, (last.operatingIncome - first.operatingIncome) / invest));
 }

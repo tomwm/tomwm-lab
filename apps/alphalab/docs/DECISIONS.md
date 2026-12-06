@@ -5,19 +5,24 @@ date and the answer, and update ARCHITECTURE.md if it changes anything.
 
 ## Open
 
-### D9. Buffett Quant rule E4 when interest expense isn't reported
-Found on real data (snapshot 2026-12-04): 27 of 409 non-financial companies
-don't report interest expense as its own line (Apple, Texas Instruments,
-Exxon, Boeing, Disney, General Dynamics among them). As written, E4
-("interest coverage ≥ 5, or no debt") fails them all for missing data, which
-would quietly exclude several obvious quality names.
-* **Proposed:** when interest expense isn't reported, E4 is judged on net
-  debt / EBITDA ≤ 1.5 alone (half the normal ceiling), and the decision
-  record notes that the interest test couldn't be applied.
-* Alternative: keep E4 as written and accept the exclusions.
-
+_None._
 
 ## Decided
+
+### D10. Buffett Quant E5 — 2026-12-06: keep as written
+The trial run (BUFFETT_QUANT.md §9) showed margin of safety > 0 leaves 29
+eligible companies, not the 60–120 expected. Tom kept the rule unchanged:
+it is the margin-of-safety idea itself, and freezing it untouched keeps the
+"never tuned" promise. Accepted cost: a thin bench, so the portfolio may
+hold cash when names are sold. `buffett-quant@1` frozen the same day.
+
+### D9. Buffett Quant E4 without reported interest — 2026-12-06: net debt / EBITDA ≤ 1.5
+Found on real data: 27 of 409 non-financial companies (Apple, Texas
+Instruments, Exxon, Boeing, Disney, General Dynamics among them) don't report
+interest expense as its own line. For them, E4 is judged on net debt / EBITDA
+≤ 1.5 alone (half the normal 3.0 ceiling), and the decision record notes that
+the interest test couldn't be applied. Companies that do report interest keep
+the original test.
 
 ### D2. Worker location — 2026-12-06: private repo
 A small private GitHub repo holds only the scheduled workflows; each job

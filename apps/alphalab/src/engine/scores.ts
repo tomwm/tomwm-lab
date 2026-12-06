@@ -54,10 +54,15 @@ function quantile(sorted: number[], q: number) {
  * Percentile rank (0–100) of each value within its group; ties share the
  * average rank, so the result does not depend on input order.
  */
-export function percentiles(values: { id: string; group: string; value: number | null }[], dir: Direction, minGroup = MIN_SECTOR_SIZE): Map<string, number> {
+export function percentiles(
+  values: { id: string; group: string; value: number | null }[],
+  dir: Direction,
+  minGroup = MIN_SECTOR_SIZE,
+  winsorise: [number, number] = [0.02, 0.98],
+): Map<string, number> {
   const present = values.filter((v): v is { id: string; group: string; value: number } => v.value != null && Number.isFinite(v.value));
   const all = present.map((v) => v.value).sort((a, b) => a - b);
-  const [lo, hi] = [quantile(all, 0.02), quantile(all, 0.98)];
+  const [lo, hi] = [quantile(all, winsorise[0]), quantile(all, winsorise[1])];
   const clip = (x: number) => Math.min(hi, Math.max(lo, x));
   const groups = new Map<string, typeof present>();
   for (const v of present) groups.set(v.group, [...(groups.get(v.group) ?? []), v]);

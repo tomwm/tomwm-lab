@@ -1,0 +1,105 @@
+{
+  "id": "buffett-quant@1",
+  "philosophy": "buffett",
+  "name": "Buffett Quant v1",
+  "description": "Quality and value: profitable, capital-efficient businesses at attractive valuations. Rules in docs/BUFFETT_QUANT.md; decisions D6 and D9.",
+  "engineVersion": 3,
+  "universe": { "excludeSectors": ["Financials", "Real Estate"] },
+  "gates": [
+    { "id": "E1_fcf", "description": "Free cash flow positive in at least 4 of the last 5 fiscal years", "test": { "metric": "fcf_positive_years_5", "op": "gte", "value": 4 } },
+    {
+      "id": "E2_profit",
+      "description": "Profitable in at least 4 of the last 5 fiscal years, and in the latest",
+      "test": { "all": [{ "metric": "profit_years_5", "op": "gte", "value": 4 }, { "metric": "net_income_last_fy", "op": "gt", "value": 0 }] }
+    },
+    {
+      "id": "E3_roic",
+      "description": "5-year median ROIC at least 10% and at least the sector median",
+      "test": { "all": [{ "metric": "roic_5y_median", "op": "gte", "value": 0.1 }, { "metric": "roic_5y_median", "op": "gte", "sectorMedian": true }] }
+    },
+    {
+      "id": "E4_debt",
+      "description": "Net debt/EBITDA at most 3.0 with interest coverage at least 5 (or no debt); where interest expense isn't reported, net debt/EBITDA at most 1.5 (D9)",
+      "test": {
+        "any": [
+          { "label": "E4_debt", "all": [{ "metric": "interest_reported", "op": "eq", "value": 1 }, { "metric": "net_debt_ebitda", "op": "lte", "value": 3 }, { "metric": "interest_coverage", "op": "gte", "value": 5 }] },
+          { "label": "E4_debt_no_interest", "all": [{ "metric": "interest_reported", "op": "eq", "value": 0 }, { "metric": "net_debt_ebitda", "op": "lte", "value": 1.5 }] }
+        ]
+      }
+    },
+    { "id": "E5_mos", "description": "Base-case margin of safety above zero", "test": { "metric": "margin_of_safety", "op": "gt", "value": 0 } },
+    { "id": "E6_data", "description": "At least five fiscal years filed", "test": { "metric": "fy_count", "op": "gte", "value": 5 } },
+    { "id": "E7_liquidity", "description": "20-day average traded value at least $20m", "test": { "metric": "adv_20d_value", "op": "gte", "value": 20000000 } }
+  ],
+  "normalisation": { "method": "sector_percentile", "minSectorSize": 8, "winsorise": [0.02, 0.98], "minFactorCoverage": 0.5 },
+  "factors": [
+    {
+      "id": "quality",
+      "label": "Business quality and capital efficiency",
+      "weight": 0.35,
+      "metrics": [
+        { "metric": "roic_5y_median", "direction": "higher" },
+        { "metric": "roe_5y_median", "direction": "higher" },
+        { "metric": "gross_margin", "direction": "higher" },
+        { "metric": "fcf_margin", "direction": "higher" }
+      ]
+    },
+    {
+      "id": "valuation",
+      "label": "Valuation and margin of safety",
+      "weight": 0.3,
+      "metrics": [
+        { "metric": "margin_of_safety", "direction": "higher" },
+        { "metric": "fcf_yield", "direction": "higher" },
+        { "metric": "earnings_yield", "direction": "higher" }
+      ]
+    },
+    {
+      "id": "consistency",
+      "label": "Earnings and cash flow consistency",
+      "weight": 0.15,
+      "metrics": [
+        { "metric": "op_margin_stdev_5y", "direction": "lower" },
+        { "metric": "cash_conversion_5y", "direction": "higher" },
+        { "metric": "fcf_positive_years_5", "direction": "higher" }
+      ]
+    },
+    {
+      "id": "resilience",
+      "label": "Financial resilience",
+      "weight": 0.15,
+      "metrics": [
+        { "metric": "net_debt_ebitda", "direction": "lower" },
+        { "metric": "interest_coverage", "direction": "higher" },
+        { "metric": "current_ratio", "direction": "higher" }
+      ]
+    },
+    {
+      "id": "capital_allocation",
+      "label": "Shareholder capital allocation",
+      "weight": 0.05,
+      "metrics": [
+        { "metric": "share_count_cagr_5y", "direction": "lower" },
+        { "metric": "reinvestment_return_5y", "direction": "higher" }
+      ]
+    }
+  ],
+  "tieBreak": ["factor:valuation", "market_cap_desc", "security_id_asc"],
+  "portfolio": {
+    "targetHoldings": 20,
+    "weighting": "equal",
+    "buy": { "maxRank": 20, "minScore": 60 },
+    "hold": { "maxRank": 40, "gates": ["E1_fcf", "E2_profit", "E3_roic", "E4_debt"] },
+    "sell": { "outOfHoldBandRounds": 2, "maxPremiumToBaseValue": 0.2 },
+    "maxPositionWeight": 0.1,
+    "maxSectorWeight": 0.3,
+    "maxHoldings": 25,
+    "driftTrim": { "position": 0.12, "sector": 0.35 },
+    "maxBuysPerRound": 4,
+    "maxSellsPerRound": 4,
+    "minHoldingRounds": 4,
+    "minTradeGbp": 1000,
+    "rebalance": "weekly",
+    "cash": "residual"
+  }
+}

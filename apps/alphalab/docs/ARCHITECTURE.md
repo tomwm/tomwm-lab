@@ -342,3 +342,11 @@ provider's current price list when D4 is decided.
   list (ICB mapped to GICS for the ~15 Nasdaq-only names); reported facts
   stored as REAL (see SCHEMA.md); facts become visible the day *after* their
   filing date; snapshots are built weekly, not daily, to keep Turso usage low.
+* 2026-12-06 — Phase 2 built (not yet frozen). Valuation metrics join the
+  snapshot (engine v3). Strategies are JSON configs validated by Zod and
+  hashed as canonical JSON; the ranking engine and the recommendation engine
+  are pure functions. New immutable tables: strategy_versions, ranking_runs,
+  quant_rankings. Jobs: `preview` (prints, saves nothing), `freeze`, `rank`.
+  The web pages compute rankings live from the snapshot; stored rankings
+  must reproduce the same hash. Trial run and the open E5 question: see
+  BUFFETT_QUANT.md §9 and D10.

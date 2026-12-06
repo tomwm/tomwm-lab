@@ -20,9 +20,10 @@ export const SNAPSHOT_TIME_UTC = "22:30:00Z";
  * id, so snapshots stay reproducible: same data + same engine version →
  * same hash. Old snapshots are kept, never rewritten.
  * 1: first build. 2: fiscal years only from annual reports; EBIT fallback;
- *    more capex tags.
+ *    more capex tags. 3: valuation models (DCF range, margin of safety,
+ *    reverse DCF, owner earnings) and Buffett inputs.
  */
-export const ENGINE_VERSION = 2;
+export const ENGINE_VERSION = 3;
 
 export type SnapshotRow = { securityId: string; metric: string; value: number | null; note: string | null };
 

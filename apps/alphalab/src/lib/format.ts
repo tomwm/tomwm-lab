@@ -62,6 +62,14 @@ export const METRIC_FORMAT: Record<string, (v: number | null) => string> = {
   net_debt_ebitda: (v) => ratio(v, 2),
   interest_coverage: (v) => (v != null && v >= 1000 ? "no debt" : ratio(v)),
   current_ratio: (v) => ratio(v, 2),
+  dcf_value_pessimistic: price,
+  dcf_value_base: price,
+  dcf_value_optimistic: price,
+  owner_earnings_value: price,
+  owner_earnings_ttm: (v) => money(v),
+  fcf_avg_3y: (v) => money(v),
+  net_income_last_fy: (v) => money(v),
+  interest_reported: (v) => (v == null ? dash : v ? "yes" : "no"),
   quality_score: score,
   valuation_score: score,
   growth_score: score,
@@ -74,6 +82,7 @@ export const PERCENT_METRICS = new Set([
   "cash_conversion_5y", "op_margin_stdev_5y", "fcf_yield", "earnings_yield", "revenue_growth_1y", "revenue_cagr_3y",
   "revenue_cagr_5y", "eps_growth_1y", "fcf_cagr_3y", "dividend_yield", "payout_ratio", "buyback_yield", "share_count_cagr_5y",
   "return_1m", "return_3m", "return_6m", "return_12m", "return_12m_ex1m", "volatility_1y", "price_vs_ma200", "ma50_vs_ma200",
+  "margin_of_safety", "implied_growth", "reinvestment_return_5y",
 ]);
 
 export function formatMetric(metric: string, v: number | null): string {
@@ -94,6 +103,10 @@ export const METRIC_LABEL: Record<string, string> = {
   dividend_yield: "Dividend yield", payout_ratio: "Payout ratio", buyback_yield: "Buyback yield", share_count_cagr_5y: "Share count change (CAGR)",
   return_1m: "Return, 1 mo", return_3m: "Return, 3 mo", return_6m: "Return, 6 mo", return_12m: "Return, 12 mo", return_12m_ex1m: "Return, 12 mo excl. last", volatility_1y: "Volatility, 1 yr", price_vs_ma200: "Price vs 200-day avg", ma50_vs_ma200: "50-day vs 200-day avg", adv_20d_value: "Avg traded value, 20 days",
   quality_score: "Quality", valuation_score: "Valuation", growth_score: "Growth", resilience_score: "Resilience", momentum_score: "Momentum",
+  dcf_value_pessimistic: "DCF value, pessimistic", dcf_value_base: "DCF value, base", dcf_value_optimistic: "DCF value, optimistic",
+  margin_of_safety: "Margin of safety (base)", implied_growth: "Growth implied by price", owner_earnings_value: "Owner-earnings value",
+  owner_earnings_ttm: "Owner earnings (TTM)", fcf_avg_3y: "FCF, 3-yr average", reinvestment_return_5y: "Return on reinvestment, 5 yrs",
+  net_income_last_fy: "Net income (last FY)", interest_reported: "Interest expense reported",
   fy_count: "Fiscal years filed", latest_fy_age_days: "Age of last annual report", data_coverage: "Data coverage",
 };
 
@@ -101,10 +114,11 @@ export const METRIC_GROUPS: { title: string; metrics: string[] }[] = [
   { title: "Size", metrics: ["price", "market_cap", "enterprise_value", "shares", "adv_20d_value"] },
   { title: "Quality", metrics: ["roic_5y_median", "roic", "roe_5y_median", "roe", "gross_margin", "operating_margin", "net_margin", "fcf_margin", "cash_conversion_5y", "op_margin_stdev_5y", "fcf_positive_years_5", "profit_years_5"] },
   { title: "Valuation", metrics: ["pe", "p_fcf", "ev_ebitda", "ev_revenue", "fcf_yield", "earnings_yield", "price_to_book"] },
+  { title: "Intrinsic value (per share)", metrics: ["dcf_value_pessimistic", "dcf_value_base", "dcf_value_optimistic", "margin_of_safety", "implied_growth", "owner_earnings_value"] },
   { title: "Growth", metrics: ["revenue_growth_1y", "revenue_cagr_3y", "revenue_cagr_5y", "eps_growth_1y", "fcf_cagr_3y"] },
   { title: "Resilience", metrics: ["total_debt", "cash", "net_debt", "debt_to_equity", "net_debt_ebitda", "interest_coverage", "current_ratio"] },
-  { title: "Shareholder value", metrics: ["dividend_yield", "payout_ratio", "buyback_yield", "share_count_cagr_5y"] },
+  { title: "Shareholder value", metrics: ["dividend_yield", "payout_ratio", "buyback_yield", "share_count_cagr_5y", "reinvestment_return_5y"] },
   { title: "Momentum", metrics: ["return_1m", "return_3m", "return_6m", "return_12m", "return_12m_ex1m", "volatility_1y", "price_vs_ma200", "ma50_vs_ma200"] },
-  { title: "Flows (TTM)", metrics: ["revenue_ttm", "net_income_ttm", "fcf_ttm", "ebitda_ttm"] },
+  { title: "Flows (TTM)", metrics: ["revenue_ttm", "net_income_ttm", "fcf_ttm", "ebitda_ttm", "fcf_avg_3y", "owner_earnings_ttm"] },
   { title: "Data", metrics: ["fy_count", "latest_fy_age_days", "data_coverage"] },
 ];

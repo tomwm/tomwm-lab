@@ -35,12 +35,15 @@ Tick items as they land. Phase plan and reasons are in
 - [ ] Nightly backup job
 
 ## Phase 2 — Buffett Quant
-- [ ] Valuation models: FCF DCF, owner-earnings DCF, reverse DCF, historical multiples
-- [ ] Strategy config schema (Zod) and hashing
-- [ ] Screen, score, rank, tie-break
-- [ ] Portfolio construction and recommendations per book
-- [ ] Reproducibility test (same inputs → identical output hash)
-- [ ] Run on the current snapshot, review with Tom, **freeze `buffett-quant@1`**
+- [x] Valuation models: FCF DCF (three scenarios), owner-earnings value, reverse DCF (engine v3 snapshot)
+- [ ] Historical multiples (P/E, EV/EBIT vs own 5-year history), deferred: not used by v1 rules
+- [x] Strategy config schema (Zod) and hashing (`src/engine/strategy/config.ts`, `src/strategies/buffett-quant@1.json`)
+- [x] Screen, score, rank, tie-break (`rank.ts`); strategy_versions, ranking_runs, quant_rankings (immutable)
+- [x] Portfolio construction and recommendations per book (`recommend.ts`)
+- [x] Reproducibility tests (ranking hash independent of input order; snapshot rebuild identical; rank job refuses a different rerun)
+- [x] Strategy page and valuation panel on the company page
+- [x] Trial run on the 2026-12-04 snapshot (BUFFETT_QUANT.md §9)
+- [x] Tom reviewed the trial run (D10: keep E5); **`buffett-quant@1` frozen** and its 2026-12-04 ranking stored
 
 ## Phase 3 — Execution and benchmarks
 - [ ] Exchange calendar and next-open logic

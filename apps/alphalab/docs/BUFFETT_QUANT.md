@@ -1,9 +1,10 @@
 # Buffett Quant v1 — proposed methodology
 
-**Status: draft for Tom's approval (D6).** Nothing here is frozen. Once
-approved it becomes `strategy_versions` row `buffett-quant@1` (a JSON config
-with a content hash) and can never be edited; any change after that is
-`@2`.
+**Status: frozen 2026-12-06 as `buffett-quant@1`** (approved by Tom: D6,
+D9 for rule E4, D10 keeping E5 after the trial run). It is the
+`strategy_versions` row `buffett-quant@1`, a JSON config with a content hash
+(`src/strategies/buffett-quant@1.json`), and can never be edited; any change
+is `@2`.
 
 SPEC §9.1 weights are kept unchanged. Changes from the brief are marked
 **[change]** with the reason.
@@ -82,7 +83,7 @@ value".
 | `E1_fcf` | FCF years ≥ 4 of 5 |
 | `E2_profit` | Profit years ≥ 4 of 5, and the latest year > 0 |
 | `E3_roic` | 5-year median ROIC ≥ 10% **and** ≥ the sector median |
-| `E4_debt` | Net debt / EBITDA ≤ 3.0, and interest coverage ≥ 5 (or no debt) |
+| `E4_debt` | Net debt / EBITDA ≤ 3.0, and interest coverage ≥ 5 (or no debt). **If interest expense isn't reported:** net debt / EBITDA ≤ 1.5 alone, recorded as `E4_debt_no_interest` (D9) |
 | `E5_mos` | Base-case margin of safety > 0 |
 | `E6_data` | Five filed fiscal years available; no required input null |
 | `E7_liquidity` | 20-day average traded value ≥ $20 m |
@@ -152,3 +153,63 @@ id. Hold decisions are recorded too.
 * Expected portfolio character: large-cap, high-margin, low-debt; likely
   tilted to technology, healthcare and consumer staples. The sector cap
   matters.
+
+## 9. Trial run, 2026-12-04 snapshot (engine v3), before freezing
+
+Config file `src/strategies/buffett-quant@1.json`, ranking hash `668442854cbb`.
+Reproduce with `npm run job -- preview --as-of=2026-12-04`.
+
+| Step (cumulative) | Companies left |
+|---|---|
+| Universe | 515 |
+| Excluding Financials, Real Estate | 409 |
+| E1 FCF positive 4 of 5 years | 309 |
+| E2 profitable 4 of 5 years and latest | 281 |
+| E3 ROIC ≥ 10% and ≥ sector median | 153 |
+| E4 debt (21 pass on the D9 branch) | 132 |
+| **E5 margin of safety > 0** | **29** |
+| E6, E7, complete score | 29 |
+| Buy band (rank ≤ 20, score ≥ 60) | 20 |
+
+**Finding: E5 is far tighter than §8 expected (29 eligible, not 60–120).**
+Only 70 of the 320 non-financials with a valuation trade below their
+base-case DCF; the median company is priced 67% above it, and the median
+price implies 14.5% a year of growth for five years against the base case's
+10% cap and 9% discount rate. Quality names such as Apple, Microsoft,
+Costco, Coca-Cola and Nvidia all fail E5 alone.
+
+The rule still works as written (20 names fill the buy band), and the top 20
+barely changes if E5 is loosened, because the valuation factor already
+scores price. What E5 changes is the bench: with 29 eligible names, a
+holding that is sold has few replacements, so the portfolio will often hold
+cash. Counts with E5 changed (counts only, no returns looked at):
+
+| E5 variant | Eligible | Top 20 overlap with as-written |
+|---|---|---|
+| As written: margin of safety > 0 | 29 | — |
+| Margin of safety > −20% (the S3 sell line) | 38 | 18 of 20 |
+| No E5 gate (valuation factor only) | 132 | 15 of 20 |
+
+Top 20 as written: CF, EOG, ADBE, DECK, PAYX, AOS, LULU, SNA, ZTS, CPRT, FOX,
+IT, INTU, MPC, RMD, TXT, REGN, ALGN, UNH, ACN. Sectors: Industrials 5,
+Health Care 5, IT 4, Energy 2, Consumer Discretionary 2, Materials 1,
+Communication Services 1; the 30% sector cap doesn't bind.
+
+Decision D10 (2026-12-06): Tom kept E5 as written.
+
+### Interpretations made while coding (no rule changed)
+
+* **Two ranks.** `rank` orders companies passing every gate (the buy list).
+  `hold_rank` orders every scored company passing the hold gates E1–E4, so
+  a holding whose price rises above its base value (failing E5) keeps a rank
+  for the hold-zone test. Otherwise S1 would sell it two weeks later and S3's
+  120% line would never be reached.
+* **S2** fires whenever a hold gate fails. E1–E4 read only filed figures
+  (and sector medians of filed figures), so in practice they change only
+  when a new filing arrives, which is what "on a newly filed year" means.
+* **Sector cap when full** skips to the next name inside the buy band; it
+  never reaches beyond rank 20.
+* **Sells per round** are capped at 4, in the order S4, S2, S3, S1; extra
+  sells wait for the next round.
+* `E6_data` is checked as five filed fiscal years; a company whose factors
+  lack data fails as `no_score`, which §5 already treats as ineligible.

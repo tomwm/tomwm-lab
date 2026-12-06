@@ -15,6 +15,20 @@
       "when": 1796591035379,
       "tag": "0001_immutability",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796595913661,
+      "tag": "0002_strategies",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796595914444,
+      "tag": "0003_strategy_immutability",
+      "breakpoints": true
     }
   ]
 }
