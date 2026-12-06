@@ -50,6 +50,8 @@ export const SECTIONS = [
       { id: 'vcfMode', label: 'VCF mode', type: 'switch', def: 'lp', options: [['hp', 'High pass'], ['lp', 'Low pass']] },
       { id: 'vcfModAmt', label: 'VCF mod amount', min: -1, def: 0.45, format: bip },
       { id: 'vcfModSrc', label: 'VCF mod source', type: 'switch', def: 'eg', options: [['eg', 'EG'], ['lfo', 'LFO']] },
+      // Analogue: every ladder stage saturates (run at 2× to stop aliasing), and the VCO and cutoff drift slightly
+      { id: 'character', label: 'Character', type: 'switch', def: 'clean', options: [['clean', 'Clean'], ['analog', 'Analogue']] },
     ],
   },
   {

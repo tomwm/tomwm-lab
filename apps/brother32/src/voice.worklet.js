@@ -1,6 +1,7 @@
 // Brother 32's voice and sequencer, sample by sample, on the audio thread.
 // One VCO (saw and pulse, with PWM and linear FM) and noise feed a mixer, a
-// four-pole ladder filter (low or high pass) and a VCA, shaped by an
+// four-pole ladder filter (low or high pass; clean, or analogue with
+// saturating stages and drift) and a VCA, shaped by an
 // attack-decay envelope with a sustain switch and a triangle/square LFO.
 // A 32-step sequencer (notes, rests, ties, accents, glides, ratchets) and a
 // keyboard play it. Every patch-bay jack is a signal here, in volts.
@@ -9,6 +10,7 @@
 // bus's own (see bus-worklet.js). Messages out: step, running, sig.
 
 import { BusIO } from '../../dfal/src/bus-worklet.js'
+import { Ladder } from './ladder.js'
 
 const curve = {
   bpm: (x) => 20 * 2 ** (x * 3.9),
@@ -32,6 +34,26 @@ function blep(t, dt) {
     return t * t + t + t + 1
   }
   return 0
+}
+
+// Slow wander between -1 and 1, like a warm analogue circuit's: a new random
+// target every ~1/rate seconds, glided to with a ~0.6 s time constant.
+class Drift {
+  constructor(rate) {
+    this.rate = rate
+    this.v = 0
+    this.target = 0
+    this.left = 0
+    this.coef = 1 - Math.exp(-1 / (0.6 * sampleRate))
+  }
+  next() {
+    if (--this.left <= 0) {
+      this.target = Math.random() * 2 - 1
+      this.left = Math.round((sampleRate / this.rate) * (0.5 + Math.random()))
+    }
+    this.v += (this.target - this.v) * this.coef
+    return this.v
+  }
 }
 
 class Edge {
@@ -93,8 +115,9 @@ class BrotherVoice extends AudioWorkletProcessor {
     this.env = 0
     this.stage = 'idle' // attack, decay, hold, release, idle
     this.prevGate = false
-    this.lad = new Float64Array(4)
-    this.y = new Float64Array(4)
+    this.ladder = new Ladder()
+    this.vcoDrift = new Drift(0.35)
+    this.cutDrift = new Drift(0.2)
     this.dcX = 0
     this.dcY = 0
 
@@ -174,6 +197,7 @@ class BrotherVoice extends AudioWorkletProcessor {
       }
       this.io.addRemote(x, t)
       const pat = this.patched
+      const analog = p.character === 'analog'
 
       // ---- Sequencer
       if (pat[IN.runStop] && edges.runStop.edge(x[IN.runStop]) === 1) this.setRunning(!this.running)
@@ -261,7 +285,7 @@ class BrotherVoice extends AudioWorkletProcessor {
       // ---- VCO
       const modSig = pat[IN.vcoModCv] ? x[IN.vcoModCv] / 5 : p.vcoModSrc === 'eg' ? this.env : lfo
       const pitchV = pat[IN.pitchCv] ? x[IN.pitchCv] : this.kbV
-      const oct = curve.vcoOct(s.vcoFreq) + pitchV + (p.vcoModDest === 'freq' ? s.vcoModAmt * modSig * 2 : 0)
+      const oct = curve.vcoOct(s.vcoFreq) + pitchV + (p.vcoModDest === 'freq' ? s.vcoModAmt * modSig * 2 : 0) + (analog ? this.vcoDrift.next() * 0.003 : 0)
       const f = clamp(C2 * 2 ** clamp(oct, -10, 10) * (1 + x[IN.linFm] / 5), -sr * 0.45, sr * 0.45)
       const dt = f / sr
       this.ph += dt
@@ -278,29 +302,13 @@ class BrotherVoice extends AudioWorkletProcessor {
       const m = clamp(s.mix + x[IN.mixCv] / 5, 0, 1)
       const mixed = (p.vcoWave === 'saw' ? saw : pulse) * (1 - m) + other * m
 
-      // ---- Filter: four-pole ladder, zero-delay feedback
+      // ---- Filter: four-pole ladder, zero-delay feedback (see ladder.js)
       const vcfSig = p.vcfModSrc === 'eg' ? this.env : lfo
-      const fOct = s.vcfModAmt * vcfSig * 6 + clamp(x[IN.cutoffCv], -10, 10)
+      const fOct = s.vcfModAmt * vcfSig * 6 + clamp(x[IN.cutoffCv], -10, 10) + (analog ? this.cutDrift.next() * 0.03 : 0)
       const fc = clamp(curve.cutoff(s.cutoff) * 2 ** fOct, 10, sr * 0.42)
       const res = clamp(s.resonance + x[IN.resCv] / 5, 0, 1.1)
-      const g = Math.tan((Math.PI * fc) / sr)
-      const G = g / (1 + g)
-      const k = res * 4.1
-      const L = this.lad
-      const b = 1 / (1 + g)
-      const S = G * G * G * b * L[0] + G * G * b * L[1] + G * b * L[2] + b * L[3]
-      const G4 = G * G * G * G
       const uIn = mixed * (1 + res * 0.6) + noise * 1e-4
-      const u = Math.tanh(uIn - (k * (G4 * uIn + S)) / (1 + k * G4))
-      let xi = u
-      const y = this.y
-      for (let st = 0; st < 4; st++) {
-        const v = (xi - L[st]) * G
-        y[st] = v + L[st]
-        L[st] = y[st] + v
-        xi = y[st]
-      }
-      const filt = p.vcfMode === 'hp' ? u - 4 * y[0] + 6 * y[1] - 4 * y[2] + y[3] : y[3]
+      const filt = this.ladder.process(uIn, fc, res * 4.1, p.vcfMode === 'hp', analog, sr)
 
       // ---- VCA
       const vcaCtl = pat[IN.vcaCv] ? clamp(x[IN.vcaCv] / 5, 0, 2) : p.vcaMode === 'on' ? 1 : this.env * (accent ? 1.35 : 1)
