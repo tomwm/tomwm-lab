@@ -4,99 +4,165 @@
     {
       "name": "constellation-sampler",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "apps/constellation-sampler"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "apps/constellation-sampler"
+      ],
       "port": 5180
     },
     {
       "name": "history-timeline",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev", "--prefix", "apps/history-timeline"],
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--prefix",
+        "apps/history-timeline"
+      ],
       "port": 8085
     },
     {
       "name": "splitz",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:splitz"],
+      "runtimeArgs": [
+        "run",
+        "dev:splitz"
+      ],
       "port": 3009
     },
     {
       "name": "garmin-me",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:garmin-me"],
+      "runtimeArgs": [
+        "run",
+        "dev:garmin-me"
+      ],
       "port": 3015
     },
     {
       "name": "revisionlab",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:revisionlab"],
+      "runtimeArgs": [
+        "run",
+        "dev:revisionlab"
+      ],
       "port": 3012
     },
     {
       "name": "tara-cards",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:tara-cards"],
+      "runtimeArgs": [
+        "run",
+        "dev:tara-cards"
+      ],
       "port": 5181
     },
     {
       "name": "isotones",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:isotones"],
+      "runtimeArgs": [
+        "run",
+        "dev:isotones"
+      ],
       "port": 5182
     },
     {
       "name": "isobeats",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:isobeats"],
+      "runtimeArgs": [
+        "run",
+        "dev:isobeats"
+      ],
       "port": 5183
     },
     {
       "name": "isobars",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:isobars"],
+      "runtimeArgs": [
+        "run",
+        "dev:isobars"
+      ],
       "port": 5184
     },
     {
       "name": "dfal",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:dfal"],
+      "runtimeArgs": [
+        "run",
+        "dev:dfal"
+      ],
       "port": 5185
     },
     {
       "name": "brother32",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:brother32"],
+      "runtimeArgs": [
+        "run",
+        "dev:brother32"
+      ],
       "port": 5186
     },
     {
       "name": "tl909",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:tl909"],
+      "runtimeArgs": [
+        "run",
+        "dev:tl909"
+      ],
       "port": 5188
     },
     {
       "name": "tl303",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:tl303"],
+      "runtimeArgs": [
+        "run",
+        "dev:tl303"
+      ],
       "port": 5189
     },
     {
       "name": "synths",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:synths"],
+      "runtimeArgs": [
+        "run",
+        "dev:synths"
+      ],
       "port": 5187,
       "url": "http://localhost:5187"
     },
     {
       "name": "what-sex-is-this",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev:what-sex-is-this"],
+      "runtimeArgs": [
+        "run",
+        "dev:what-sex-is-this"
+      ],
       "port": 5191
     },
     {
       "name": "lab-dist",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "5190", "--directory", "dist"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5190",
+        "--directory",
+        "dist"
+      ],
       "port": 5190
+    },
+    {
+      "name": "alphalab",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/alphalab",
+        "run",
+        "dev"
+      ],
+      "port": 3020
     }
   ]
 }

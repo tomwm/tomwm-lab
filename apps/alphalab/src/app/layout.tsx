@@ -1,0 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "AlphaLab",
+  description: "Does AI judgement add investment value beyond quantitative analysis? A simulated-money laboratory.",
+};
+
+// Every page reads data that changes daily.
+export const dynamic = "force-dynamic";
+
+const NAV = [
+  { href: "/", label: "Overview" },
+  { href: "/explorer", label: "Market explorer" },
+  { href: "/health", label: "Data health" },
+];
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-GB">
+      <body>
+        <div className="min-h-screen flex flex-col">
+          <header className="border-b border-border bg-surface">
+            <div className="mx-auto max-w-7xl px-4 md:px-6 h-12 flex items-center gap-6 overflow-x-auto">
+              <Link href="/" className="font-semibold tracking-tight shrink-0">
+                AlphaLab
+              </Link>
+              <nav className="flex gap-4 text-sm text-muted">
+                {NAV.map((n) => (
+                  <Link key={n.href} href={n.href} className="hover:text-fg whitespace-nowrap">
+                    {n.label}
+                  </Link>
+                ))}
+              </nav>
+              <span className="ml-auto text-xs text-muted shrink-0 hidden sm:inline">Simulated money only</span>
+            </div>
+          </header>
+          <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-6 md:px-6">{children}</main>
+        </div>
+      </body>
+    </html>
+  );
+}

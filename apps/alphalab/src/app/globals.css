@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* AlphaLab: a quiet analytical workspace. Colour carries meaning (category,
+   gain/loss, data quality), never decoration. */
+:root {
+  color-scheme: light;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-2: #f0f0ec;
+  --fg: #1c1d1f;
+  --fg-muted: #64666b;
+  --border: #e2e2dd;
+  --accent: #2f5d8a;
+  --good: #23704a;
+  --bad: #a83a32;
+  --warn: #9a6512;
+  --cat-passive: #7b7f86;
+  --cat-quant: #2f5d8a;
+  --cat-ai: #8a4fb0;
+  --cat-adaptive: #c2702a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #151618;
+    --surface: #1d1f22;
+    --surface-2: #26282c;
+    --fg: #e8e8e6;
+    --fg-muted: #9a9ca1;
+    --border: #33363b;
+    --accent: #7fa8d4;
+    --good: #5cbf8a;
+    --bad: #e2766d;
+    --warn: #d9a24a;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}

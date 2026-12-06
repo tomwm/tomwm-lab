@@ -8,7 +8,8 @@
     "!apps/garmin-me",
     "!apps/revisionlab",
     "!apps/tara-cards",
-    "!apps/sexual-elf"
+    "!apps/sexual-elf",
+    "!apps/alphalab"
   ],
   "scripts": {
     "build": "node build.js",

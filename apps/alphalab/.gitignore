@@ -1,0 +1,9 @@
+/node_modules
+/.next/
+/coverage
+.env*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+# local database and HTTP cache
+data/
