@@ -74,3 +74,62 @@ export const DecisionDoc = z.object({
 });
 export type DecisionDoc = z.infer<typeof DecisionDoc>;
 export type DecisionPosition = DecisionDoc["positions"][number];
+
+// ---------------------------------------------------------------- v2 (buffett-ai-prompts@2)
+// Supersets of v1, so code that reads a v1 document reads a v2 one too.
+
+export const ResearchReportV2 = ResearchReport.extend({
+  expectedAnnualReturn: z
+    .number()
+    .min(-1)
+    .max(2)
+    .nullable()
+    .describe("Base-case expected total return a year over the horizon at today's price (price change plus dividends, as a fraction: 0.1 = 10%); null if you can't estimate it"),
+  changeFromPrevious: z
+    .string()
+    .describe('If previousReport is given and your fair value range or recommendation changed materially (midpoint moved more than 10%, or a different recommendation), name exactly which inputs or assumptions changed and by how much. Otherwise "no material change" or "no previous report"'),
+});
+export type ResearchReportV2 = z.infer<typeof ResearchReportV2>;
+
+const ConditionCheck = z.object({
+  condition: z.string().describe("The invalidation condition, as written in the thesis"),
+  latestObservation: z.string().describe('The latest relevant data point and its date or period, e.g. "Q3 retention 84% (10-Q filed 2026-11-05)"; or "no new data since the thesis was opened"'),
+  status: z.enum(["not_triggered", "triggered", "not_assessable"]),
+});
+
+export const DecisionDocV2 = z.object({
+  overview: z.string().describe("Two to four sentences on this round"),
+  cashPlan: z.object({
+    targetCashWeight: z.number().min(0).max(1).describe("Cash you intend to hold after this round's trades, as a fraction of the portfolio"),
+    reasoning: z.string().describe("Why this much cash, in terms of the hurdle: what clears it and what doesn't"),
+    deployWhen: z.string().describe("What would make you invest the cash: prices, names or events"),
+  }),
+  positions: z.array(
+    DecisionDoc.shape.positions.element.extend({
+      expectedAnnualReturn: z
+        .number()
+        .min(-1)
+        .max(2)
+        .nullable()
+        .describe("Your expected total return a year from today's price, as a fraction. Required for buy, add and hold; may be null for avoid, defer, sell and trim"),
+      whatChanged: z
+        .string()
+        .describe('If this reverses your previous decision on this security (avoid or defer → buy or add; buy, add or hold → sell or trim; sell or trim → buy or add), the new fact, price or assumption that justifies it, with the source. Otherwise ""'),
+      deferral: z
+        .object({ missingFact: z.string(), source: z.string().describe("Where that fact will come from, e.g. the next 10-Q"), reviewBy: z.string().describe("YYYY-MM-DD") })
+        .nullable()
+        .describe("Required when the action is defer; null otherwise"),
+    }),
+  ),
+  thesisReviews: z.array(
+    z.object({
+      securityId: z.string(),
+      status: z.enum(["intact", "weakened", "broken"]),
+      freshEvidence: z.boolean().describe("True only if there is new information since the last review; restating the thesis is not evidence"),
+      conditions: z.array(ConditionCheck).describe("One entry per invalidation condition of the thesis"),
+      note: z.string().describe("Separate business developments from changes in price or valuation"),
+    }),
+  ),
+});
+export type DecisionDocV2 = z.infer<typeof DecisionDocV2>;
+export type DecisionPositionV2 = DecisionDocV2["positions"][number];

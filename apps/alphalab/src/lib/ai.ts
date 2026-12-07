@@ -5,6 +5,7 @@ import * as s from "@/db/schema";
 import { monthToDateGbp } from "@/jobs/ai";
 import { parseStoredAiConfig } from "@/ai/config";
 import { repeatIds } from "@/engine/interventions";
+import { cashEffect } from "@/jobs/attribution";
 import { experimentView } from "./portfolios";
 
 const E4 = 1e4;
@@ -42,6 +43,7 @@ export async function aiView(experimentId: string) {
   const roundIndex = new Map(exp.rounds.map((r, i) => [r.id, i]));
   const repeats = repeatIds(ivs.map((x) => ({ ...x.iv, roundIndex: roundIndex.get(x.iv.roundId) ?? 0 })));
 
+  const effects = new Map(await Promise.all([...ai, ...exp.rows.filter((x) => ai.some((a) => a.portfolio.controlPortfolioId === x.portfolio.id))].map(async (r) => [r.portfolio.id, await cashEffect(db, r.portfolio.id)] as const)));
   const arms = ai.map((r) => {
     const control = exp.rows.find((x) => x.portfolio.id === r.portfolio.controlPortfolioId);
     const mine = decisions.filter((d) => d.portfolioId === r.portfolio.id);
@@ -51,6 +53,8 @@ export async function aiView(experimentId: string) {
     return {
       ...r,
       control,
+      cash: effects.get(r.portfolio.id) ?? null,
+      controlCash: control ? (effects.get(control.portfolio.id) ?? null) : null,
       costGbp,
       valueDiff,
       netOfCost: valueDiff == null ? null : valueDiff - costGbp,

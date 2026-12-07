@@ -15,11 +15,12 @@ import type { DB } from "@/db/client";
 import * as s from "@/db/schema";
 import { AnthropicProvider } from "@/ai/anthropic";
 import { parseStoredAiConfig, type AiConfig } from "@/ai/config";
-import { decisionPrompt, decisionSystem, PROMPT_VERSION, researchDigest, researchPrompt, RESEARCH_SYSTEM, type ResearchInput } from "@/ai/prompts";
+import type { ResearchInput } from "@/ai/prompts";
+import { promptSet, type PromptSet } from "@/ai/prompt-sets";
 import type { AiCall, AiOutcome, AiProvider, AiUsage } from "@/ai/provider";
-import { DecisionDoc, ResearchReport, type DecisionPosition } from "@/ai/schemas";
+import { DecisionDoc, type DecisionDocV2, type DecisionPosition, type ResearchReport } from "@/ai/schemas";
 import { nextSession } from "@/engine/calendar";
-import { limitsFrom, validate, type BookState, type Proposal, type ValidTrade } from "@/engine/constraints";
+import { cashAfter, limitsFrom, topUpToCashCap, validate, type BookState, type Proposal, type ValidTrade } from "@/engine/constraints";
 import type { ExecutionCosts } from "@/engine/execution";
 import { cashReturn, classify, gbpReturn, HORIZONS, valueAdded, type QuantRec } from "@/engine/interventions";
 import { fetchFilingSections, fetchSubmissions, selectFilings, type FilingRef } from "@/ingest/filings";
@@ -87,7 +88,7 @@ async function context(db: DB, round: typeof s.decisionRounds.$inferSelect, pfs:
   const info = new Map<string, Info>(rows.map((r) => [r.id, { ...r, ticker: r.ticker ?? r.id.replace(/^sec_/, "").toUpperCase() }]));
   return { strat, shortlist, books, info };
 }
-type Ctx = Awaited<ReturnType<typeof context>> & { round: typeof s.decisionRounds.$inferSelect; cfg: AiConfig & { hash: string } };
+type Ctx = Awaited<ReturnType<typeof context>> & { round: typeof s.decisionRounds.$inferSelect; cfg: AiConfig & { hash: string }; prompts: PromptSet };
 
 const reportId = (ctx: Ctx, sec: string, mode: Mode) => `rr_${ctx.strat.snapshotId}_${sec}_${mode}_${ctx.cfg.hash.slice(0, 8)}`;
 const decisionId = (roundId: string, pfId: string) => `aid_${roundId}_${pfId}`;
@@ -142,6 +143,7 @@ async function researchJobs(db: DB, ctx: Ctx, withPrompts: boolean): Promise<Res
       const docs = mode === "full" ? await documentsFor(db, ctx, i.companyId) : [];
       let call: AiCall | null = null;
       if (withPrompts) {
+        const previousReport = ctx.prompts.generation >= 2 ? await previousReportFor(db, ctx, sec, mode) : undefined;
         const row = ctx.strat.ranking.rows.find((r) => r.securityId === sec);
         const input: ResearchInput = {
           asOf: ctx.round.asOf,
@@ -156,13 +158,28 @@ async function researchJobs(db: DB, ctx: Ctx, withPrompts: boolean): Promise<Res
             : { note: "not in this round's ranking" },
           metrics: ctx.strat.metrics.get(sec) ?? {},
           documents: docs.map((d) => ({ id: d.id, form: d.form, filedAt: d.filedAt, sections: JSON.parse(d.sectionsJson) })),
+          ...(previousReport !== undefined ? { previousReport } : {}),
         };
-        call = { customId: customId("r", id), purpose: "research", system: RESEARCH_SYSTEM(mode), prompt: researchPrompt(input), schema: ResearchReport, maxTokens: ctx.cfg.research.maxTokens, effort: ctx.cfg.research.effort };
+        call = { customId: customId("r", id), purpose: "research", system: ctx.prompts.researchSystem(mode), prompt: ctx.prompts.researchPrompt(input), schema: ctx.prompts.researchSchema, maxTokens: ctx.cfg.research.maxTokens, effort: ctx.cfg.research.effort };
       }
       jobs.push({ id, sec, mode, call, documentIds: docs.map((d) => d.id), readers: books.filter((b) => b.researchSet.includes(sec)).map((b) => b.pf.id) });
     }
   }
   return jobs;
+}
+
+/** v2: the latest earlier report on this company in this mode under the same prompts, as the analyst last saw it. */
+async function previousReportFor(db: DB, ctx: Ctx, sec: string, mode: Mode): Promise<Record<string, unknown> | null> {
+  const [row] = await db
+    .select({ r: s.researchReports, asOf: s.marketSnapshots.asOf })
+    .from(s.researchReports)
+    .innerJoin(s.marketSnapshots, eq(s.marketSnapshots.id, s.researchReports.snapshotId))
+    .where(and(eq(s.researchReports.securityId, sec), eq(s.researchReports.infoMode, mode), eq(s.researchReports.promptVersion, ctx.cfg.promptVersion), eq(s.researchReports.valid, true), lt(s.marketSnapshots.asOf, ctx.round.asOf)))
+    .orderBy(desc(s.marketSnapshots.asOf))
+    .limit(1);
+  if (!row) return null;
+  const r = JSON.parse(row.r.reportJson!);
+  return { asOf: row.asOf.slice(0, 10), recommendation: r.recommendation, classification: r.classification, fairValueLow: r.fairValueLow, fairValueHigh: r.fairValueHigh, expectedAnnualReturn: r.expectedAnnualReturn ?? null, confidence: r.confidence, thesis: r.thesis, valuationAssumptions: r.valuationAssumptions, invalidationConditions: r.invalidationConditions };
 }
 
 async function existingReports(db: DB, ids: string[]) {
@@ -181,13 +198,13 @@ async function storeResearch(db: DB, ctx: Ctx, provider: AiProvider, jobs: Resea
     let report: ResearchReport | null = null;
     let error = o.ok ? null : o.error;
     if (o.ok) {
-      const p = ResearchReport.safeParse(o.json);
+      const p = ctx.prompts.researchSchema.safeParse(o.json);
       if (p.success) report = { ...p.data, securityId: j.sec };
       else error = `schema: ${p.error.issues.slice(0, 3).map((x) => `${x.path.join(".")} ${x.message}`).join("; ")}`;
     }
     await insertIgnore(db, s.researchReports, [
       {
-        id: j.id, securityId: j.sec, snapshotId: ctx.strat.snapshotId, model: provider.model, promptVersion: PROMPT_VERSION, infoMode: j.mode, valid: !!report, error,
+        id: j.id, securityId: j.sec, snapshotId: ctx.strat.snapshotId, model: provider.model, promptVersion: ctx.cfg.promptVersion, infoMode: j.mode, valid: !!report, error,
         reportJson: report ? JSON.stringify(report) : null, recommendation: report?.recommendation ?? null, confidence: report?.confidence ?? null,
         fairValueLowE4: report?.fairValueLow != null ? toE4(report.fairValueLow) : null, fairValueHighE4: report?.fairValueHigh != null ? toE4(report.fairValueHigh) : null,
         documentIdsJson: JSON.stringify(j.documentIds), usageId,
@@ -226,13 +243,13 @@ export async function monthToDateGbp(db: DB, now = new Date()): Promise<number> 
 
 // ---------------------------------------------------------------- decisions
 
-type DecisionJob = { id: string; book: Book; call: AiCall; mustAnswer: string[]; known: Set<string> };
+type DecisionJob = { id: string; book: Book; call: AiCall; mustAnswer: string[]; known: Set<string>; previous: Map<string, string> };
 
 async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>): Promise<DecisionJob[]> {
   const reports = await existingReports(db, ctx.books.flatMap((b) => b.researchSet.map((sec) => reportId(ctx, sec, b.mode))));
   const digest = (sec: string, mode: Mode) => {
     const r = reports.get(reportId(ctx, sec, mode));
-    return r?.valid ? researchDigest(JSON.parse(r.reportJson!)) : { unavailable: r?.error ?? "no report" };
+    return r?.valid ? ctx.prompts.digest(JSON.parse(r.reportJson!)) : { unavailable: r?.error ?? "no report" };
   };
   const rowOf = new Map(ctx.strat.ranking.rows.map((r) => [r.securityId, r]));
   const keyMetrics = (sec: string) => {
@@ -253,6 +270,9 @@ async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>
       .limit(60);
     const mustAnswer = [...new Set([...b.holdings.map((h) => h.securityId), ...b.qrecs.map((q) => q.securityId)])].sort();
     const name = (sec: string) => ({ securityId: sec, ticker: ctx.info.get(sec)?.ticker, name: ctx.info.get(sec)?.name, sector: ctx.info.get(sec)?.sector });
+    const previous = await previousActions(db, b.pf.id, ctx.round.asOf);
+    const v2 = ctx.prompts.generation >= 2;
+    const basis = v2 ? await costBasis(db, b.pf.id, ctx.round.asOf) : new Map<string, { costGbp: number; firstBought: string }>();
     const data = {
       asOf: ctx.round.asOf,
       informationMode: b.mode,
@@ -260,8 +280,13 @@ async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>
         totalGbp: Math.round(b.totalGbp),
         cashGbp: Math.round(b.cashGbp),
         cashWeight: +(b.cashGbp / b.totalGbp).toFixed(4),
-        holdings: b.holdings.map((h) => ({ ...name(h.securityId), valueGbp: Math.round(h.valueGbpE4 / E4), weight: +(h.valueGbpE4 / E4 / b.totalGbp).toFixed(4), quantRank: rowOf.get(h.securityId)?.rank ?? null, quantHoldRank: rowOf.get(h.securityId)?.holdRank ?? null })),
+        holdings: b.holdings.map((h) => {
+          const base = { ...name(h.securityId), valueGbp: Math.round(h.valueGbpE4 / E4), weight: +(h.valueGbpE4 / E4 / b.totalGbp).toFixed(4), quantRank: rowOf.get(h.securityId)?.rank ?? null, quantHoldRank: rowOf.get(h.securityId)?.holdRank ?? null };
+          const c = basis.get(h.securityId);
+          return v2 && c ? { ...base, firstBought: c.firstBought, costGbp: Math.round(c.costGbp), gainGbp: Math.round(h.valueGbpE4 / E4 - c.costGbp), gainPct: +(h.valueGbpE4 / E4 / c.costGbp - 1).toFixed(4) } : base;
+        }),
       },
+      ...(v2 ? { cashPolicy: ctx.cfg.cash, lastRoundDecisions: Object.fromEntries(previous) } : {}),
       quantRecommendations: b.qrecs.map((q) => ({ ...name(q.securityId), action: q.action, rules: q.reasons.split(","), tradeGbp: Math.round(q.estimateGbpE4 / E4) })),
       mustAnswer,
       shortlist: ctx.shortlist.map((sec) => ({ ...name(sec), rank: rowOf.get(sec)?.rank, score: rowOf.get(sec)?.totalScore, metrics: keyMetrics(sec), research: digest(sec, b.mode) })),
@@ -272,15 +297,58 @@ async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>
         return { asOf: r.asOf, securityId: r.d.securityId, action: r.d.action, statedAction: d.statedAction ?? null, rationale: d.rationale ?? null };
       }),
     };
-    const call: AiCall = { customId: customId("d", id), purpose: "decision", system: decisionSystem(b.mode, lim), prompt: decisionPrompt(data), schema: DecisionDoc, maxTokens: ctx.cfg.decision.maxTokens, effort: ctx.cfg.decision.effort };
-    jobs.push({ id, book: b, call, mustAnswer, known: new Set([...b.researchSet]) });
+    const call: AiCall = { customId: customId("d", id), purpose: "decision", system: ctx.prompts.decisionSystem(b.mode, lim, ctx.cfg.cash ?? null), prompt: ctx.prompts.decisionPrompt(data), schema: ctx.prompts.decisionSchema, maxTokens: ctx.cfg.decision.maxTokens, effort: ctx.cfg.decision.effort };
+    jobs.push({ id, book: b, call, mustAnswer, known: new Set([...b.researchSet]), previous });
   }
   return jobs;
 }
 
+/** What the book last decided on each security: the previous round's AI decision. */
+async function previousActions(db: DB, pfId: string, asOf: string): Promise<Map<string, string>> {
+  const [row] = await db
+    .select({ d: s.aiDecisions })
+    .from(s.aiDecisions)
+    .innerJoin(s.decisionRounds, eq(s.decisionRounds.id, s.aiDecisions.roundId))
+    .where(and(eq(s.aiDecisions.portfolioId, pfId), eq(s.aiDecisions.valid, true), lt(s.decisionRounds.asOf, asOf)))
+    .orderBy(desc(s.decisionRounds.asOf))
+    .limit(1);
+  const doc: DecisionDoc | null = row?.d.responseJson ? JSON.parse(row.d.responseJson) : null;
+  return new Map((doc?.positions ?? []).map((p) => [p.securityId, p.action]));
+}
+
+/** Average-cost basis in GBP (costs included) and first purchase date of each holding, up to a date. */
+async function costBasis(db: DB, pfId: string, asOf: string) {
+  const rows = await db.select().from(s.positionLedger).where(and(eq(s.positionLedger.portfolioId, pfId), sql`${s.positionLedger.date} <= ${asOf}`)).orderBy(asc(s.positionLedger.date));
+  const out = new Map<string, { qty: number; costGbp: number; firstBought: string }>();
+  for (const r of rows) {
+    const c = out.get(r.securityId) ?? { qty: 0, costGbp: 0, firstBought: r.date };
+    if (c.qty <= 0) c.firstBought = r.date;
+    if (r.kind === "trade" && r.qtyDeltaE6 > 0) c.costGbp += (r.gbpE4 ?? 0) / E4;
+    else if (r.qtyDeltaE6 < 0 && c.qty > 0) c.costGbp *= Math.max(0, 1 + r.qtyDeltaE6 / c.qty);
+    c.qty += r.qtyDeltaE6;
+    out.set(r.securityId, c);
+  }
+  return new Map([...out].filter(([, c]) => c.qty > 0 && c.costGbp > 0));
+}
+
+const REVERSALS: [string[], string[]][] = [
+  [["avoid", "defer"], ["buy", "add"]],
+  [["buy", "add", "hold"], ["sell", "trim"]],
+  [["sell", "trim"], ["buy", "add"]],
+];
+export const isReversal = (before: string | undefined, now: string) => !!before && REVERSALS.some(([a, b]) => a.includes(before) && b.includes(now));
+
+export type CheckOptions = {
+  schema?: typeof DecisionDoc;
+  /** v2: the cash policy, last round's actions, and the round date for deferrals. */
+  cash?: { hurdleAnnualReturn: number; maxCashWeight: number };
+  previous?: Map<string, string>;
+  asOf?: string;
+};
+
 /** Schema plus the checks a schema can't express. */
-export function checkDecision(json: unknown, mustAnswer: string[], known: Set<string>, held: Set<string>): { doc: DecisionDoc | null; errors: string[] } {
-  const p = DecisionDoc.safeParse(json);
+export function checkDecision(json: unknown, mustAnswer: string[], known: Set<string>, held: Set<string>, opts: CheckOptions = {}): { doc: DecisionDoc | null; errors: string[] } {
+  const p = (opts.schema ?? DecisionDoc).safeParse(json);
   if (!p.success) return { doc: null, errors: p.error.issues.slice(0, 5).map((x) => `${x.path.join(".")}: ${x.message}`) };
   const errors: string[] = [];
   const seen = new Set<string>();
@@ -291,6 +359,22 @@ export function checkDecision(json: unknown, mustAnswer: string[], known: Set<st
     if ((pos.action === "sell" || pos.action === "trim") && !held.has(pos.securityId)) errors.push(`${pos.securityId}: can't ${pos.action} what isn't held`);
   }
   for (const id of mustAnswer) if (!seen.has(id)) errors.push(`${id} is in mustAnswer but has no position`);
+
+  if (opts.cash) {
+    const doc = p.data as DecisionDocV2;
+    const hurdle = opts.cash.hurdleAnnualReturn;
+    if (doc.cashPlan.targetCashWeight > opts.cash.maxCashWeight + 0.005) errors.push(`cashPlan.targetCashWeight ${doc.cashPlan.targetCashWeight} is above the ${opts.cash.maxCashWeight} cap`);
+    for (const pos of doc.positions) {
+      const er = pos.expectedAnnualReturn;
+      if (["buy", "add", "hold"].includes(pos.action) && er == null) errors.push(`${pos.securityId}: ${pos.action} needs an expectedAnnualReturn`);
+      if ((pos.action === "buy" || pos.action === "add") && er != null && er < hurdle - 1e-9) errors.push(`${pos.securityId}: ${pos.action} at an expected ${(er * 100).toFixed(1)}% a year is below the ${(hurdle * 100).toFixed(0)}% hurdle`);
+      if (isReversal(opts.previous?.get(pos.securityId), pos.action) && pos.whatChanged.trim().length < 15) errors.push(`${pos.securityId}: ${pos.action} reverses last round's ${opts.previous!.get(pos.securityId)}, so whatChanged must name the new fact, price or assumption`);
+      if (pos.action === "defer") {
+        if (!pos.deferral) errors.push(`${pos.securityId}: defer needs a deferral (missing fact, source, review date)`);
+        else if (!/^\d{4}-\d{2}-\d{2}$/.test(pos.deferral.reviewBy) || (opts.asOf && pos.deferral.reviewBy <= opts.asOf)) errors.push(`${pos.securityId}: deferral.reviewBy must be a date after ${opts.asOf}`);
+      }
+    }
+  }
   return { doc: errors.length ? null : p.data, errors };
 }
 
@@ -343,11 +427,35 @@ async function writeBook(
     initialBuild: JSON.parse(ctx.round.summaryJson)[b.pf.id]?.initialBuild ?? false,
   };
   // An invalid or missing decision means the arm holds; drift limits still apply to it.
-  const proposals = result.doc ? proposalsFrom(result.doc, held, b.totalGbp) : [];
-  const v = validate(book, proposals, lim);
+  let proposals = result.doc ? proposalsFrom(result.doc, held, b.totalGbp) : [];
+  let v = validate(book, proposals, lim);
+  // v2 cash cap (D12): excess cash goes to the AI's own names by expected return, then
+  // to shortlist names it didn't reject, in rank order. Not when the AI held.
+  let topUps = new Map<string, number>();
+  if (result.doc && ctx.cfg.cash) {
+    const doc = result.doc as DecisionDocV2;
+    const rejectedByAi = new Set(doc.positions.filter((p) => ["avoid", "defer", "sell", "trim"].includes(p.action)).map((p) => p.securityId));
+    const own = doc.positions.filter((p) => ["buy", "add", "hold"].includes(p.action)).sort((x, y) => (y.expectedAnnualReturn ?? -9) - (x.expectedAnnualReturn ?? -9) || y.confidence - x.confidence || (x.securityId < y.securityId ? -1 : 1));
+    const candidates = [...own.map((p) => p.securityId), ...ctx.shortlist.filter((id) => !rejectedByAi.has(id))];
+    const up = topUpToCashCap(book, proposals, v, lim, ctx.cfg.cash.maxCashWeight, candidates);
+    if (up.topUps.size) {
+      proposals = up.proposals;
+      topUps = up.topUps;
+      v = validate(book, proposals, lim);
+      for (const t of v.trades) {
+        const add = topUps.get(t.securityId);
+        if (!add || t.side !== "buy") continue;
+        t.notes.push(`cash cap: £${Math.round(add).toLocaleString("en-GB")} invested by rule`);
+        // What the AI itself asked for, so a rule top-up isn't read as the AI's sizing.
+        t.proposedGbp = Math.max(0, t.proposedGbp - add);
+      }
+    }
+    const left = cashAfter(book, v, lim) / b.totalGbp;
+    if (left > ctx.cfg.cash.maxCashWeight + 0.005) await logEvent(db, "info", "ai_cash_cap", `${b.pf.id}: ${(left * 100).toFixed(1)}% cash after the top-up; position and sector caps left nowhere to invest the rest`, ctx.round.id);
+  }
   await insertIgnore(db, s.aiDecisions, [
     {
-      id: job.id, roundId: ctx.round.id, portfolioId: b.pf.id, model, promptVersion: PROMPT_VERSION, requestHash: result.requestHash, valid: !!result.doc, retries: result.retries, error: result.error,
+      id: job.id, roundId: ctx.round.id, portfolioId: b.pf.id, model, promptVersion: ctx.cfg.promptVersion, requestHash: result.requestHash, valid: !!result.doc, retries: result.retries, error: result.error,
       responseJson: result.doc ? JSON.stringify(result.doc) : null, validationJson: JSON.stringify(v), usageIdsJson: JSON.stringify(result.usageIds),
     },
   ]);
@@ -365,12 +473,12 @@ async function writeBook(
     const q = qrecs.get(sec);
     const action = t ? (t.side === "buy" ? "buy" : t.fullExit ? "sell" : "trim") : "hold";
     const decId = `dec_${ctx.round.id}_${b.pf.id}_${sec}`;
-    const reasons = [result.doc ? (pos?.agreesWithQuant ? "AI_agrees" : "AI_differs") : "AI_no_decision", ...(t?.forced ? ["V_drift_trim"] : []), ...(t?.notes.length ? ["V_adjusted"] : [])];
+    const reasons = [result.doc ? (pos ? (pos.agreesWithQuant ? "AI_agrees" : "AI_differs") : "AI_not_asked") : "AI_no_decision", ...(t?.forced ? ["V_drift_trim"] : []), ...(topUps.has(sec) ? ["V_cash_cap"] : []), ...(t?.notes.length ? ["V_adjusted"] : [])];
     decisionsOut.push({
       id: decId, roundId: ctx.round.id, portfolioId: b.pf.id, securityId: sec, action, reasons: reasons.join(","), estimateGbpE4: toE4(t ? (t.side === "buy" ? t.gbp : -t.gbp) : 0),
       detailJson: JSON.stringify({
         rank: pos?.priority ?? null, aiDecisionId: job.id, statedAction: pos?.action ?? null, targetWeight: pos?.targetWeight ?? null, rationale: pos?.rationale ?? null, confidence: pos?.confidence ?? null,
-        quant: q ?? null, validation: t?.notes ?? [], proposedGbp: t?.proposedGbp ?? null,
+        quant: q ?? null, validation: t?.notes ?? [], proposedGbp: t?.proposedGbp ?? null, ...(topUps.has(sec) ? { cashCapTopUpGbp: topUps.get(sec) } : {}),
       }),
     });
     if (!t) continue;
@@ -386,7 +494,13 @@ async function writeBook(
   // Interventions and the shadow book: only when the AI actually decided.
   if (result.doc) {
     const stated = new Map([...positions].map(([k, p]) => [k, { action: p.action, agreesWithQuant: p.agreesWithQuant }]));
-    const classified = classify([...qrecs.keys(), ...positions.keys(), ...trades.keys()], new Set(held.keys()), qrecs, stated, trades, lim.minTradeGbp);
+    // Deviations are the AI's judgement: compare only what it asked for, not what the cash rule added.
+    const judged = new Map<string, ValidTrade>();
+    for (const [id, t] of trades) {
+      const add = t.side === "buy" ? (topUps.get(id) ?? 0) : 0;
+      if (t.gbp - add > 0.01) judged.set(id, { ...t, gbp: t.gbp - add });
+    }
+    const classified = classify([...qrecs.keys(), ...positions.keys(), ...judged.keys()], new Set(held.keys()), qrecs, stated, judged, lim.minTradeGbp);
     const ivs: (typeof s.aiInterventions.$inferInsert)[] = [];
     const cfs: (typeof s.counterfactuals.$inferInsert)[] = [];
     for (const c of classified) {
@@ -425,7 +539,9 @@ async function writeBook(
       if (exit?.side === "sell" && exit.fullExit) reviewsOut.push({ id: `tr_${ctx.round.id}_${t.id}`, thesisId: t.id, roundId: ctx.round.id, status: "closed", note: positions.get(t.securityId)?.rationale ?? "position sold" });
       else {
         const r = result.doc.thesisReviews.find((x) => x.securityId === t.securityId);
-        if (r) reviewsOut.push({ id: `tr_${ctx.round.id}_${t.id}`, thesisId: t.id, roundId: ctx.round.id, status: r.status, note: r.note });
+        const v2r = r as DecisionDocV2["thesisReviews"][number] | undefined;
+        const tail = v2r?.conditions ? ` [${v2r.freshEvidence ? "fresh evidence" : "no fresh evidence"}; conditions: ${v2r.conditions.map((c) => `${c.status}`).join(", ") || "none"}]` : "";
+        if (r) reviewsOut.push({ id: `tr_${ctx.round.id}_${t.id}`, thesisId: t.id, roundId: ctx.round.id, status: r.status, note: r.note + tail });
       }
     }
     await insertIgnore(db, s.theses, thesesOut);
@@ -462,7 +578,7 @@ export async function aiStage(db: DB, exp: typeof s.experiments.$inferSelect, ro
   const provider = (opts.providerFor ?? defaultProviderFor)(cfg);
   if (provider.model !== cfg.model && provider.provider !== "mock") throw new Error(`Provider model ${provider.model} isn't the pinned ${cfg.model}`);
   const costs: ExecutionCosts = JSON.parse(exp.costsJson);
-  const ctx: Ctx = { ...(await context(db, round, pfs, cfg)), round, cfg };
+  const ctx: Ctx = { ...(await context(db, round, pfs, cfg)), round, cfg, prompts: promptSet(cfg.promptVersion) };
   const paused = (await db.select().from(s.settings).where(eq(s.settings.key, "paused")))[0]?.valueJson === "true";
   const lim = limitsFrom(ctx.strat.cfg.portfolio, costs, paused);
 
@@ -527,7 +643,8 @@ async function finishDecisions(db: DB, ctx: Ctx, provider: AiProvider, jobs: Dec
     const usageIds: string[] = [];
     let o = byCustom.get(job.call.customId) ?? { customId: job.call.customId, ok: false as const, error: "no result returned", usage: null };
     if (o.usage) usageIds.push(await recordUsage(db, provider, "decision", ctx.round.id, `${o.customId}_0`, o.usage, [job.book.pf.id], "the deciding portfolio"));
-    let check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held) : { doc: null, errors: [o.error] };
+    const checkOpts: CheckOptions = ctx.prompts.generation >= 2 ? { schema: ctx.prompts.decisionSchema as typeof DecisionDoc, cash: ctx.cfg.cash, previous: job.previous, asOf: ctx.round.asOf } : {};
+    let check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held, checkOpts) : { doc: null, errors: [o.error] };
     let retries = 0;
     // One structured retry, synchronously, with the reasons it failed.
     if (!check.doc && !(!o.ok && o.error === "refused")) {
@@ -536,7 +653,7 @@ async function finishDecisions(db: DB, ctx: Ctx, provider: AiProvider, jobs: Dec
       const sub = await provider.submit([retry], { batch: false });
       o = "outcomes" in sub ? sub.outcomes[0] : { customId: retry.customId, ok: false, error: "retry did not return", usage: null };
       if (o.usage) usageIds.push(await recordUsage(db, provider, "decision", ctx.round.id, `${o.customId}_1`, o.usage, [job.book.pf.id], "the deciding portfolio"));
-      check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held) : { doc: null, errors: [o.error] };
+      check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held, checkOpts) : { doc: null, errors: [o.error] };
     }
     const error = check.doc ? null : `invalid after ${retries} retr${retries === 1 ? "y" : "ies"}: ${check.errors.join("; ")}`;
     log(await writeBook(db, ctx, job, costs, lim, { doc: check.doc, error, retries, usageIds, requestHash: sha(job.call.system + job.call.prompt) }, provider.model));

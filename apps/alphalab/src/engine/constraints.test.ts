@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { validate, type BookState, type Limits } from "./constraints";
+import { cashAfter, topUpToCashCap, validate, type BookState, type Limits, type Proposal } from "./constraints";
 import { cashReturn, classify, gbpReturn, repeatIds, valueAdded } from "./interventions";
+import { fullyInvestedSeries } from "./performance";
 
 const LIM: Limits = {
   maxPositionWeight: 0.1, maxSectorWeight: 0.3, driftPosition: 0.12, driftSector: 0.35, maxHoldings: 25, minTradeGbp: 1000,
@@ -82,6 +83,56 @@ describe("constraint validator", () => {
   });
 });
 
+describe("cash cap (D12)", () => {
+  // £100k: a and e held at £10k each, £80k cash. The AI buys b (Tech) for £5k and holds the rest.
+  const b0 = () => book({ cashGbp: 80_000, holdings: [{ securityId: "a", sector: "Tech", valueGbp: 10_000 }, { securityId: "e", sector: "Health", valueGbp: 5_000 }, { securityId: "g", sector: "Energy", valueGbp: 5_000 }] });
+  const props: Proposal[] = [{ securityId: "b", tradeGbp: 5_000, priority: 1 }];
+
+  it("leaves a book under the cap alone", () => {
+    const bk = book({ cashGbp: 20_000, holdings: [{ securityId: "a", sector: "Tech", valueGbp: 80_000 }] });
+    const first = validate(bk, [], LIM);
+    expect(topUpToCashCap(bk, [], first, LIM, 0.25, ["a"]).topUps.size).toBe(0);
+  });
+
+  it("tops up the AI's names in order, within position and sector caps, then the quant's buys", () => {
+    const bk = b0();
+    const first = validate(bk, props, LIM);
+    // A 35% cap: this small universe (three sectors at 30%) can't get below 30% cash.
+    // Candidates: b (just bought), e, g, a (already at 10%), then quant buys c, h, f.
+    const { proposals, topUps } = topUpToCashCap(bk, props, first, LIM, 0.35, ["b", "e", "g", "a", "c", "h", "f"]);
+    expect(topUps.get("b")).toBe(5_000); // to the 10% position cap
+    expect(topUps.get("e")).toBe(5_000);
+    expect(topUps.get("g")).toBe(5_000);
+    expect(topUps.has("a")).toBe(false); // already at the cap
+    const v = validate(bk, proposals, LIM);
+    expect(v.trades.find((t) => t.securityId === "c")?.gbp).toBe(10_000); // Tech reaches 30%
+    expect(v.trades.find((t) => t.securityId === "h")?.gbp).toBe(10_000);
+    expect(v.trades.find((t) => t.securityId === "f")?.gbp).toBeGreaterThan(1_000); // takes the rest
+    const left = cashAfter(bk, v, LIM) / 100_000;
+    expect(left).toBeLessThanOrEqual(0.35);
+    expect(left).toBeGreaterThan(0.34);
+  });
+
+  it("stops at the position and sector caps even if that leaves cash over the cap", () => {
+    const bk = b0();
+    const first = validate(bk, props, LIM);
+    const { proposals } = topUpToCashCap(bk, props, first, LIM, 0.25, ["b", "e", "g", "a", "c", "h", "d", "f"]);
+    const v = validate(bk, proposals, LIM);
+    expect(v.trades.find((t) => t.securityId === "d")).toBeUndefined(); // Tech already at 30%
+    expect(cashAfter(bk, v, LIM) / 100_000).toBeCloseTo(0.3, 2); // 70% is all three sectors allow
+  });
+
+  it("respects the new-position limit and skips names the validator refused or that are being sold", () => {
+    const bk = b0();
+    const ps: Proposal[] = [{ securityId: "zz", tradeGbp: 5_000, priority: 1 }, { securityId: "g", tradeGbp: -5_000, fullExit: true, priority: 1 }];
+    const first = validate(bk, ps, LIM);
+    const { topUps } = topUpToCashCap(bk, ps, first, LIM, 0.25, ["zz", "g", "b", "c", "d", "f", "h"]);
+    expect(topUps.has("zz")).toBe(false);
+    expect(topUps.has("g")).toBe(false);
+    expect(topUps.size).toBe(4); // four new names at most this round
+  });
+});
+
 describe("intervention classifier", () => {
   const trade = (securityId: string, side: "buy" | "sell", gbp: number, fullExit = false) => ({ securityId, side, gbp, fullExit, proposedGbp: gbp, notes: [], forced: false });
   const held = new Set(["h1", "h2", "h3"]);
@@ -152,3 +203,20 @@ describe("intervention classifier", () => {
     expect(valueAdded(-5_000, r, c)).toBeLessThan(-500);
   });
 });
+
+describe("cash effect", () => {
+  it("chains the holdings' return, net of trades, as if the cash were invested too", () => {
+    // Day 1: all cash. Day 2: buys £50k (costs £50k of cash). Day 3: holdings +10% and a £500 dividend.
+    const pts = [
+      { date: "d1", holdings: 0, total: 100_000 },
+      { date: "d2", holdings: 50_000, total: 100_000 },
+      { date: "d3", holdings: 55_000, total: 105_500 },
+    ];
+    const flows = new Map([["d2", { netBuys: 50_000, dividends: 0 }], ["d3", { netBuys: 0, dividends: 500 }]]);
+    const s = fullyInvestedSeries(pts, flows);
+    expect(s[0].value).toBe(100_000);
+    expect(s[1].value).toBe(100_000);
+    expect(s[2].value).toBeCloseTo(111_000, 6); // +11% on everything, where the half-invested book made +5.5%
+  });
+});
+

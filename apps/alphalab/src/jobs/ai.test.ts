@@ -13,10 +13,11 @@ import { createDb } from "@/db/client";
 import * as s from "@/db/schema";
 import { MockProvider } from "@/ai/mock";
 import type { AiCall } from "@/ai/provider";
-import type { DecisionDoc, ResearchReport } from "@/ai/schemas";
+import { DecisionDocV2, type DecisionDoc, type ResearchReport } from "@/ai/schemas";
 import { canonicalJson, configHash, StrategyConfig } from "@/engine/strategy/config";
 import { seedReference } from "./common";
 import { advanceExperiment, createExperiment, positionsAt } from "./portfolio";
+import { checkDecision } from "./ai";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "alphalab-ai-"));
 const db = createDb(createClient({ url: `file:${path.join(dir, "t.db")}` }));
@@ -75,10 +76,10 @@ const answer = (c: AiCall) => {
 
 let mock: MockProvider;
 let callsAfterQuantOnly = -1;
-const run = async (exp: string) => {
+const run = async (exp: string, provider?: () => MockProvider) => {
   // Batch mode: each advance stops at the Friday until the batch is collected.
   for (let i = 0; i < 6; i++) {
-    const r = await advanceExperiment(db, exp, "2026-12-08", () => {}, { providerFor: () => mock, batch: true });
+    const r = await advanceExperiment(db, exp, "2026-12-08", () => {}, { providerFor: provider ?? (() => mock), batch: true });
     if (!r.includes("paused")) return r;
   }
   throw new Error("never finished");
@@ -110,7 +111,7 @@ beforeAll(async () => {
   await createExperiment(db, { id: "q", name: "quant only", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id] });
   await run("q");
   callsAfterQuantOnly = mock.calls.length;
-  await createExperiment(db, { id: "t", name: "with AI", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: true });
+  await createExperiment(db, { id: "t", name: "with AI", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@1" });
   await run("t");
 }, 60_000);
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -191,11 +192,87 @@ describe("overrides are distinguishable", () => {
   });
 });
 
+// ---------------------------------------------------------------- v2 (D12)
+
+const v2pos = (securityId: string, action: DecisionDoc["positions"][number]["action"], targetWeight: number, agreesWithQuant: boolean, expectedAnnualReturn: number | null) => ({
+  ...pos(securityId, action, targetWeight, agreesWithQuant), expectedAnnualReturn, whatChanged: "", deferral: null,
+});
+
+// Structured: avoids the quant's first pick and buys the other four at 5% with expected returns
+// above the hurdle, leaving ~80% cash for the rule. Full: buys one name below the hurdle: invalid.
+const answer2 = (c: AiCall) => {
+  if (c.purpose === "research") return { ...report(JSON.parse(c.prompt.split("<company_data>")[1].split("</company_data>")[0]).securityId), expectedAnnualReturn: 0.12, changeFromPrevious: "no previous report" };
+  const d = roundData(c);
+  const buys: string[] = d.quantRecommendations.filter((q: { action: string }) => q.action === "buy").map((q: { securityId: string }) => q.securityId);
+  const cashPlan = { targetCashWeight: 0.2, reasoning: "r", deployWhen: "w" };
+  if (d.informationMode === "full") return { overview: "full", cashPlan, positions: buys.map((id, i) => v2pos(id, "buy", 0.05, true, i === 0 ? 0.04 : 0.12)), thesisReviews: [] };
+  return { overview: "structured", cashPlan, positions: [v2pos(buys[0], "avoid", 0, false, null), ...buys.slice(1).map((id, i) => v2pos(id, "buy", 0.05, true, 0.11 + i / 100))], thesisReviews: [] };
+};
+
+describe("Buffett AI v2: hurdle, cash cap and checks", () => {
+  const PF2 = { structured: "pf_v_buffett-ai-v2-structured", full: "pf_v_buffett-ai-v2-full" };
+  let mock2: MockProvider;
+  beforeAll(async () => {
+    mock2 = new MockProvider(answer2);
+    await createExperiment(db, { id: "v", name: "v2", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@2" });
+    await run("v", () => mock2);
+  }, 60_000);
+
+  it("asks with the v2 prompts and gives the cash policy", () => {
+    const decision = mock2.calls.find((c) => c.purpose === "decision")!;
+    expect(decision.system).toMatch(/Hurdle: buy or add only where you expect at least 10%/);
+    expect(roundData(decision).cashPolicy).toEqual({ hurdleAnnualReturn: 0.1, maxCashWeight: 0.25 });
+    expect(mock2.calls.find((c) => c.purpose === "research")!.system).toMatch(/previousReport/);
+  });
+
+  it("holds an arm that buys below the hurdle, after one retry", async () => {
+    const [d] = await db.select().from(s.aiDecisions).where(eq(s.aiDecisions.portfolioId, PF2.full));
+    expect(d).toMatchObject({ valid: false, retries: 1, promptVersion: "buffett-ai-prompts@2" });
+    expect(d.error).toMatch(/below the 10% hurdle/);
+  });
+
+  it("invests excess cash by rule, never in a name the AI rejected, within the caps", async () => {
+    const qrecs = await db.select().from(s.quantRecommendations).where(eq(s.quantRecommendations.portfolioId, PF2.structured));
+    const avoided = qrecs.filter((q) => q.action === "buy").map((q) => q.securityId).sort()[0];
+    const orders = await db.select().from(s.orders).where(eq(s.orders.portfolioId, PF2.structured));
+    expect(orders.map((o) => o.securityId)).not.toContain(avoided);
+    expect(Math.max(...orders.map((o) => o.targetGbpE4!))).toBeLessThanOrEqual(10_000 * E4);
+    // Seven names at 10%: the most the caps allow once the avoided name is out, so ~30% cash stays, and that's logged.
+    expect(orders).toHaveLength(7);
+    const [v] = await db.select().from(s.portfolioValues).where(and(eq(s.portfolioValues.portfolioId, PF2.structured), eq(s.portfolioValues.date, "2026-12-07")));
+    expect(v.cashGbpE4 / v.totalGbpE4).toBeGreaterThan(0.28);
+    expect(v.cashGbpE4 / v.totalGbpE4).toBeLessThan(0.32);
+    const ev = await db.select().from(s.systemEvents).where(eq(s.systemEvents.kind, "ai_cash_cap"));
+    expect(ev.some((e) => e.message.includes(PF2.structured))).toBe(true);
+    const journal = await db.select().from(s.decisions).where(eq(s.decisions.portfolioId, PF2.structured));
+    expect(journal.filter((j) => j.reasons.includes("V_cash_cap")).length).toBe(7);
+  });
+
+  it("doesn't count the rule's top-ups as the AI's deviations", async () => {
+    const iv = await db.select().from(s.aiInterventions).where(eq(s.aiInterventions.portfolioId, PF2.structured));
+    expect(iv.map((x) => x.kind)).toEqual(["rejection"]);
+  });
+
+  it("requires a reason for a reversal and a date for a deferral", () => {
+    const doc = (positions: unknown[]) => ({ overview: "o", cashPlan: { targetCashWeight: 0.1, reasoning: "r", deployWhen: "w" }, positions, thesisReviews: [] });
+    const opts = { schema: DecisionDocV2, cash: { hurdleAnnualReturn: 0.1, maxCashWeight: 0.25 }, previous: new Map([["sec_aapl", "avoid"]]), asOf: "2026-12-04" };
+    const known = new Set(["sec_aapl", "sec_bbb"]);
+    const r1 = checkDecision(doc([v2pos("sec_aapl", "buy", 0.05, true, 0.15)]), [], known, new Set(), opts);
+    expect(r1.errors.join()).toMatch(/reverses last round's avoid/);
+    const r2 = checkDecision(doc([{ ...v2pos("sec_aapl", "buy", 0.05, true, 0.15), whatChanged: "price fell 15% to $80 after the 10-Q (2026-12-01)" }]), [], known, new Set(), opts);
+    expect(r2.errors).toEqual([]);
+    const r3 = checkDecision(doc([v2pos("sec_bbb", "defer", 0, false, null)]), [], known, new Set(), opts);
+    expect(r3.errors.join()).toMatch(/defer needs a deferral/);
+    const r4 = checkDecision(doc([{ ...v2pos("sec_bbb", "defer", 0, false, null), deferral: { missingFact: "f", source: "10-Q", reviewBy: "2026-12-01" } }]), [], known, new Set(), opts);
+    expect(r4.errors.join()).toMatch(/reviewBy must be a date after/);
+  });
+});
+
 describe("budget", () => {
   it("skips the AI round when the month's cap would be breached, and the quant arm still trades", async () => {
     await db.insert(s.modelUsage).values({ id: "mu_spent", provider: "mock", model: "mock", purpose: "research", batch: true, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, costUsdE4: 0, costGbpE4: 30 * E4 });
     const before = mock.calls.length;
-    await createExperiment(db, { id: "b", name: "budget", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: true });
+    await createExperiment(db, { id: "b", name: "budget", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@1" });
     await run("b");
     expect(mock.calls.length).toBe(before);
     const [state] = await db.select().from(s.aiRoundState).where(eq(s.aiRoundState.roundId, "round_b_2026-12-04"));

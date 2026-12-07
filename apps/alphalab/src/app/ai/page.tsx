@@ -29,7 +29,7 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
         <h1 className="text-2xl font-semibold tracking-tight">AI arms</h1>
         <p className="text-sm text-muted mt-1 max-w-3xl">
           Each AI arm gets Buffett Quant&apos;s ranking and what its rules would do with the AI&apos;s own book, and may accept, change or reject it within the same limits. The structured arm sees the same data as the quant; the
-          full-information arm also reads filings. Comparing the structured arm with the quant measures reasoning; comparing the two AI arms measures the value of reading.
+          full-information arm also reads filings. Structured vs quant shows what AI judgement adds (selection, sizing, timing and cash together); full information vs structured shows what reading adds, though the two books drift apart after the first round. The cash effect separates holding cash from picking stocks.
         </p>
         {withAi.length > 1 && (
           <div className="flex gap-2 mt-2 text-sm">
@@ -68,6 +68,7 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
                   <th className="px-3 py-2 num font-medium">Value</th>
                   <th className="px-3 py-2 num font-medium">Return</th>
                   <th className="px-3 py-2 num font-medium">vs Buffett Quant</th>
+                  <th className="px-3 py-2 num font-medium" title="Actual value minus the same book with its cash invested pro rata in its own holdings">Cash effect</th>
                   <th className="px-3 py-2 num font-medium">AI cost</th>
                   <th className="px-3 py-2 num font-medium">Net of AI cost</th>
                   <th className="px-3 py-2 num font-medium">Rounds decided / held / skipped</th>
@@ -86,6 +87,7 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
                     <td className="px-3 py-1.5 num">{money(v.arms[0].control.value, "GBP")}</td>
                     <td className={`px-3 py-1.5 num ${tone(v.arms[0].control.totalReturn)}`}>{pct(v.arms[0].control.totalReturn, 2)}</td>
                     <td className="px-3 py-1.5 num text-muted">—</td>
+                    <td className={`px-3 py-1.5 num ${tone(v.arms[0].controlCash?.effect)}`}>{signed(v.arms[0].controlCash?.effect)}</td>
                     <td className="px-3 py-1.5 num text-muted">£0</td>
                     <td className="px-3 py-1.5 num text-muted">—</td>
                     <td className="px-3 py-1.5 num text-muted">—</td>
@@ -102,6 +104,7 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
                     <td className="px-3 py-1.5 num">{money(a.value, "GBP")}</td>
                     <td className={`px-3 py-1.5 num ${tone(a.totalReturn)}`}>{pct(a.totalReturn, 2)}</td>
                     <td className={`px-3 py-1.5 num ${tone(a.valueDiff)}`}>{signed(a.valueDiff)}</td>
+                    <td className={`px-3 py-1.5 num ${tone(a.cash?.effect)}`}>{signed(a.cash?.effect)}</td>
                     <td className="px-3 py-1.5 num">{money(a.costGbp, "GBP")}</td>
                     <td className={`px-3 py-1.5 num ${tone(a.netOfCost)}`}>{signed(a.netOfCost)}</td>
                     <td className="px-3 py-1.5 num">
@@ -117,6 +120,10 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
               </tbody>
             </table>
           </section>
+
+          <p className="text-xs text-muted max-w-3xl">
+            Cash effect: actual value minus the same book with its cash always invested pro rata in its own holdings. Negative means holding cash cost money; the rest of the gap to the quant is selection, sizing and timing.
+          </p>
 
           <section className="grid md:grid-cols-2 gap-4">
             {v.arms.map((a) => (

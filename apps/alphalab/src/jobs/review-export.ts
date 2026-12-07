@@ -9,6 +9,8 @@ import type { DecisionDoc } from "@/ai/schemas";
 import { parseStoredAiConfig } from "@/ai/config";
 import { repeatIds } from "@/engine/interventions";
 import { strategyRanking } from "./portfolio";
+import { cashEffect } from "./attribution";
+import type { DecisionDocV2 } from "@/ai/schemas";
 
 const E4 = 1e4;
 const E6 = 1e6;
@@ -42,8 +44,8 @@ const METRIC_DEFINITIONS: [string, string][] = [
   ["pe", "Market cap ÷ trailing-12-month net income (blank if loss-making)."],
   ["fcf_yield", "Trailing-12-month free cash flow (operating cash flow − capex) ÷ **enterprise value** (market cap + net debt). Not the reciprocal of P/FCF, which uses market cap."],
   ["earnings_yield", "Trailing-12-month operating income ÷ **enterprise value**. Not the reciprocal of P/E."],
-  ["dcf_value_pessimistic / base / optimistic", "Per-share value from a 10-year DCF of trailing free cash flow: 9% discount rate, 2.5% terminal growth, three growth scenarios. Net debt subtracted. No normalisation for cycles or one-offs."],
-  ["margin_of_safety", "(base DCF value − price) ÷ base DCF value: a discount to value, not upside (upside = value ÷ price − 1)."],
+  ["dcf_value_pessimistic / base / optimistic", "Per-share values from a 10-year free-cash-flow DCF, net debt subtracted. Starting cash flow: pessimistic = lower of TTM and the 3-year average; base = 3-year average; optimistic = TTM. Years 1–5 growth = 5-year revenue CAGR capped at 10% (base), half that (pessimistic), base + 3 points capped at 15% (optimistic), then fading to terminal. Discount rates 10/9/8%, terminal growth 2/2.5/3%. No adjustment for cycles, one-offs or share-based pay."],
+  ["margin_of_safety", "(base DCF value − price) ÷ base DCF value: a discount to value, not upside (upside = value ÷ price − 1). Note: the v1 prompts (buffett-ai-prompts@1) wrongly described it to the model as upside; v2 corrects this."],
   ["roic_5y_median", "Median return on invested capital over up to the last five fiscal years."],
   ["net_debt_ebitda", "Net debt ÷ trailing-12-month EBITDA (negative means net cash)."],
   ["revenue_cagr_5y", "Five-year compound annual revenue growth from annual filings."],
@@ -153,23 +155,29 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   line("* **Shadow book.** Each deviation stores the signed difference *AI trade − quant trade* in GBP (a rejected £5,000 buy is −£5,000; an extra selection is +£5,000). At +30, +90 and +180 days that amount is marked from the open of the session the order would have filled (the next session after the decision; the same price and FX whether or not an order was placed), as GBP total return with dividends net of withholding, minus SONIA over the same days. Value added = difference × (security return − cash return), so **positive always means the AI's choice beat the quant's**. Trading costs are excluded. Entries are event studies: they overlap and are never summed into portfolio returns.");
   line("* **Repeats.** A rejection, deferral or retention that continues the same call from the round before (the quant recommends buying PAYX every week the AI doesn't own it) is marked *repeat* and left out of totals, since its exposure overlaps the first.");
   line("* **Allocation threshold.** A size difference counts as an allocation deviation only if it exceeds the larger of £1,000 and 25% of the quant's trade; smaller tilts appear in the round tables but aren't deviations. (In this trial, rounds of 2026-11-20 and 2026-11-27 were classified before a fix: where the AI said it agreed but asked for a different size, the allocation wasn't recorded. The round tables show the true sizes.)");
+  if (cfg?.cash) line(`* **Cash policy (v2):** buys and adds need an expected return of at least ${pct(cfg.cash.hurdleAnnualReturn, 0)} a year. Cash may be at most ${pct(cfg.cash.maxCashWeight, 0)} after the AI's trades; any excess is invested by rule (the AI's own buy/add/hold names by expected return, then shortlist names it didn't reject, in rank order, within the position and sector caps) and marked "cash cap" in the round tables. Rule top-ups are not counted as AI deviations. The AI must also explain reversals, give each deferral a missing fact and review date, and check each thesis condition.`);
+  line("* **Cash effect:** actual value minus the same book with its cash always invested pro rata in its own holdings. Negative means holding cash cost money; the rest of any gap to the quant is selection, sizing and timing.");
   line("* **AI costs** (model calls) are tracked separately and are **not** deducted from portfolio values. Cash earns SONIA daily; that interest and any dividends are listed under Performance.");
   line();
   line("### Metric definitions");
   line();
   for (const [k, d] of METRIC_DEFINITIONS) line(`* \`${k}\`: ${d}`);
   line();
-  line("Fair-value ranges in research reports are the research model's own estimates, written afresh each week without sight of the previous week's report.");
+  line(cfg?.cash
+    ? "Fair-value ranges in research reports are the research model's own estimates. From v2 it sees its previous report on the company and must explain any material change (changeFromPrevious)."
+    : "Fair-value ranges in research reports are the research model's own estimates, written afresh each week without sight of the previous week's report.");
   line();
 
   // ---- Performance
   line("## Performance");
   line();
-  line("| Portfolio | Kind | Value | Return | Cash | Cash weight | Holdings | Interest | Dividends (net) | AI cost (not in value) |");
-  line("|---|---|---|---|---|---|---|---|---|---|");
+  line("| Portfolio | Kind | Value | Return | Cash | Cash weight | Holdings | Cash effect | Interest | Dividends (net) | AI cost (not in value) |");
+  line("|---|---|---|---|---|---|---|---|---|---|---|");
   const costBy = new Map<string, number>();
   const allocs = aiIds.length ? await db.select().from(s.costAllocations).where(inArray(s.costAllocations.portfolioId, aiIds)) : [];
   for (const a of allocs) costBy.set(a.portfolioId, (costBy.get(a.portfolioId) ?? 0) + a.costGbpE4 / E4);
+  const effects = new Map<string, Awaited<ReturnType<typeof cashEffect>>>();
+  for (const p of pfs) if (p.category === "ai" || p.category === "quant") effects.set(p.id, await cashEffect(db, p.id));
   for (const p of pfs) {
     const v = latest.get(p.id);
     if (!v) continue;
@@ -178,7 +186,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
     const n = (JSON.parse(v.holdingsJson) as unknown[]).length;
     const sum = (kinds: string[]) => ledger.filter((l) => l.portfolioId === p.id && kinds.includes(l.kind)).reduce((a, l) => a + l.amountGbpE4, 0) / E4;
     const kind = p.category === "ai" ? (p.infoMode === "full" ? "AI, full information" : "AI, structured data") : p.category === "quant" ? "quant control" : "benchmark";
-    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | £${sum(["interest"]).toFixed(2)} | £${sum(["dividend", "withholding"]).toFixed(2)} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}` : "—"} |`);
+    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | ${effects.get(p.id) ? signed(Math.round(effects.get(p.id)!.effect)) : "—"} | £${sum(["interest"]).toFixed(2)} | £${sum(["dividend", "withholding"]).toFixed(2)} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}` : "—"} |`);
   }
   line();
   line("Returns are simple (value / starting cash − 1); there are no deposits or withdrawals.");
@@ -255,6 +263,11 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
       const validation: { trades: { securityId: string; notes: string[] }[]; rejected: { securityId: string; reason: string; proposedGbp: number }[] } = d.validationJson ? JSON.parse(d.validationJson) : { trades: [], rejected: [] };
       line(`**AI overview:** ${doc.overview}`);
       line();
+      const plan = (doc as DecisionDocV2).cashPlan;
+      if (plan) {
+        line(`**Cash plan:** target ${pct(plan.targetCashWeight)} cash. ${plan.reasoning} Would invest when: ${plan.deployWhen}`);
+        line();
+      }
       line("| Company | Quant rules | AI decision | Target | Conf. | AI asked for | Order (after validator) | Deviation |");
       line("|---|---|---|---|---|---|---|---|");
       const secs = [...new Set([...qrecs.filter((q) => q.roundId === r.id && q.portfolioId === p.id).map((q) => q.securityId), ...doc.positions.map((x) => x.securityId)])].sort((a, b) => tk(a).localeCompare(tk(b)));
@@ -279,8 +292,15 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         const rep = reports.find((x) => x.securityId === pos.securityId && x.snapshotId === r.snapshotId && x.infoMode === p.infoMode && x.valid);
         const fv = rep && rep.fairValueLowE4 != null && rep.fairValueHighE4 != null ? `, fair value ${(rep.fairValueLowE4 / E4).toFixed(0)}–${(rep.fairValueHighE4 / E4).toFixed(0)}` : "";
         const notes = validation.trades.find((t) => t.securityId === pos.securityId)?.notes ?? [];
-        line(`* **${tk(pos.securityId)}: ${pos.action}**${pos.targetWeight > 0 ? ` to ${pct(pos.targetWeight)}` : ""}, confidence ${pos.confidence.toFixed(2)}, ${pos.agreesWithQuant ? "agrees" : "disagrees"} with the quant${rep ? ` [research: ${rep.recommendation}${fv}]` : ""}.`);
+        const p2 = pos as DecisionDocV2["positions"][number];
+        const rj = rep?.reportJson ? JSON.parse(rep.reportJson) : null;
+        const er = p2.expectedAnnualReturn != null ? `, expects ${pct(p2.expectedAnnualReturn)} a year` : "";
+        const rer = rj?.expectedAnnualReturn != null ? `, expected ${pct(rj.expectedAnnualReturn)} a year` : "";
+        line(`* **${tk(pos.securityId)}: ${pos.action}**${pos.targetWeight > 0 ? ` to ${pct(pos.targetWeight)}` : ""}, confidence ${pos.confidence.toFixed(2)}${er}, ${pos.agreesWithQuant ? "agrees" : "disagrees"} with the quant${rep ? ` [research: ${rep.recommendation}${fv}${rer}]` : ""}.`);
         line(`  ${pos.rationale}`);
+        if (p2.whatChanged) line(`  What changed since last round: ${p2.whatChanged}`);
+        if (p2.deferral) line(`  Deferred until ${p2.deferral.reviewBy}, waiting for: ${p2.deferral.missingFact} (from ${p2.deferral.source})`);
+        if (rj?.changeFromPrevious && !/^no (material change|previous report)/i.test(rj.changeFromPrevious)) line(`  Research change from its previous report: ${rj.changeFromPrevious}`);
         if (pos.evidence.length) line(`  Evidence: ${pos.evidence.map((e) => `${e.claim} (${e.source})`).join("; ")}`);
         if (pos.expectedBenefit) line(`  Expected benefit: ${pos.expectedBenefit}`);
         if (pos.risks) line(`  Risks: ${pos.risks}`);
@@ -291,7 +311,10 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
       if (doc.thesisReviews.length) {
         line("Thesis reviews this round:");
         line();
-        for (const t of doc.thesisReviews) line(`* ${tk(t.securityId)}: **${t.status}**. ${t.note}`);
+        for (const t of doc.thesisReviews as DecisionDocV2["thesisReviews"]) {
+          line(`* ${tk(t.securityId)}: **${t.status}**${t.freshEvidence === undefined ? "" : t.freshEvidence ? " (fresh evidence)" : " (no fresh evidence)"}. ${t.note}`);
+          for (const c of t.conditions ?? []) line(`  - ${c.condition}: **${c.status.replace(/_/g, " ")}**. ${c.latestObservation}`);
+        }
         line();
       }
     }

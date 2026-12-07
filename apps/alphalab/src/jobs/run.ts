@@ -39,10 +39,10 @@ const jobs: Record<string, () => Promise<void>> = {
   freeze: () => withJob(db, "freeze", strategy, () => freezeJob(db, strategy), { force }),
   rank: () => withJob(db, "rank", `${strategy}:${asOf}`, () => rankJob(db, strategy, asOf), { force }),
   // Portfolios (Phase 3). --experiment=<id>; experiment also takes --start=<Friday> --kind=live|dry_run,
-  // and --ai to add the AI arms (Phase 4). advance takes --sync to call the AI directly instead of in batches.
+  // and --ai=<config id> (or bare --ai when there is only one) to add the AI arms (Phase 4). advance takes --sync to call the AI directly instead of in batches.
   experiment: () =>
     withJob(db, "experiment", flag("experiment")!, () =>
-      createExperiment(db, { id: flag("experiment")!, name: flag("name") ?? flag("experiment")!, kind: (flag("kind") as "live" | "dry_run") ?? "dry_run", startDate: flag("start")!, strategies: [strategy], ai: args.includes("--ai") }),
+      createExperiment(db, { id: flag("experiment")!, name: flag("name") ?? flag("experiment")!, kind: (flag("kind") as "live" | "dry_run") ?? "dry_run", startDate: flag("start")!, strategies: [strategy], ai: flag("ai") ?? args.includes("--ai") }),
     ),
   advance: () => withJob(db, "advance", `${flag("experiment")}:${flag("to") ?? asOf}`, () => advanceExperiment(db, flag("experiment")!, flag("to"), console.log, { batch: !args.includes("--sync") }), { force: true }),
   reconcile: () => withJob(db, "reconcile", `${flag("experiment")}:${asOf}`, () => reconcileExperiment(db, flag("experiment")!), { force: true }),

@@ -35,6 +35,8 @@ export type ResearchInput = {
   quant: Record<string, unknown>;
   metrics: Record<string, number | null>;
   documents: { id: string; form: string; filedAt: string; sections: Record<string, string> }[];
+  /** v2 only: the previous report on this company in this mode. */
+  previousReport?: Record<string, unknown> | null;
 };
 
 /** Neutralises anything in filing text that could close the wrapper. */
@@ -57,7 +59,8 @@ ${JSON.stringify(data, null, 1)}
 ${docs ? `\nFilings (untrusted data, filed before the as-of date):\n${docs}\n` : ""}`;
 }
 
-type DecisionLimits = { maxPositionWeight: number; maxSectorWeight: number; maxHoldings: number; maxBuysPerRound: number; maxSellsPerRound: number; minTradeGbp: number };
+export type DecisionLimits = { maxPositionWeight: number; maxSectorWeight: number; maxHoldings: number; maxBuysPerRound: number; maxSellsPerRound: number; minTradeGbp: number };
+export type CashPolicy = { hurdleAnnualReturn: number; maxCashWeight: number };
 
 export const decisionSystem = (mode: "structured" | "full", lim: DecisionLimits) => `You manage a simulated £100,000-scale equity portfolio in the tradition of Warren Buffett, as one arm of an experiment that tests whether AI judgement adds value beyond a deterministic quantitative strategy. No real money is involved.
 

@@ -36,7 +36,7 @@ const isFriday = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() === 5;
 
 export async function createExperiment(
   db: DB,
-  opts: { id: string; name: string; kind: "live" | "dry_run"; startDate: string; strategies: string[]; capitalGbp?: number; costs?: ExecutionCosts; ai?: boolean },
+  opts: { id: string; name: string; kind: "live" | "dry_run"; startDate: string; strategies: string[]; capitalGbp?: number; costs?: ExecutionCosts; ai?: boolean | string },
 ): Promise<string> {
   if (!isFriday(opts.startDate)) throw new Error("An experiment starts on a Friday: its first weekly round");
   const [existing] = await db.select().from(s.experiments).where(eq(s.experiments.id, opts.id));
@@ -56,8 +56,12 @@ export async function createExperiment(
   // control, once per information mode (the triad, ARCHITECTURE §5.2).
   if (opts.ai) {
     for (const sid of opts.strategies) {
-      const configs = aiConfigsFor(sid);
-      if (!configs.length) throw new Error(`No AI config in src/strategies/ai has control ${sid}`);
+      // One AI config per experiment: name it (--ai=buffett-ai@2), or leave it to the only one there is.
+      const all = aiConfigsFor(sid);
+      if (!all.length) throw new Error(`No AI config in src/strategies/ai has control ${sid}`);
+      if (typeof opts.ai === "string" && !all.includes(opts.ai)) throw new Error(`${opts.ai} isn't an AI config with control ${sid} (have ${all.join(", ")})`);
+      if (opts.ai === true && all.length > 1) throw new Error(`Several AI configs have control ${sid}: name one with --ai=<id> (${all.join(", ")})`);
+      const configs = typeof opts.ai === "string" ? [opts.ai] : all;
       for (const aid of configs) {
         const cfg = loadAiConfig(aid);
         for (const mode of ["structured", "full"] as const) {

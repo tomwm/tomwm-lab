@@ -77,3 +77,31 @@ export function riskMeasures(p: { date: string; r: number }[], rf: { date: strin
 
 /** Herfindahl index of weights (1 = one holding, 1/n = n equal holdings). */
 export const concentration = (weights: number[]) => weights.reduce((a, w) => a + w * w, 0);
+
+/**
+ * The cash effect (D12): what a book would be worth had its cash always been
+ * invested pro rata in its own holdings. Chains the holdings' daily return
+ * (value change net of trades, plus dividends) from the first day the book
+ * holds anything; until then it is cash like everyone else. Actual value
+ * minus this is what holding cash added or cost.
+ */
+export function fullyInvestedSeries(
+  points: { date: string; holdings: number; total: number }[],
+  flows: Map<string, { netBuys: number; dividends: number }>,
+): { date: string; value: number }[] {
+  const out: { date: string; value: number }[] = [];
+  let value = points[0]?.total ?? 0;
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i];
+    const prev = points[i - 1];
+    if (prev && prev.holdings > 0) {
+      const f = flows.get(p.date) ?? { netBuys: 0, dividends: 0 };
+      value *= 1 + (p.holdings - prev.holdings - f.netBuys + f.dividends) / prev.holdings;
+    } else if (prev) {
+      // Nothing held yesterday: follow the actual book (all cash, earning interest).
+      value *= p.total / prev.total;
+    }
+    out.push({ date: p.date, value });
+  }
+  return out;
+}

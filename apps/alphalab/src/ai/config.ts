@@ -26,6 +26,12 @@ export const AiConfig = z
     decision: z.object({ effort: z.enum(["low", "medium", "high"]), maxTokens: z.number().int().min(1000) }).strict(),
     documents: z.object({ maxCharsPerSection: z.number().int().min(1000), eightKDays: z.number().int().min(0) }).strict(),
     budget: z.object({ monthlyCapGbp: z.number().positive() }).strict(),
+    /**
+     * Cash policy (from v2, D12): buys and adds must expect at least the
+     * hurdle a year, and cash above the cap after the AI's trades is
+     * invested by rule. Absent in v1, which had no cash policy.
+     */
+    cash: z.object({ hurdleAnnualReturn: z.number().min(0).max(1), maxCashWeight: z.number().min(0).max(1) }).strict().optional(),
   })
   .strict();
 export type AiConfig = z.infer<typeof AiConfig>;

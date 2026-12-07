@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { RunIndicator } from "./run-indicator";
 
 export const metadata: Metadata = {
   title: "AlphaLab",
@@ -36,7 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </Link>
                 ))}
               </nav>
-              <span className="ml-auto text-xs text-muted shrink-0 hidden sm:inline">Simulated money only</span>
+              <div className="ml-auto flex items-center gap-3 shrink-0">
+                <RunIndicator />
+                <span className="text-xs text-muted hidden xl:inline">Simulated money only</span>
+              </div>
             </div>
           </header>
           <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-6 md:px-6">{children}</main>

@@ -1,0 +1,16 @@
+{
+  "id": "buffett-ai@2",
+  "philosophy": "buffett",
+  "name": "Buffett AI v2",
+  "description": "As v1, plus: research sees its previous report and must explain material changes; decisions see cost basis and gains, state an expected return against a 10% hurdle, explain reversals, give deferrals a missing fact and review date, and test each thesis condition; cash above 25% is invested by rule (D12).",
+  "control": "buffett-quant@2",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "buffett-ai-prompts@2",
+  "shortlistSize": 25,
+  "research": { "effort": "medium", "maxTokens": 12000 },
+  "decision": { "effort": "high", "maxTokens": 32000 },
+  "documents": { "maxCharsPerSection": 16000, "eightKDays": 120 },
+  "budget": { "monthlyCapGbp": 30 },
+  "cash": { "hurdleAnnualReturn": 0.1, "maxCashWeight": 0.25 }
+}

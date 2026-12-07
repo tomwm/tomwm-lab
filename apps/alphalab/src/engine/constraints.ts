@@ -223,3 +223,57 @@ export function limitsFrom(
     paused,
   };
 }
+
+/** Cash left after a validation, net of the costs set aside. */
+export function cashAfter(book: BookState, v: Validation, lim: Limits): number {
+  return v.trades.reduce((c, t) => (t.side === "sell" ? c + t.gbp * (1 - lim.costRate) : c - t.gbp * (1 + lim.costRate)), book.cashGbp);
+}
+
+/**
+ * The cash cap (D12): if the validated trades would leave more cash than
+ * `maxCashWeight` of the portfolio, invest the excess by rule. Candidates go
+ * in the order given (the AI's own buy/add/hold names by expected return,
+ * then the quant's recommended buys), each topped up to the position and
+ * sector caps. Names the validator rejected or that are being sold are
+ * skipped, and new positions still count against the per-round limits.
+ * Returns the proposals to validate again, and the top-up per security.
+ * Aims half a point under the cap, so costs at the fill don't push it over.
+ */
+export function topUpToCashCap(book: BookState, proposals: Proposal[], first: Validation, lim: Limits, maxCashWeight: number, candidates: string[]): { proposals: Proposal[]; topUps: Map<string, number> } {
+  const topUps = new Map<string, number>();
+  const total = book.cashGbp + book.holdings.reduce((a, h) => a + h.valueGbp, 0);
+  let remaining = (cashAfter(book, first, lim) - (maxCashWeight - 0.005) * total) / (1 + lim.costRate);
+  if (remaining <= EPS || total <= 0) return { proposals, topUps };
+
+  const value = new Map(book.holdings.map((h) => [h.securityId, h.valueGbp]));
+  for (const t of first.trades) value.set(t.securityId, (value.get(t.securityId) ?? 0) + (t.side === "buy" ? t.gbp : -t.gbp));
+  const sectorOf = (id: string) => book.holdings.find((h) => h.securityId === id)?.sector ?? book.universe.get(id) ?? null;
+  const sectorValue = (sec: string | null) => [...value].filter(([id]) => sectorOf(id) === sec).reduce((a, [, v]) => a + v, 0);
+  const selling = new Set(first.trades.filter((t) => t.side === "sell").map((t) => t.securityId));
+  const refused = new Set(first.rejected.map((r) => r.securityId));
+  let positions = [...value.values()].filter((v) => v > EPS).length;
+  let opened = first.trades.filter((t) => t.side === "buy" && !book.holdings.some((h) => h.securityId === t.securityId && h.valueGbp > EPS)).length;
+
+  for (const id of [...new Set(candidates)]) {
+    if (remaining < lim.minTradeGbp) break;
+    if (selling.has(id) || refused.has(id) || !book.universe.has(id)) continue;
+    const held = value.get(id) ?? 0;
+    const isNew = held <= EPS;
+    if (isNew && (!book.buyable.has(id) || positions >= lim.maxHoldings || (!book.initialBuild && opened >= lim.maxBuysPerRound))) continue;
+    const room = Math.min(lim.maxPositionWeight * total - held, lim.maxSectorWeight * total - sectorValue(sectorOf(id)));
+    const add = Math.floor(Math.min(room, remaining) * 100) / 100;
+    if (add < lim.minTradeGbp) continue;
+    topUps.set(id, add);
+    value.set(id, held + add);
+    remaining -= add;
+    if (isNew) {
+      positions++;
+      opened++;
+    }
+  }
+
+  const out = proposals.map((p) => (topUps.has(p.securityId) && p.tradeGbp > 0 && !p.fullExit ? { ...p, tradeGbp: p.tradeGbp + topUps.get(p.securityId)! } : p));
+  let i = 0;
+  for (const [id, gbp] of topUps) if (!out.some((p) => p.securityId === id && p.tradeGbp > 0)) out.push({ securityId: id, tradeGbp: gbp, priority: 10_000 + i++ });
+  return { proposals: out, topUps };
+}

@@ -9,6 +9,30 @@ _None._
 
 ## Decided
 
+### D12. Buffett AI v2: hurdle and a 25% cash cap — 2026-12-07: decided by Tom
+After an outside review (ChatGPT) of the first dry run, v1's AI arms held
+36–49% cash with no stated policy, so their results mixed stock picking
+with sitting out the market. Tom chose option C of three (A: hurdle, any
+cash; B: fully invested; C: hurdle plus a cash ceiling). Buffett AI v2
+(`buffett-ai@2`, prompts `buffett-ai-prompts@2`):
+
+* **Hurdle:** buys and adds must expect at least 10% a year total return.
+* **Cash cap:** at most 25% cash after the AI's trades. Excess is invested
+  by rule: the AI's own buy/add/hold names by expected return, then
+  shortlist names it didn't reject, in rank order, within the 10% / 30%
+  caps. It never buys a name the AI rejected. Rule top-ups are marked and
+  not counted as AI deviations. If the caps leave nowhere to invest, the
+  excess stays and is logged.
+* A **cash effect** measure (actual value minus the same book fully
+  invested pro rata) separates cash from selection.
+
+Also in v2, from the same review: research sees its previous report and
+must explain material changes; decisions see cost basis and gains; every
+reversal names what changed; deferrals name a missing fact and review
+date; each thesis condition is checked with its latest observation; and
+the metric definitions match the code (v1 told the model margin of safety
+was upside). v1 and its prompts stay unchanged for experiments that pinned it.
+
 ### D11. Buffett Quant re-frozen as `@2` on engine v6 — 2026-12-07: confirmed by Tom
 The Phase 3 dry run found share-count bugs in the metrics engine: a cover-
 page share count filed before a stock split wasn't restated (Monster,

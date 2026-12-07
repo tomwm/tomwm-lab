@@ -369,3 +369,9 @@ provider's current price list when D4 is decided.
   stage per round (`jobs/ai.ts`); journal, interventions, theses and the
   shadow book (marked at +30/90/180 days, trading costs excluded); pages
   `/ai` and `/journal/[id]`. Migrations 0006–0007. Details: BUFFETT_AI.md.
+* 2026-12-07 — Buffett AI v2 (D12) after an outside review of the first
+  dry run: versioned prompt sets (`src/ai/prompt-sets.ts`), a 10% hurdle and
+  a 25% cash cap enforced by rule, research memory, cost basis in the
+  decision input, checked reversals, deferrals and thesis conditions,
+  corrected metric definitions, and a cash-effect measure. Experiments now
+  name their AI config (`--ai=buffett-ai@2`). See BUFFETT_AI.md §8.

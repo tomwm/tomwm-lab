@@ -125,3 +125,39 @@ Filing text is wrapped as untrusted data, and the model has no tools.
 * Research is redone every week (each snapshot is new). Cheap enough under
   the cap; a cross-week cache is possible later.
 * One AI config per experiment for now.
+
+## 8. Version 2 (D12)
+
+`buffett-ai@2` pins `buffett-ai-prompts@2` (`src/ai/prompts-v2.ts`); the
+stage picks the prompt set and schemas from the config
+(`src/ai/prompt-sets.ts`), so v1 experiments keep asking exactly what they
+asked. Experiments name their AI config: `--ai=buffett-ai@2`.
+
+| Area | v1 | v2 |
+|---|---|---|
+| Research memory | written afresh each week | sees its previous report (same prompts and mode); must explain a fair-value move over 10% or a changed recommendation; gives an expected annual return |
+| Metric definitions | margin of safety described as upside (wrong) | definitions match `metrics.ts`; FCF and earnings yields flagged as EV-based |
+| Holdings | value and weight | plus cost basis, gain in £ and %, first purchase |
+| Cash | no policy | 10% hurdle for buys and adds; cash plan; **25% cap** enforced by rule (`topUpToCashCap`) |
+| Reversals | free | must name the new fact, price or assumption (checked) |
+| Deferrals | free | missing fact, source and review date (checked) |
+| Thesis reviews | intact / weakened / broken + note | plus fresh-evidence flag and each invalidation condition checked |
+| Agreement | action matches | action and size match |
+
+A failed check (below the hurdle, an unexplained reversal, a deferral
+without a date, a cash plan over the cap) gets the usual one retry, then
+the arm holds.
+
+**Cash cap.** After validation, if cash would end above 25%, the excess
+(aiming half a point under) tops up the AI's buy/add/hold names in order
+of expected return to the position and sector caps, then shortlist names
+the AI didn't avoid, defer or sell, in quant rank order (new names still
+count against the per-round limit). The trades are validated again and
+marked `V_cash_cap` in the journal. Deviations compare only what the AI
+asked for, so rule top-ups are never AI selections or allocations.
+
+**Cash effect** (`src/jobs/attribution.ts`): actual value minus a series
+that chains the book's holdings return (net of trades, dividends
+included) as if cash were always invested pro rata. Shown on the AI arms
+page and in the review pack, for each AI arm and the quant.
+
