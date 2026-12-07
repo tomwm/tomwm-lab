@@ -15,6 +15,7 @@ const NAV = [
   { href: "/explorer", label: "Market explorer" },
   { href: "/strategy", label: "Buffett Quant" },
   { href: "/portfolios", label: "Portfolios" },
+  { href: "/ai", label: "AI arms" },
   { href: "/health", label: "Data health" },
 ];
 

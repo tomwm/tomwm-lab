@@ -1,0 +1,15 @@
+{
+  "id": "buffett-ai@1",
+  "philosophy": "buffett",
+  "name": "Buffett AI v1",
+  "description": "Receives Buffett Quant's ranking and its recommendations for the AI book, researches the shortlist, and may accept, modify or reject them within the same constraints (SPEC §10; ARCHITECTURE §5.5; D4).",
+  "control": "buffett-quant@2",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "buffett-ai-prompts@1",
+  "shortlistSize": 25,
+  "research": { "effort": "medium", "maxTokens": 12000 },
+  "decision": { "effort": "high", "maxTokens": 24000 },
+  "documents": { "maxCharsPerSection": 16000, "eightKDays": 120 },
+  "budget": { "monthlyCapGbp": 30 }
+}

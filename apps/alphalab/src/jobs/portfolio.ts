@@ -19,8 +19,9 @@ import { calendarFor, isSession, nextSession, type Calendar } from "@/engine/cal
 import { DEFAULT_COSTS, dailyInterest, dividendCash, execute, type ExecutionCosts, type Market, type OrderRequest } from "@/engine/execution";
 import { StrategyConfig } from "@/engine/strategy/config";
 import { screenInputs } from "@/engine/strategy/load";
-import { rankUniverse } from "@/engine/strategy/rank";
+import { rankUniverse, type Ranking } from "@/engine/strategy/rank";
 import { recommend, type Holding } from "@/engine/strategy/recommend";
+import { aiConfigsFor, loadAiConfig, storeAiConfig } from "@/ai/config";
 import { BENCHMARK_ETFS, insertIgnore, latestUniverseVersion } from "./common";
 import { buildSnapshotJob, ENGINE_VERSION } from "./snapshot";
 
@@ -35,7 +36,7 @@ const isFriday = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() === 5;
 
 export async function createExperiment(
   db: DB,
-  opts: { id: string; name: string; kind: "live" | "dry_run"; startDate: string; strategies: string[]; capitalGbp?: number; costs?: ExecutionCosts },
+  opts: { id: string; name: string; kind: "live" | "dry_run"; startDate: string; strategies: string[]; capitalGbp?: number; costs?: ExecutionCosts; ai?: boolean },
 ): Promise<string> {
   if (!isFriday(opts.startDate)) throw new Error("An experiment starts on a Friday: its first weekly round");
   const [existing] = await db.select().from(s.experiments).where(eq(s.experiments.id, opts.id));
@@ -51,6 +52,23 @@ export async function createExperiment(
     ...BENCHMARK_ETFS.map((b) => ({ id: `pf_${opts.id}_${b.yahoo.split(".")[0].toLowerCase()}`, experimentId: opts.id, name: `${b.yahoo.split(".")[0]} benchmark`, category: "passive" as const, benchmarkSecurityId: b.id, startingCapitalE4: capital })),
     { id: `pf_${opts.id}_cash`, experimentId: opts.id, name: "Cash (SONIA)", category: "passive" as const, startingCapitalE4: capital },
   ];
+  // AI arms: for each quant strategy, every AI config that names it as its
+  // control, once per information mode (the triad, ARCHITECTURE §5.2).
+  if (opts.ai) {
+    for (const sid of opts.strategies) {
+      const configs = aiConfigsFor(sid);
+      if (!configs.length) throw new Error(`No AI config in src/strategies/ai has control ${sid}`);
+      for (const aid of configs) {
+        const cfg = loadAiConfig(aid);
+        for (const mode of ["structured", "full"] as const) {
+          pfs.push({
+            id: `pf_${opts.id}_${aid.replace("@", "-v")}-${mode}`, experimentId: opts.id, name: `${cfg.name} (${mode === "full" ? "full information" : "structured data"})`,
+            category: "ai", strategyVersionId: sid, startingCapitalE4: capital, infoMode: mode, controlPortfolioId: `pf_${opts.id}_${sid.replace("@", "-v")}`, aiConfigJson: storeAiConfig(cfg),
+          });
+        }
+      }
+    }
+  }
   await db.insert(s.portfolios).values(pfs);
   await insertIgnore(db, s.cashLedger, pfs.map((p) => ({ id: `cl_${p.id}_deposit_start`, portfolioId: p.id!, date: opts.startDate, kind: "deposit" as const, amountGbpE4: capital, currency: "GBP", refId: "start" })));
   return `${opts.id}: ${pfs.length} portfolios, £${(capital / E4).toLocaleString("en-GB")} each, first round ${opts.startDate}`;
@@ -60,7 +78,7 @@ export async function createExperiment(
 
 type SecInfo = { id: string; currency: string; kind: string; exchangeId: string | null; sector: string | null; cal: Calendar };
 const secCache = new Map<string, SecInfo>();
-async function secInfo(db: DB, id: string): Promise<SecInfo> {
+export async function secInfo(db: DB, id: string): Promise<SecInfo> {
   if (!secCache.has(id)) {
     const [r] = await db
       .select({ id: s.securities.id, currency: s.securities.currency, kind: s.securities.kind, exchangeId: s.securities.exchangeId, sector: s.companies.sector })
@@ -79,12 +97,12 @@ const bars = (db: DB, id: string, ...cond: SQL[]) =>
     .from(s.priceBars)
     .where(and(eq(s.priceBars.securityId, id), eq(s.priceBars.source, "yahoo"), ...cond));
 
-async function barOn(db: DB, id: string, date: string) {
+export async function barOn(db: DB, id: string, date: string) {
   const [b] = await bars(db, id, eq(s.priceBars.date, date));
   return b ?? null;
 }
 
-async function lastCloseBefore(db: DB, id: string, date: string, inclusive: boolean) {
+export async function lastCloseBefore(db: DB, id: string, date: string, inclusive: boolean) {
   const [b] = await bars(db, id, inclusive ? lte(s.priceBars.date, date) : lt(s.priceBars.date, date), sql`${s.priceBars.closeE4} is not null`)
     .orderBy(desc(s.priceBars.date))
     .limit(1);
@@ -98,7 +116,7 @@ async function advLocal(db: DB, id: string, before: string): Promise<number | nu
 }
 
 /** Local currency units per GBP on a date (latest published on or before). */
-async function fxOn(db: DB, currency: string, date: string): Promise<number | null> {
+export async function fxOn(db: DB, currency: string, date: string): Promise<number | null> {
   if (currency === "GBP") return 1;
   const [r] = await db.select().from(s.fxRates).where(and(eq(s.fxRates.base, "GBP"), eq(s.fxRates.quote, currency), lte(s.fxRates.date, date))).orderBy(desc(s.fxRates.date)).limit(1);
   return r?.rate ?? null;
@@ -290,6 +308,24 @@ export async function valuePortfolio(db: DB, pfId: string, date: string) {
 
 // ---------------------------------------------------------------- weekly round
 
+/** A strategy's frozen config and its ranking of the round's snapshot, built once per round. */
+export type StrategyRanking = { cfg: StrategyConfig; ranking: Ranking; metrics: Map<string, Record<string, number | null>>; snapshotId: string };
+export async function strategyRanking(db: DB, strategyVersionId: string, asOf: string, cache?: Map<string, StrategyRanking>): Promise<StrategyRanking> {
+  if (cache?.has(strategyVersionId)) return cache.get(strategyVersionId)!;
+  const [sv] = await db.select().from(s.strategyVersions).where(eq(s.strategyVersions.id, strategyVersionId));
+  const cfg = StrategyConfig.parse(JSON.parse(sv.configJson));
+  if (cfg.engineVersion !== ENGINE_VERSION) throw new Error(`${sv.id} needs engine v${cfg.engineVersion}, this code is v${ENGINE_VERSION}`);
+  const snapshotId = `snap_${(await latestUniverseVersion(db))!.id}_${asOf}_e${ENGINE_VERSION}`;
+  const [snap] = await db.select().from(s.marketSnapshots).where(eq(s.marketSnapshots.id, snapshotId));
+  if (!snap) await buildSnapshotJob(db, asOf);
+  const inputs = await screenInputs(db, snapshotId);
+  const ranking = rankUniverse(inputs, cfg);
+  const metrics = new Map(inputs.map((i) => [i.securityId, i.metrics]));
+  const out = { cfg, ranking, metrics, snapshotId };
+  cache?.set(strategyVersionId, out);
+  return out;
+}
+
 export async function runRound(db: DB, exp: typeof s.experiments.$inferSelect, asOf: string): Promise<string> {
   const roundId = `round_${exp.id}_${asOf}`;
   const [existing] = await db.select().from(s.decisionRounds).where(eq(s.decisionRounds.id, roundId));
@@ -301,6 +337,8 @@ export async function runRound(db: DB, exp: typeof s.experiments.$inferSelect, a
   const executeOn = nextSession("US", asOf);
 
   const decisionsOut: (typeof s.decisions.$inferInsert)[] = [];
+  const qrecsOut: (typeof s.quantRecommendations.$inferInsert)[] = [];
+  const rankings = new Map<string, StrategyRanking>();
   const ordersOut: (typeof s.orders.$inferInsert)[] = [];
   const summary: Record<string, unknown> = {};
   let snapshotId: string | null = null;
@@ -320,21 +358,18 @@ export async function runRound(db: DB, exp: typeof s.experiments.$inferSelect, a
       continue;
     }
 
-    // Quant portfolio: frozen config → snapshot → ranking → recommendation for this book.
-    const [sv] = await db.select().from(s.strategyVersions).where(eq(s.strategyVersions.id, pf.strategyVersionId!));
-    const cfg = StrategyConfig.parse(JSON.parse(sv.configJson));
-    if (cfg.engineVersion !== ENGINE_VERSION) throw new Error(`${sv.id} needs engine v${cfg.engineVersion}, this code is v${ENGINE_VERSION}`);
-    snapshotId = `snap_${(await latestUniverseVersion(db))!.id}_${asOf}_e${ENGINE_VERSION}`;
-    const [snap] = await db.select().from(s.marketSnapshots).where(eq(s.marketSnapshots.id, snapshotId));
-    if (!snap) await buildSnapshotJob(db, asOf);
-    const inputs = await screenInputs(db, snapshotId);
-    const ranking = rankUniverse(inputs, cfg);
-    const metrics = new Map(inputs.map((i) => [i.securityId, i.metrics]));
+    // Quant and AI books: frozen config → snapshot → ranking (once per
+    // strategy, shared by every book) → recommendation for this book.
+    const { cfg, ranking, metrics, snapshotId: snapId } = await strategyRanking(db, pf.strategyVersionId!, asOf, rankings);
+    snapshotId = snapId;
 
-    // Book state: rounds held and out-of-band counts come from the journal.
-    const prevDecisions = prevRounds.length
-      ? await db.select().from(s.decisions).where(and(eq(s.decisions.portfolioId, pf.id), eq(s.decisions.roundId, prevRounds.at(-1)!.id)))
-      : [];
+    // Book state: rounds held and out-of-band counts come from the journal
+    // (the quant book) or the record of quant_rec[A] (an AI book).
+    const prevDecisions: { securityId: string; detailJson: string }[] = !prevRounds.length
+      ? []
+      : pf.category === "ai"
+        ? await db.select().from(s.quantRecommendations).where(and(eq(s.quantRecommendations.portfolioId, pf.id), eq(s.quantRecommendations.roundId, prevRounds.at(-1)!.id)))
+        : await db.select().from(s.decisions).where(and(eq(s.decisions.portfolioId, pf.id), eq(s.decisions.roundId, prevRounds.at(-1)!.id)));
     const holdings: Holding[] = [];
     for (const h of values) {
       const firstBuy = await db.select({ date: s.positionLedger.date }).from(s.positionLedger).where(and(eq(s.positionLedger.portfolioId, pf.id), eq(s.positionLedger.securityId, h.securityId))).orderBy(asc(s.positionLedger.date)).limit(1);
@@ -349,6 +384,18 @@ export async function runRound(db: DB, exp: typeof s.experiments.$inferSelect, a
       });
     }
     const rec = recommend(cfg, ranking.rows, metrics, { holdings, cashGbp: val.cashGbpE4 / E4, initialBuild });
+    if (pf.category === "ai") {
+      // quant_rec[A]: the baseline the AI accepts, modifies or rejects. Its
+      // orders come from the AI stage, after the round is recorded.
+      for (const a of rec.actions) {
+        qrecsOut.push({
+          id: `qr_${roundId}_${pf.id}_${a.securityId}`, roundId, portfolioId: pf.id, securityId: a.securityId, action: a.kind, reasons: a.reasons.join(","), estimateGbpE4: toE4(a.tradeGbp),
+          detailJson: JSON.stringify({ rank: a.rank, holdRank: a.holdRank, outOfBand: rec.roundsOutOfBand[a.securityId] ?? 0 }),
+        });
+      }
+      summary[pf.id] = { rankingHash: ranking.hash, quantRecs: rec.actions.length, skipped: rec.skipped, estimatedCashGbp: rec.estimatedCashGbp, initialBuild };
+      continue;
+    }
     for (const a of rec.actions) {
       const decId = `dec_${roundId}_${pf.id}_${a.securityId}`;
       const m = metrics.get(a.securityId) ?? {};
@@ -374,6 +421,7 @@ export async function runRound(db: DB, exp: typeof s.experiments.$inferSelect, a
   await db.insert(s.decisionRounds).values({ id: roundId, experimentId: exp.id, asOf, snapshotId, executeOn, summaryJson: JSON.stringify(summary) });
   await insertIgnore(db, s.decisions, decisionsOut);
   await insertIgnore(db, s.orders, ordersOut);
+  await insertIgnore(db, s.quantRecommendations, qrecsOut);
   const n = (k: string) => decisionsOut.filter((d) => d.action === k).length;
   return `${roundId}: ${n("buy")} buys, ${n("sell")} sells, ${n("trim")} trims, ${n("hold")} holds → fill ${executeOn}`;
 }
@@ -392,7 +440,7 @@ async function lastPriceDate(db: DB): Promise<string> {
  * rerun: every write is keyed, rounds are run once, and days already
  * processed are processed again identically.
  */
-export async function advanceExperiment(db: DB, experimentId: string, to?: string, log: (m: string) => void = console.log): Promise<string> {
+export async function advanceExperiment(db: DB, experimentId: string, to?: string, log: (m: string) => void = console.log, ai: import("./ai").AiRunOptions = {}): Promise<string> {
   const [exp] = await db.select().from(s.experiments).where(eq(s.experiments.id, experimentId));
   if (!exp) throw new Error(`No experiment ${experimentId}`);
   const costs: ExecutionCosts = JSON.parse(exp.costsJson);
@@ -405,8 +453,23 @@ export async function advanceExperiment(db: DB, experimentId: string, to?: strin
   let days = 0;
   for (; date <= end; date = addDay(date)) {
     for (const pf of pfs) await processDay(db, pf, date, costs, exp.startDate);
-    if (isFriday(date) && date >= exp.startDate) log(await runRound(db, exp, date));
+    if (isFriday(date) && date >= exp.startDate) {
+      log(await runRound(db, exp, date));
+      if (pfs.some((p) => p.category === "ai")) {
+        // Imported here: the AI stage builds on this module's helpers.
+        const { aiStage } = await import("./ai");
+        const r = await aiStage(db, exp, `round_${exp.id}_${date}`, { log, ...ai });
+        log(r.message);
+        // Monday's fills need the AI's orders: stop here until the batch is back.
+        if (r.status === "waiting") return `${experimentId}: paused at ${date} for the AI batch; run advance again to collect it`;
+      }
+    }
     days++;
+  }
+  if (pfs.some((p) => p.category === "ai")) {
+    const { evaluateCounterfactuals } = await import("./ai");
+    const n = await evaluateCounterfactuals(db, exp.id, end);
+    if (n) log(`${n} counterfactual outcomes marked to market`);
   }
   return `${experimentId}: processed ${days} days to ${end}`;
 }

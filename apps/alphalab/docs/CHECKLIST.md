@@ -17,7 +17,7 @@ Tick items as they land. Phase plan and reasons are in
 - [ ] Root `vercel.json` rewrite (when the Vercel project exists)
 - [x] Drizzle schema and migrations; immutability triggers with tests
 - [x] Provider modules: Yahoo chart (prices, splits, dividends, FX), SEC companyfacts + daily index, BoE SONIA
-- [ ] Source documents (filing text) for the full-information AI arm (Phase 4)
+- [x] Source documents (filing text) for the full-information AI arm (Phase 4): 10-K, 10-Q and 8-K sections from EDGAR
 - [x] Exchange seed data
 - [x] Exchange holiday calendars (Phase 3): US and UK rules, matching every bar since 2012 / 2019
 - [x] Universe v1 build and freeze (`us-large@1`, 515 companies)

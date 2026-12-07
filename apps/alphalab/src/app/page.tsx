@@ -9,7 +9,7 @@ const PHASES = [
   { n: 1, title: "Financial foundation", note: "US universe, SEC fundamentals, prices, metrics, explorer", status: "built (local)" },
   { n: 2, title: "Buffett Quant", note: "Valuation models, screening, ranking, frozen config", status: "frozen (@2)" },
   { n: 3, title: "Execution and benchmarks", note: "Paper trading engine, ledgers, VUAG / VWRP / SONIA", status: "built (dry run)" },
-  { n: 4, title: "Buffett triad (MVP)", note: "Quant vs AI (structured) vs AI (full information)", status: "next" },
+  { n: 4, title: "Buffett triad (MVP)", note: "Quant vs AI (structured) vs AI (full information)", status: "built (mock-tested)" },
 ];
 
 export default async function Overview() {

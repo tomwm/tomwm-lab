@@ -43,6 +43,20 @@
       "when": 1796602709978,
       "tag": "0005_portfolio_immutability",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796604646028,
+      "tag": "0006_ai_arms",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796604646748,
+      "tag": "0007_ai_immutability",
+      "breakpoints": true
     }
   ]
 }

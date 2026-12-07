@@ -289,6 +289,12 @@ export const portfolios = sqliteTable("portfolios", {
   benchmarkSecurityId: text("benchmark_security_id").references(() => securities.id),
   startingCapitalE4: integer("starting_capital_e4").notNull(),
   createdAt: text("created_at").notNull().$defaultFn(now),
+  /** AI portfolios: what the arm may read (ARCHITECTURE §5.2). */
+  infoMode: text("info_mode", { enum: ["structured", "full"] }),
+  /** AI portfolios: the quant portfolio it is compared with. */
+  controlPortfolioId: text("control_portfolio_id"),
+  /** AI portfolios: the frozen AI config (model, prompts, shortlist) and its hash. */
+  aiConfigJson: text("ai_config_json"),
 });
 
 /** IMMUTABLE. One weekly round for one experiment. */
@@ -417,6 +423,212 @@ export const portfolioValues = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.portfolioId, t.date] })],
 );
+
+// ---------------------------------------------------------------- AI arms (Phase 4)
+
+/**
+ * Filing text for the full-information arm: sections of 10-Ks, 10-Qs and
+ * 8-Ks from EDGAR. Visible to a round only if filed before its as-of date.
+ */
+export const documents = sqliteTable(
+  "documents",
+  {
+    id: text("id").primaryKey(), // doc_<accession>
+    companyId: text("company_id").notNull().references(() => companies.id),
+    form: text("form").notNull(), // 10-K, 10-Q, 8-K
+    filedAt: text("filed_at").notNull(), // date
+    reportDate: text("report_date"),
+    url: text("url").notNull(),
+    /** {"business": "...", "risk": "...", "mdna": "...", "items": "2.02,9.01", "text": "..."}; each section truncated. */
+    sectionsJson: text("sections_json").notNull(),
+    chars: integer("chars").notNull(),
+    retrievedAt: text("retrieved_at").notNull(),
+  },
+  (t) => [index("documents_company").on(t.companyId, t.filedAt)],
+);
+
+/**
+ * IMMUTABLE. What the quant rules would do for a book they don't run: the AI
+ * portfolios' holdings (quant_rec[A], ARCHITECTURE §5.1). The quant book's
+ * own recommendations are its decisions.
+ */
+export const quantRecommendations = sqliteTable(
+  "quant_recommendations",
+  {
+    id: text("id").primaryKey(), // qr_<round>_<portfolio>_<security>
+    roundId: text("round_id").notNull().references(() => decisionRounds.id),
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    securityId: text("security_id").notNull().references(() => securities.id),
+    action: text("action", { enum: ["buy", "sell", "trim", "hold"] }).notNull(),
+    reasons: text("reasons").notNull(),
+    estimateGbpE4: integer("estimate_gbp_e4").notNull(),
+    detailJson: text("detail_json").notNull(), // rank, hold rank, out-of-band count
+  },
+  (t) => [index("qr_portfolio").on(t.portfolioId, t.roundId)],
+);
+
+/** IMMUTABLE. One AI call's tokens and cost. */
+export const modelUsage = sqliteTable(
+  "model_usage",
+  {
+    id: text("id").primaryKey(), // mu_<custom id>_<attempt>
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    purpose: text("purpose", { enum: ["research", "decision"] }).notNull(),
+    roundId: text("round_id"),
+    batch: integer("batch", { mode: "boolean" }).notNull(),
+    inputTokens: integer("input_tokens").notNull(),
+    outputTokens: integer("output_tokens").notNull(),
+    cacheReadTokens: integer("cache_read_tokens").notNull(),
+    cacheWriteTokens: integer("cache_write_tokens").notNull(),
+    costUsdE4: integer("cost_usd_e4").notNull(),
+    costGbpE4: integer("cost_gbp_e4").notNull(),
+    at: text("at").notNull().$defaultFn(now), // wall-clock: the money is real
+  },
+  (t) => [index("usage_at").on(t.at)],
+);
+
+/** IMMUTABLE. Who pays for a call: equal shares among the portfolios that used it. */
+export const costAllocations = sqliteTable(
+  "cost_allocations",
+  {
+    usageId: text("usage_id").notNull().references(() => modelUsage.id),
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    shareE4: integer("share_e4").notNull(), // of 10,000
+    costGbpE4: integer("cost_gbp_e4").notNull(),
+    rule: text("rule").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.usageId, t.portfolioId] })],
+);
+
+/** IMMUTABLE. Shared research cache: one report per security, snapshot, model, prompt and information mode. */
+export const researchReports = sqliteTable("research_reports", {
+  id: text("id").primaryKey(), // rr_<snapshot>_<security>_<mode>_<config hash>
+  securityId: text("security_id").notNull().references(() => securities.id),
+  snapshotId: text("snapshot_id").notNull().references(() => marketSnapshots.id),
+  model: text("model").notNull(),
+  promptVersion: text("prompt_version").notNull(),
+  infoMode: text("info_mode", { enum: ["structured", "full"] }).notNull(),
+  valid: integer("valid", { mode: "boolean" }).notNull(),
+  error: text("error"),
+  reportJson: text("report_json"), // validated ResearchReport
+  recommendation: text("recommendation"),
+  confidence: real("confidence"),
+  fairValueLowE4: integer("fair_value_low_e4"), // local currency per share
+  fairValueHighE4: integer("fair_value_high_e4"),
+  documentIdsJson: text("document_ids_json").notNull(), // what it read (full mode)
+  usageId: text("usage_id").references(() => modelUsage.id),
+  createdAt: text("created_at").notNull().$defaultFn(now),
+});
+
+/** IMMUTABLE. The AI arm's decision document for one round. */
+export const aiDecisions = sqliteTable("ai_decisions", {
+  id: text("id").primaryKey(), // aid_<round>_<portfolio>
+  roundId: text("round_id").notNull().references(() => decisionRounds.id),
+  portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+  model: text("model").notNull(),
+  promptVersion: text("prompt_version").notNull(),
+  requestHash: text("request_hash").notNull(),
+  valid: integer("valid", { mode: "boolean" }).notNull(),
+  retries: integer("retries").notNull(),
+  error: text("error"),
+  responseJson: text("response_json"), // validated DecisionDoc
+  /** The validator's verdict: accepted, adjusted and rejected trades with reasons. */
+  validationJson: text("validation_json"),
+  usageIdsJson: text("usage_ids_json").notNull(),
+  createdAt: text("created_at").notNull().$defaultFn(now),
+});
+
+/** IMMUTABLE. Each way the AI's validated trades differ from quant_rec[A]. */
+export const aiInterventions = sqliteTable(
+  "ai_interventions",
+  {
+    id: text("id").primaryKey(), // aiv_<round>_<portfolio>_<security>
+    roundId: text("round_id").notNull().references(() => decisionRounds.id),
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    securityId: text("security_id").notNull().references(() => securities.id),
+    aiDecisionId: text("ai_decision_id").notNull().references(() => aiDecisions.id),
+    kind: text("kind", { enum: ["selection", "rejection", "allocation", "timing", "retention", "exit"] }).notNull(),
+    /** Stated grounds: valuation, risk, quality, other. */
+    groundsJson: text("grounds_json").notNull(),
+    quantAction: text("quant_action").notNull(), // buy / sell / trim / hold / none
+    aiAction: text("ai_action").notNull(),
+    quantGbpE4: integer("quant_gbp_e4").notNull(), // signed trade estimates
+    aiGbpE4: integer("ai_gbp_e4").notNull(),
+    rationale: text("rationale").notNull(),
+    evidenceJson: text("evidence_json").notNull(),
+    expectedBenefit: text("expected_benefit").notNull(),
+    risks: text("risks").notNull(),
+    confidence: real("confidence").notNull(),
+  },
+  (t) => [index("aiv_portfolio").on(t.portfolioId, t.roundId)],
+);
+
+/**
+ * IMMUTABLE. The shadow position for one intervention: the AI's trade minus
+ * the quant trade, priced from the same open. Decision-level estimates;
+ * never summed into portfolio returns.
+ */
+export const counterfactuals = sqliteTable("counterfactuals", {
+  id: text("id").primaryKey(), // cf_<intervention>
+  interventionId: text("intervention_id").notNull().references(() => aiInterventions.id),
+  securityId: text("security_id").notNull().references(() => securities.id),
+  refDate: text("ref_date").notNull(), // the execution session: returns run from its open
+  diffGbpE4: integer("diff_gbp_e4").notNull(), // AI minus quant, signed
+});
+
+/** Written once per horizon, when the horizon date has prices. */
+export const counterfactualOutcomes = sqliteTable(
+  "counterfactual_outcomes",
+  {
+    counterfactualId: text("counterfactual_id").notNull().references(() => counterfactuals.id),
+    horizonDays: integer("horizon_days").notNull(),
+    evaluatedOn: text("evaluated_on").notNull(),
+    refOpenE4: integer("ref_open_e4").notNull(), // local, the open on the reference session
+    refFx: real("ref_fx").notNull(),
+    securityReturn: real("security_return").notNull(), // GBP total return, dividends net of withholding
+    cashReturn: real("cash_return").notNull(), // SONIA over the same days
+    valueAddedGbpE4: integer("value_added_gbp_e4").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.counterfactualId, t.horizonDays] })],
+);
+
+/** IMMUTABLE. Why the AI owns something, and what would prove it wrong. */
+export const theses = sqliteTable("theses", {
+  id: text("id").primaryKey(), // th_<round>_<portfolio>_<security>
+  portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+  securityId: text("security_id").notNull().references(() => securities.id),
+  openedRoundId: text("opened_round_id").notNull().references(() => decisionRounds.id),
+  thesis: text("thesis").notNull(),
+  counterThesis: text("counter_thesis").notNull(),
+  invalidationJson: text("invalidation_json").notNull(),
+  horizon: text("horizon").notNull(),
+  fairValueLowE4: integer("fair_value_low_e4"),
+  fairValueHighE4: integer("fair_value_high_e4"),
+  researchReportId: text("research_report_id").references(() => researchReports.id),
+});
+
+/** IMMUTABLE. A weekly look at an open thesis. */
+export const thesisReviews = sqliteTable("thesis_reviews", {
+  id: text("id").primaryKey(), // tr_<round>_<thesis>
+  thesisId: text("thesis_id").notNull().references(() => theses.id),
+  roundId: text("round_id").notNull().references(() => decisionRounds.id),
+  status: text("status", { enum: ["intact", "weakened", "broken", "closed"] }).notNull(),
+  note: text("note").notNull(),
+});
+
+/**
+ * Operational, mutable: where a round's AI stage has got to. Batches take
+ * minutes to hours, so the stage is resumable.
+ */
+export const aiRoundState = sqliteTable("ai_round_state", {
+  roundId: text("round_id").primaryKey().references(() => decisionRounds.id),
+  status: text("status", { enum: ["research_pending", "decision_pending", "done", "skipped", "failed"] }).notNull(),
+  researchHandle: text("research_handle"),
+  decisionHandle: text("decision_handle"),
+  message: text("message"),
+  updatedAt: text("updated_at").notNull().$defaultFn(now),
+});
 
 // ---------------------------------------------------------------- operations
 

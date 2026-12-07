@@ -43,7 +43,8 @@ export default async function PortfolioPage({ params }: { params: Promise<{ id: 
   const { pf, me } = v;
   const tick = (sid: string) => v.info.get(sid)?.ticker ?? sid.replace(/^sec_/, "").toUpperCase();
   const others = v.exp.rows.filter((r) => r.portfolio.id !== pf.id);
-  const chartSeries = [seriesStyle(pf), ...others.filter((r) => r.portfolio.category === "passive").map((r) => seriesStyle(r.portfolio))];
+  // An AI arm is charted with its quant control as well as the benchmarks.
+  const chartSeries = [seriesStyle(pf), ...others.filter((r) => r.portfolio.category === "passive" || r.portfolio.id === pf.controlPortfolioId).map((r) => seriesStyle(r.portfolio))];
   const rounds = [...new Set(v.decisions.map((d) => d.round.asOf))].slice(0, 6);
   const cashGbp = v.latest ? v.latest.cashGbpE4 / E4 : pf.startingCapitalE4 / E4;
 
@@ -58,6 +59,13 @@ export default async function PortfolioPage({ params }: { params: Promise<{ id: 
           {pf.category === "quant" ? (
             <>
               Quantitative control · strategy <Link href="/strategy" className="underline">{pf.strategyVersionId}</Link> (frozen)
+            </>
+          ) : pf.category === "ai" ? (
+            <>
+              AI arm ({pf.infoMode === "full" ? "full information: structured data and filings" : "structured data only"}) · control {pf.controlPortfolioId?.replace(`pf_${pf.experimentId}_`, "")} ·{" "}
+              <Link href={`/journal/${pf.id}`} className="underline">
+                decision journal
+              </Link>
             </>
           ) : pf.benchmarkSecurityId ? (
             <>Passive benchmark · buys and holds {v.info.get(pf.benchmarkSecurityId)?.name ?? pf.benchmarkSecurityId}</>

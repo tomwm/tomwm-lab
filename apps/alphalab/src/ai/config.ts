@@ -1,0 +1,58 @@
+// AI arm configuration (ARCHITECTURE §5.5). One JSON file per AI strategy
+// version in src/strategies/ai; the model is pinned there and copied, with
+// its hash, onto every AI portfolio when an experiment is created, so a
+// running experiment can't drift if the file changes later.
+
+import { createHash } from "crypto";
+import fs from "fs";
+import path from "path";
+import { z } from "zod";
+import { canonicalJson } from "@/engine/strategy/config";
+
+export const AiConfig = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+@\d+$/),
+    philosophy: z.string(),
+    name: z.string(),
+    description: z.string(),
+    /** The quant strategy version whose ranking and rules this arm receives. */
+    control: z.string(),
+    provider: z.enum(["anthropic", "mock"]),
+    model: z.string(),
+    promptVersion: z.string(),
+    /** Eligible names, by rank, that the arm researches and may buy. */
+    shortlistSize: z.number().int().min(1).max(60),
+    research: z.object({ effort: z.enum(["low", "medium", "high"]), maxTokens: z.number().int().min(1000) }).strict(),
+    decision: z.object({ effort: z.enum(["low", "medium", "high"]), maxTokens: z.number().int().min(1000) }).strict(),
+    documents: z.object({ maxCharsPerSection: z.number().int().min(1000), eightKDays: z.number().int().min(0) }).strict(),
+    budget: z.object({ monthlyCapGbp: z.number().positive() }).strict(),
+  })
+  .strict();
+export type AiConfig = z.infer<typeof AiConfig>;
+
+const DIR = path.join(process.cwd(), "src/strategies/ai");
+
+export function loadAiConfig(id: string): AiConfig & { hash: string } {
+  const cfg = AiConfig.parse(JSON.parse(fs.readFileSync(path.join(DIR, `${id}.json`), "utf8")));
+  return { ...cfg, hash: createHash("sha256").update(canonicalJson(cfg)).digest("hex") };
+}
+
+export function aiConfigsFor(control: string): string[] {
+  if (!fs.existsSync(DIR)) return [];
+  return fs
+    .readdirSync(DIR)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.replace(/\.json$/, ""))
+    .filter((id) => loadAiConfig(id).control === control)
+    .sort();
+}
+
+/** The frozen copy stored on a portfolio. */
+export function parseStoredAiConfig(json: string): AiConfig & { hash: string } {
+  const v = JSON.parse(json);
+  return { ...AiConfig.parse(v.config), hash: v.hash };
+}
+export const storeAiConfig = (c: AiConfig & { hash: string }) => {
+  const { hash, ...config } = c;
+  return canonicalJson({ config, hash });
+};

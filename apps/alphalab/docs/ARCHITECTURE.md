@@ -5,7 +5,7 @@ approved**: the open questions are in [DECISIONS.md](DECISIONS.md). When a
 decision changes this document, update it and add a dated line to the change
 log at the bottom.
 
-Related: [SCHEMA.md](SCHEMA.md) (database), [BUFFETT_QUANT.md](BUFFETT_QUANT.md)
+Related: [SCHEMA.md](SCHEMA.md) (database), [BUFFETT_QUANT.md](BUFFETT_QUANT.md), [BUFFETT_AI.md](BUFFETT_AI.md)
 (first strategy), [CHECKLIST.md](CHECKLIST.md) (build progress).
 
 ---
@@ -358,3 +358,14 @@ provider's current price list when D4 is decided.
   performance and risk measures, and the portfolio pages. `npm run job --
   daily` now also advances every live experiment. The first dry run found
   share-count bugs (D11): engine v6, `buffett-quant@2`.
+* 2026-12-07 — Phase 4 built (not yet run against the real model): AI
+  configs in `src/strategies/ai` (buffett-ai@1, claude-sonnet-5-5 pinned,
+  £30/month cap), provider interface with an Anthropic adapter (batch and
+  sync, structured JSON outputs, no server-side model fallback: a refusal is
+  an invalid answer and the arm holds) and a mock for tests; filing text from
+  EDGAR for the full-information arm; the pure constraint validator
+  (`engine/constraints.ts`) and intervention classifier
+  (`engine/interventions.ts`); quant_rec[A] for AI books; a resumable AI
+  stage per round (`jobs/ai.ts`); journal, interventions, theses and the
+  shadow book (marked at +30/90/180 days, trading costs excluded); pages
+  `/ai` and `/journal/[id]`. Migrations 0006–0007. Details: BUFFETT_AI.md.

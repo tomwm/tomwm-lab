@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import { validate, type BookState, type Limits } from "./constraints";
+import { cashReturn, classify, gbpReturn, valueAdded } from "./interventions";
+
+const LIM: Limits = {
+  maxPositionWeight: 0.1, maxSectorWeight: 0.3, driftPosition: 0.12, driftSector: 0.35, maxHoldings: 25, minTradeGbp: 1000,
+  maxBuysPerRound: 4, maxSellsPerRound: 4, costRate: 0.0045, paused: false,
+};
+const universe = new Map<string, string | null>([
+  ["a", "Tech"], ["b", "Tech"], ["c", "Tech"], ["d", "Tech"], ["e", "Health"], ["f", "Health"], ["g", "Energy"], ["h", "Energy"], ["x", "Tech"],
+]);
+const book = (o: Partial<BookState> = {}): BookState => ({ cashGbp: 100_000, holdings: [], universe, buyable: new Set(["a", "b", "c", "d", "e", "f", "g", "h"]), initialBuild: false, ...o });
+
+describe("constraint validator", () => {
+  it("cuts a buy to the 10% position cap", () => {
+    const v = validate(book(), [{ securityId: "a", tradeGbp: 50_000, priority: 1 }], LIM);
+    expect(v.trades).toEqual([expect.objectContaining({ securityId: "a", side: "buy", gbp: 10_000 })]);
+    expect(v.trades[0].notes[0]).toMatch(/position cap/);
+  });
+
+  it("refuses short sales and new positions off the shortlist or outside the universe", () => {
+    const v = validate(book(), [
+      { securityId: "a", tradeGbp: -5_000, priority: 1 },
+      { securityId: "x", tradeGbp: 5_000, priority: 1 },
+      { securityId: "zz", tradeGbp: 5_000, priority: 1 },
+    ], LIM);
+    expect(v.trades).toEqual([]);
+    expect(v.rejected.find((r) => r.securityId === "a")!.reason).toMatch(/short/);
+    expect(v.rejected.find((r) => r.securityId === "x")!.reason).toMatch(/shortlist/);
+    expect(v.rejected.find((r) => r.securityId === "zz")!.reason).toMatch(/universe/);
+  });
+
+  it("keeps a sector at or under 30% at purchase", () => {
+    const v = validate(book(), ["a", "b", "c", "d"].map((id, i) => ({ securityId: id, tradeGbp: 10_000, priority: i + 1 })), LIM);
+    expect(v.trades.map((t) => [t.securityId, t.gbp])).toEqual([["a", 10_000], ["b", 10_000], ["c", 10_000]]);
+    expect(v.rejected[0]).toMatchObject({ securityId: "d" });
+  });
+
+  it("never spends more cash than it has, after costs, and buys in priority order", () => {
+    const holdings = Array.from({ length: 9 }, (_, i) => ({ securityId: `h${i}`, sector: `S${i}`, valueGbp: 9_000 }));
+    const v = validate(book({ cashGbp: 19_000, holdings }), [
+      { securityId: "e", tradeGbp: 10_000, priority: 2 },
+      { securityId: "g", tradeGbp: 10_000, priority: 1 },
+    ], LIM);
+    expect(v.trades.find((t) => t.securityId === "g")!.gbp).toBe(10_000);
+    const e = v.trades.find((t) => t.securityId === "e")!;
+    expect(e.notes).toContain("cut to the cash available after costs");
+    expect(e.gbp * (1 + LIM.costRate) + 10_000 * (1 + LIM.costRate)).toBeLessThanOrEqual(19_000 + 1e-6);
+  });
+
+  it("drops trades under the £1,000 minimum, and limits new positions a round", () => {
+    const v = validate(book(), [
+      { securityId: "a", tradeGbp: 500, priority: 1 },
+      ...["e", "f", "g", "h", "b"].map((id, i) => ({ securityId: id, tradeGbp: 5_000, priority: i + 2 })),
+    ], LIM);
+    expect(v.rejected.find((r) => r.securityId === "a")!.reason).toMatch(/minimum/);
+    expect(v.trades).toHaveLength(4);
+    expect(v.rejected.find((r) => r.securityId === "b")!.reason).toMatch(/new positions a round/);
+    // The first round builds the book: no per-round limit.
+    expect(validate(book({ initialBuild: true }), ["e", "f", "g", "h", "b"].map((id, i) => ({ securityId: id, tradeGbp: 5_000, priority: i })), LIM).trades).toHaveLength(5);
+  });
+
+  it("trims a position that drifted above 12% back to 10%, whatever was proposed", () => {
+    const v = validate(book({ cashGbp: 87_000, holdings: [{ securityId: "e", sector: "Health", valueGbp: 13_000 }] }), [], LIM);
+    expect(v.trades).toEqual([expect.objectContaining({ securityId: "e", side: "sell", gbp: 3_000, forced: true })]);
+    // 11% is inside the band: left alone.
+    expect(validate(book({ cashGbp: 89_000, holdings: [{ securityId: "e", sector: "Health", valueGbp: 11_000 }] }), [], LIM).trades).toEqual([]);
+  });
+
+  it("caps holdings at 25 and does nothing at all when paused", () => {
+    const holdings = Array.from({ length: 25 }, (_, i) => ({ securityId: `h${i}`, sector: `S${i}`, valueGbp: 3_000 }));
+    const v = validate(book({ cashGbp: 25_000, holdings }), [{ securityId: "a", tradeGbp: 5_000, priority: 1 }], LIM);
+    expect(v.rejected[0].reason).toMatch(/25 holdings/);
+    const p = validate(book(), [{ securityId: "a", tradeGbp: 5_000, priority: 1 }], { ...LIM, paused: true });
+    expect(p.trades).toEqual([]);
+    expect(p.rejected[0].reason).toBe("paused");
+  });
+
+  it("sells in full when what's left would be under the minimum, and counts it against the exit limit", () => {
+    const v = validate(book({ cashGbp: 90_000, holdings: [{ securityId: "e", sector: "Health", valueGbp: 5_000 }] }), [{ securityId: "e", tradeGbp: -4_500, priority: 1 }], LIM);
+    expect(v.trades[0]).toMatchObject({ side: "sell", gbp: 5_000, fullExit: true });
+  });
+});
+
+describe("intervention classifier", () => {
+  const trade = (securityId: string, side: "buy" | "sell", gbp: number, fullExit = false) => ({ securityId, side, gbp, fullExit, proposedGbp: gbp, notes: [], forced: false });
+  const held = new Set(["h1", "h2", "h3"]);
+  const quant = new Map([
+    ["b1", { action: "buy" as const, tradeGbp: 5_000 }],
+    ["b2", { action: "buy" as const, tradeGbp: 5_000 }],
+    ["b3", { action: "buy" as const, tradeGbp: 5_000 }],
+    ["h1", { action: "sell" as const, tradeGbp: -5_000 }],
+    ["h2", { action: "hold" as const, tradeGbp: 0 }],
+    ["h3", { action: "hold" as const, tradeGbp: 0 }],
+  ]);
+  const stated = new Map([
+    ["b1", { action: "avoid" as const, agreesWithQuant: false }],
+    ["b2", { action: "defer" as const, agreesWithQuant: false }],
+    ["b3", { action: "buy" as const, agreesWithQuant: false }],
+    ["n1", { action: "buy" as const, agreesWithQuant: false }],
+    ["h1", { action: "hold" as const, agreesWithQuant: false }],
+    ["h2", { action: "sell" as const, agreesWithQuant: false }],
+    ["h3", { action: "hold" as const, agreesWithQuant: true }],
+  ]);
+  const trades = new Map([
+    ["b3", trade("b3", "buy", 9_000)],
+    ["n1", trade("n1", "buy", 5_000)],
+    ["h2", trade("h2", "sell", 4_000, true)],
+  ]);
+
+  it("names each kind of deviation and ignores agreement", () => {
+    const c = classify([...quant.keys(), ...stated.keys()], held, quant, stated, trades, 1000);
+    expect(Object.fromEntries(c.map((x) => [x.securityId, x.kind]))).toEqual({ b1: "rejection", b2: "timing", b3: "allocation", n1: "selection", h1: "retention", h2: "exit" });
+  });
+
+  it("doesn't count a validator cut as a judgement when the AI agreed", () => {
+    const c = classify(["b1"], held, quant, new Map([["b1", { action: "buy" as const, agreesWithQuant: true }]]), new Map(), 1000);
+    expect(c).toEqual([]);
+    const cut = new Map([["b1", { ...trade("b1", "buy", 3_000), proposedGbp: 5_000 }]]);
+    expect(classify(["b1"], held, quant, new Map([["b1", { action: "buy" as const, agreesWithQuant: true }]]), cut, 1000)).toEqual([]);
+  });
+
+  it("counts a smaller buy as allocation even when the AI says it agrees", () => {
+    const smaller = new Map([["b1", trade("b1", "buy", 3_000)]]);
+    const c = classify(["b1"], held, quant, new Map([["b1", { action: "buy" as const, agreesWithQuant: true }]]), smaller, 1000);
+    expect(c.map((x) => x.kind)).toEqual(["allocation"]);
+  });
+
+  it("values a deviation against cash, from the same open", () => {
+    // $100 open at 1.25 → $110 close plus $1 dividend (15% withheld) at 1.25: +10.85%.
+    const r = gbpReturn({ open0: 100, fx0: 1.25, closeH: 110, fxH: 1.25, dividendsLocal: 1, withholding: 0.15 });
+    expect(r).toBeCloseTo(0.1085, 6);
+    const c = cashReturn(Array(30).fill(3.65));
+    expect(c).toBeCloseTo(0.003004, 5);
+    // Rejecting a £5,000 buy that then rose 10.85% cost about £527.
+    expect(valueAdded(-5_000, r, c)).toBeCloseTo(-5_000 * (r - c), 6);
+    expect(valueAdded(-5_000, r, c)).toBeLessThan(-500);
+  });
+});

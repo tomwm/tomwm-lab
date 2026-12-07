@@ -117,6 +117,26 @@ Proposal as written:
 | `position_ledger` 🔒 | id, portfolio_id, security_id, at, qty_delta_e6, kind (trade / split / delisting), ref_id | Sum = holdings |
 | `portfolio_snapshots` | portfolio_id, date, cash_gbp_e4, holdings_value_gbp_e4, total_gbp_e4, holdings_json, ledger_hash | **Derived**; can be rebuilt from ledgers + prices, and a test does exactly that |
 
+### Phase 4 as built
+
+* `portfolios` gains `info_mode` (structured / full), `control_portfolio_id`
+  and `ai_config_json` (the frozen AI config and its hash). There is no
+  separate `model_configs` table: the config on the portfolio is the pin.
+* `quant_recommendations` holds only `quant_rec[A]` (AI books). The quant
+  book's own recommendations are its `decisions`.
+* AI decisions use the same `decisions` journal and `orders` as the quant,
+  with reasons `AI_agrees`, `AI_differs`, `AI_no_decision`, `V_drift_trim`,
+  `V_adjusted`; the AI's rationale is in `detail_json`.
+* `ai_interventions.kind` covers selection, rejection, allocation, timing,
+  retention and exit; valuation and risk are in `grounds_json`, not kinds.
+* `counterfactuals` stores the trade difference and reference session; the
+  reference open is only known later, so it lives in
+  `counterfactual_outcomes` (with GBP and cash returns).
+* `cost_allocations` stores each portfolio's GBP share as well as the rule.
+* New operational tables: `documents` (filing sections) and
+  `ai_round_state` (resumable batch progress). `theses` and
+  `thesis_reviews` as planned. Triggers in `drizzle/0007`.
+
 ## Evaluation
 
 | Table | Key columns |
