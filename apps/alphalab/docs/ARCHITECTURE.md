@@ -350,3 +350,11 @@ provider's current price list when D4 is decided.
   The web pages compute rankings live from the snapshot; stored rankings
   must reproduce the same hash. Trial run and the open E5 question: see
   BUFFETT_QUANT.md §9 and D10.
+* 2026-12-07 — Phase 3 built: US/UK exchange calendars computed from the
+  holiday rules (they match every price bar on record), the shared
+  execution engine, append-only ledgers with deterministic ids, daily
+  processing (interest, splits, fills at the next open, dividends,
+  delistings, valuation), weekly rounds, VUAG/VWRP/cash benchmarks,
+  performance and risk measures, and the portfolio pages. `npm run job --
+  daily` now also advances every live experiment. The first dry run found
+  share-count bugs (D11): engine v6, `buffett-quant@2`.

@@ -22,8 +22,16 @@ export const SNAPSHOT_TIME_UTC = "22:30:00Z";
  * 1: first build. 2: fiscal years only from annual reports; EBIT fallback;
  *    more capex tags. 3: valuation models (DCF range, margin of safety,
  *    reverse DCF, owner earnings) and Buffett inputs.
+ * 4: split fixes: share counts, EPS and share-count change restated into
+ *    today's shares; volatility and moving averages divided (not multiplied)
+ *    by later splits. Superseded before any strategy used it.
+ * 5: as 4, and a cover-page share count over 400 days old is replaced by the
+ *    latest diluted weighted-average count (multi-class companies).
+ *    Superseded before any strategy used it.
+ * 6: as 5, and the diluted fallback must also be under 400 days old;
+ *    otherwise shares (and market cap) are unknown.
  */
-export const ENGINE_VERSION = 3;
+export const ENGINE_VERSION = 6;
 
 export type SnapshotRow = { securityId: string; metric: string; value: number | null; note: string | null };
 

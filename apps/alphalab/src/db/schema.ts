@@ -263,6 +263,161 @@ export const quantRankings = sqliteTable(
   (t) => [primaryKey({ columns: [t.rankingRunId, t.securityId] }), index("qr_rank").on(t.rankingRunId, t.rank)],
 );
 
+// ---------------------------------------------------------------- portfolios (Phase 3)
+// Money is INTEGER e4 in GBP unless a column says `local`; quantities are
+// INTEGER e6 (fractional shares). Ledgers are append-only: a balance is
+// always the sum of its ledger, and portfolio_values can be rebuilt from the
+// ledgers plus prices (a test does exactly that).
+
+/** An experiment: a set of portfolios started together under one cost model. */
+export const experiments = sqliteTable("experiments", {
+  id: text("id").primaryKey(), // e.g. live-2027-01 or dry-run-2026-10-02
+  name: text("name").notNull(),
+  kind: text("kind", { enum: ["live", "dry_run"] }).notNull(),
+  startDate: text("start_date").notNull(), // first decision round's as-of date (a Friday)
+  costsJson: text("costs_json").notNull(), // ExecutionCosts, frozen with the experiment
+  createdAt: text("created_at").notNull().$defaultFn(now),
+});
+
+export const portfolios = sqliteTable("portfolios", {
+  id: text("id").primaryKey(), // pf_<experiment>_<slug>
+  experimentId: text("experiment_id").notNull().references(() => experiments.id),
+  name: text("name").notNull(),
+  category: text("category", { enum: ["passive", "quant", "ai", "adaptive"] }).notNull(),
+  strategyVersionId: text("strategy_version_id").references(() => strategyVersions.id),
+  /** Passive portfolios: the fund held (null = cash at SONIA). */
+  benchmarkSecurityId: text("benchmark_security_id").references(() => securities.id),
+  startingCapitalE4: integer("starting_capital_e4").notNull(),
+  createdAt: text("created_at").notNull().$defaultFn(now),
+});
+
+/** IMMUTABLE. One weekly round for one experiment. */
+export const decisionRounds = sqliteTable("decision_rounds", {
+  id: text("id").primaryKey(), // round_<experiment>_<asOf>
+  experimentId: text("experiment_id").notNull().references(() => experiments.id),
+  asOf: text("as_of").notNull(),
+  snapshotId: text("snapshot_id").references(() => marketSnapshots.id),
+  /** First session after as-of on the US calendar: when orders fill. */
+  executeOn: text("execute_on").notNull(),
+  /** Per portfolio: skipped buys and why, cash estimate; plus the ranking run used. */
+  summaryJson: text("summary_json").notNull(),
+  createdAt: text("created_at").notNull().$defaultFn(now),
+});
+
+/** IMMUTABLE. The journal: every decision, holds included. */
+export const decisions = sqliteTable(
+  "decisions",
+  {
+    id: text("id").primaryKey(), // dec_<round>_<portfolio>_<security>
+    roundId: text("round_id").notNull().references(() => decisionRounds.id),
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    securityId: text("security_id").notNull().references(() => securities.id),
+    action: text("action", { enum: ["buy", "sell", "trim", "hold"] }).notNull(),
+    reasons: text("reasons").notNull(), // comma-separated rule ids
+    estimateGbpE4: integer("estimate_gbp_e4").notNull(), // signed estimate at the snapshot price
+    detailJson: text("detail_json").notNull(), // rank, hold rank, out-of-band count, metrics used
+  },
+  (t) => [index("decisions_portfolio").on(t.portfolioId, t.roundId)],
+);
+
+/** IMMUTABLE. A deterministic id makes a second order for the same decision impossible. */
+export const orders = sqliteTable(
+  "orders",
+  {
+    id: text("id").primaryKey(), // ord_<round>_<portfolio>_<security>_<side>
+    roundId: text("round_id").notNull().references(() => decisionRounds.id),
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    securityId: text("security_id").notNull().references(() => securities.id),
+    decisionId: text("decision_id").references(() => decisions.id),
+    side: text("side", { enum: ["buy", "sell"] }).notNull(),
+    /** Buys: GBP to spend including costs. Sells: null when qtyE6 is set. */
+    targetGbpE4: integer("target_gbp_e4"),
+    /** Sells: shares to sell (all, for a full sale). */
+    qtyE6: integer("qty_e6"),
+    executeOn: text("execute_on").notNull(),
+  },
+  (t) => [index("orders_execute").on(t.executeOn)],
+);
+
+/** IMMUTABLE. Status history; the latest event is the status. */
+export const orderEvents = sqliteTable("order_events", {
+  id: text("id").primaryKey(), // oe_<order>_<n>
+  orderId: text("order_id").notNull().references(() => orders.id),
+  date: text("date").notNull(),
+  status: text("status", { enum: ["deferred", "filled", "cancelled"] }).notNull(),
+  reason: text("reason"),
+});
+
+/** IMMUTABLE. At most one fill per order (primary key). */
+export const fills = sqliteTable("fills", {
+  orderId: text("order_id").primaryKey().references(() => orders.id),
+  date: text("date").notNull(),
+  currency: text("currency").notNull(),
+  openE4: integer("open_e4").notNull(), // local, the session's open
+  priceE4: integer("price_e4").notNull(), // local, open after spread and slippage
+  qtyE6: integer("qty_e6").notNull(),
+  grossLocalE4: integer("gross_local_e4").notNull(), // qty × price
+  fxRate: real("fx_rate").notNull(), // local units per GBP (1 for GBP)
+  grossGbpE4: integer("gross_gbp_e4").notNull(),
+  spreadBp: real("spread_bp").notNull(),
+  slippageBp: real("slippage_bp").notNull(),
+  commissionGbpE4: integer("commission_gbp_e4").notNull(),
+  stampDutyGbpE4: integer("stamp_duty_gbp_e4").notNull(),
+  fxFeeGbpE4: integer("fx_fee_gbp_e4").notNull(),
+  /** Cash effect: negative for buys (gross + costs), positive for sells (gross − costs). */
+  netGbpE4: integer("net_gbp_e4").notNull(),
+  liquidityCut: integer("liquidity_cut", { mode: "boolean" }).notNull(),
+});
+
+/** IMMUTABLE. Sum = cash. */
+export const cashLedger = sqliteTable(
+  "cash_ledger",
+  {
+    id: text("id").primaryKey(), // deterministic: cl_<portfolio>_<kind>_<ref>
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    date: text("date").notNull(),
+    kind: text("kind", { enum: ["deposit", "trade", "dividend", "withholding", "interest", "delisting"] }).notNull(),
+    amountGbpE4: integer("amount_gbp_e4").notNull(),
+    currency: text("currency").notNull(), // of the underlying flow
+    amountLocalE4: integer("amount_local_e4"),
+    fxRate: real("fx_rate"),
+    refId: text("ref_id"), // order, corporate action, or date
+  },
+  (t) => [index("cash_portfolio").on(t.portfolioId, t.date)],
+);
+
+/** IMMUTABLE. Sum = holdings. */
+export const positionLedger = sqliteTable(
+  "position_ledger",
+  {
+    id: text("id").primaryKey(), // pl_<portfolio>_<kind>_<ref>
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    securityId: text("security_id").notNull().references(() => securities.id),
+    date: text("date").notNull(),
+    qtyDeltaE6: integer("qty_delta_e6").notNull(),
+    kind: text("kind", { enum: ["trade", "split", "delisting"] }).notNull(),
+    /** Trades: GBP cost (buys, positive) or proceeds (sells, negative) incl. costs, for cost basis. */
+    gbpE4: integer("gbp_e4"),
+    refId: text("ref_id"),
+  },
+  (t) => [index("pos_portfolio").on(t.portfolioId, t.date)],
+);
+
+/** DERIVED, rebuildable: daily close valuation. */
+export const portfolioValues = sqliteTable(
+  "portfolio_values",
+  {
+    portfolioId: text("portfolio_id").notNull().references(() => portfolios.id),
+    date: text("date").notNull(),
+    cashGbpE4: integer("cash_gbp_e4").notNull(),
+    holdingsGbpE4: integer("holdings_gbp_e4").notNull(),
+    totalGbpE4: integer("total_gbp_e4").notNull(),
+    holdingsJson: text("holdings_json").notNull(), // [{securityId, qtyE6, priceE4, fx, valueGbpE4}]
+    stale: integer("stale", { mode: "boolean" }).notNull(), // a holding used an older close
+  },
+  (t) => [primaryKey({ columns: [t.portfolioId, t.date] })],
+);
+
 // ---------------------------------------------------------------- operations
 
 export const jobRuns = sqliteTable("job_runs", {

@@ -8,7 +8,7 @@ import { listConfigFiles, loadConfigFile, screenInputs } from "@/engine/strategy
 import { rankUniverse } from "@/engine/strategy/rank";
 import { recommend } from "@/engine/strategy/recommend";
 
-export const DEFAULT_STRATEGY = "buffett-quant@1";
+export const DEFAULT_STRATEGY = "buffett-quant@2";
 
 /**
  * A strategy applied to the newest snapshot built with its engine version.

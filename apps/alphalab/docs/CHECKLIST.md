@@ -19,7 +19,7 @@ Tick items as they land. Phase plan and reasons are in
 - [x] Provider modules: Yahoo chart (prices, splits, dividends, FX), SEC companyfacts + daily index, BoE SONIA
 - [ ] Source documents (filing text) for the full-information AI arm (Phase 4)
 - [x] Exchange seed data
-- [ ] Exchange holiday calendars (Phase 3, needed for execution)
+- [x] Exchange holiday calendars (Phase 3): US and UK rules, matching every bar since 2012 / 2019
 - [x] Universe v1 build and freeze (`us-large@1`, 515 companies)
 - [x] EDGAR ingestion (`companyfacts`, daily filing index) with `filed_at`
 - [x] Price ingestion (raw prices, dividends, splits, GBP/USD) from the Yahoo chart endpoint
@@ -46,15 +46,19 @@ Tick items as they land. Phase plan and reasons are in
 - [x] Tom reviewed the trial run (D10: keep E5); **`buffett-quant@1` frozen** and its 2026-12-04 ranking stored
 
 ## Phase 3 — Execution and benchmarks
-- [ ] Exchange calendar and next-open logic
-- [ ] Execution engine: spreads, slippage, fees, stamp duty, FX, liquidity cap, invalid-price guard
-- [ ] Idempotent orders; double-execution test
-- [ ] Cash and position ledgers; ledger-replay reconciliation test
-- [ ] Dividends, withholding, splits, delistings; reconciliation tests
-- [ ] SONIA on cash
-- [ ] Benchmark portfolios
-- [ ] Performance and risk metrics
-- [ ] Portfolio page and charts
+- [x] Exchange calendar and next-open logic (`src/engine/calendar.ts`)
+- [x] Execution engine: spreads, slippage, fees, stamp duty, FX, liquidity cap, invalid-price guard (`src/engine/execution.ts`)
+- [x] Idempotent orders; double-execution test
+- [x] Cash and position ledgers; ledger-replay reconciliation (test, and `npm run job -- reconcile`)
+- [x] Dividends, withholding, splits, delistings; reconciliation tests (no delisting has happened yet in real data)
+- [x] SONIA on cash, every calendar day
+- [x] Benchmark portfolios: VUAG, VWRP, cash
+- [x] Performance and risk metrics (`src/engine/performance.ts`)
+- [x] Portfolios page and portfolio page with charts
+- [x] Engine v6 share-count and split fixes found by the dry run; `buffett-quant@2` frozen (D11)
+- [x] Dry run 2 Oct – 4 Dec 2026 on `buffett-quant@2`, reconciled
+- [ ] Exxon's history under its old CIK (new holding company CIK has two 10-Qs only)
+- [ ] Start the live experiment (needs the worker repo, or a local daily run)
 
 ## Phase 4 — Buffett triad (MVP)
 - [ ] AI provider interface + Anthropic adapter, batch support, usage logging

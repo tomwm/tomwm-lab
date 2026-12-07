@@ -1,10 +1,11 @@
 # Buffett Quant v1 — proposed methodology
 
-**Status: frozen 2026-12-06 as `buffett-quant@1`** (approved by Tom: D6,
-D9 for rule E4, D10 keeping E5 after the trial run). It is the
-`strategy_versions` row `buffett-quant@1`, a JSON config with a content hash
-(`src/strategies/buffett-quant@1.json`), and can never be edited; any change
-is `@2`.
+**Status: frozen.** Approved by Tom (D6, D9 for rule E4, D10 keeping E5
+after the trial run). First frozen 2026-12-06 as `buffett-quant@1` on engine
+v3; the same rules were re-frozen 2026-12-07 as **`buffett-quant@2` on
+engine v6** after the Phase 3 dry run found share-count bugs in the engine
+(D11). Configs live in `src/strategies/` and as `strategy_versions` rows with
+content hashes; they can never be edited, and any change is a new version.
 
 SPEC §9.1 weights are kept unchanged. Changes from the brief are marked
 **[change]** with the reason.
@@ -155,6 +156,9 @@ id. Hold decisions are recorded too.
   matters.
 
 ## 9. Trial run, 2026-12-04 snapshot (engine v3), before freezing
+
+(Rerun on engine v6 for `@2`: 28 eligible, same funnel shape; E5 still
+the binding gate. See D11.)
 
 Config file `src/strategies/buffett-quant@1.json`, ranking hash `668442854cbb`.
 Reproduce with `npm run job -- preview --as-of=2026-12-04`.

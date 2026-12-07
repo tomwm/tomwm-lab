@@ -73,6 +73,31 @@ timestamp.
 
 ## Portfolios and decisions
 
+**Built in Phase 3 (2026-12-07)** as `experiments`, `portfolios`,
+`decision_rounds`, `decisions`, `orders`, `order_events`, `fills`,
+`cash_ledger`, `position_ledger` (all 🔒 except the first two) and the
+derived `portfolio_values`. Differences from the proposal below:
+
+* Money in the ledgers is GBP e4 with the local amount and FX rate
+  alongside; fills keep the session's open, the fill price, spread and
+  slippage in basis points, and each fee.
+* Shares are fractional (e6), so a £5,000 position in a $1,000 share is
+  still 5% of the book. UK brokers offer fractional US shares.
+* Dividends are credited on the **ex-date**: Yahoo gives no pay date. Cash
+  arrives a few weeks early, identically for every portfolio.
+* SONIA is credited every calendar day on the previous day's closing cash,
+  at the latest rate published before that day.
+* Orders carry a GBP target (buys, trims) or sell everything held (full
+  sells), so a split between decision and fill can't leave a wrong
+  quantity.
+* A fill refused for a bad price waits one session, then is cancelled with
+  its reason in `order_events`.
+* Recommendations aren't stored separately: the quant arm's
+  recommendation *is* its decision (`decisions`); AI arms get their own
+  tables in Phase 4.
+
+Proposal as written:
+
 | Table | Key columns | Notes |
 |---|---|---|
 | `portfolios` | `id`, experiment_id, name, category (passive / quant / ai / adaptive), strategy_version_id, benchmark_id, status, started_at, starting_capital_e4 | |

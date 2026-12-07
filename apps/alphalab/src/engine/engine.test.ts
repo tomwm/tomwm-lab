@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PitFacts, type Fact } from "./pit";
-import { cagr, computeMetrics, ebit, priceReturn, roic, fiscalYear } from "./metrics";
+import { adjustedTail, cagr, computeMetrics, ebit, priceReturn, roic, fiscalYear, splitFactor } from "./metrics";
 import { percentiles } from "./scores";
 import { snapshotHash } from "@/jobs/snapshot";
 
@@ -66,6 +66,48 @@ describe("metrics", () => {
     ];
     const r = priceReturn(bars, [{ exDate: "2024-06-10", ratio: 10 }], "2024-06-07", "2024-06-10");
     expect(r).toBeCloseTo(121 * 10 / 1200 - 1, 10);
+  });
+
+  it("restates earlier prices into today's shares for volatility and averages", () => {
+    const bars = [
+      { date: "2026-08-07", close: 90 },
+      { date: "2026-08-10", close: 92 },
+      { date: "2026-08-11", close: 46.5 },
+    ];
+    expect(adjustedTail(bars, [{ exDate: "2026-08-11", ratio: 2 }], "2026-08-11", 3)).toEqual([45, 46, 46.5]);
+    expect(splitFactor([{ exDate: "2026-08-11", ratio: 2 }], "2026-07-31", "2026-10-02")).toBe(2);
+    expect(splitFactor([{ exDate: "2026-08-11", ratio: 2 }], "2026-08-11", "2026-10-02")).toBe(1);
+  });
+
+  it("restates a share count reported before a split (the Monster 2026 case)", () => {
+    const pf = new PitFacts(
+      [
+        { tag: "dei:EntityCommonStockSharesOutstanding", unit: "shares", periodStart: null, periodEnd: "2026-07-31", value: 979e6, filedAt: "2026-08-07", form: "10-Q" },
+        inst("us-gaap:Assets", "2026-06-30", 500, "2026-08-07"),
+      ],
+      "2026-10-02",
+    );
+    const m = computeMetrics({ facts: pf, bars: [{ date: "2026-10-01", close: 42 }], volumes: [], splits: [{ exDate: "2026-08-11", ratio: 2 }], dividends: [], asOf: "2026-10-02" });
+    expect(m.shares.value).toBe(1958e6);
+    expect(m.market_cap.value).toBe(42 * 1958e6);
+    expect(m.shares.note).toMatch(/×2 for later splits/);
+  });
+
+  it("replaces a years-old cover-page share count with the latest diluted count", () => {
+    const pf = new PitFacts(
+      [
+        { tag: "dei:EntityCommonStockSharesOutstanding", unit: "shares", periodStart: null, periodEnd: "2010-10-27", value: 123e6, filedAt: "2010-11-01", form: "10-Q" },
+        { tag: "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding", unit: "shares", periodStart: "2026-01-01", periodEnd: "2026-09-30", value: 910e6, filedAt: "2026-10-30", form: "10-Q" },
+        { tag: "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding", unit: "shares", periodStart: "2026-07-01", periodEnd: "2026-09-30", value: 905e6, filedAt: "2026-10-30", form: "10-Q" },
+      ],
+      "2026-12-04",
+    );
+    const m = computeMetrics({ facts: pf, bars: [{ date: "2026-12-03", close: 500 }], volumes: [], splits: [{ exDate: "2014-01-22", ratio: 10 }], dividends: [], asOf: "2026-12-04" });
+    expect(m.shares.value).toBe(905e6); // the quarter, not the year-to-date; no split since it was filed
+    expect(m.shares.note).toMatch(/too old/);
+    const stale = computeMetrics({ facts: pf, bars: [{ date: "2028-03-01", close: 500 }], volumes: [], splits: [], dividends: [], asOf: "2028-03-01" });
+    expect(stale.shares.value).toBeNull();
+    expect(stale.market_cap.value).toBeNull();
   });
 
   it("returns null growth when either end is not positive", () => {

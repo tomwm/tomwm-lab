@@ -57,11 +57,14 @@ type Year = {
   cash: number | null;
   sti: number | null;
   dilutedShares: number | null;
+  /** Statements restate share counts for splits before they are issued, so later splits count from here. */
+  dilutedSharesFiledAt: string | null;
   currentAssets: number | null;
   currentLiabilities: number | null;
   dividendsPaid: number | null;
   buybacks: number | null;
   epsDiluted: number | null;
+  epsDilutedFiledAt: string | null;
 };
 
 const v = (p: Picked | null) => (p ? p.value : null);
@@ -114,11 +117,13 @@ export function fiscalYear(pf: PitFacts, end: string): Year {
     cash: v(a("cash")),
     sti: v(a("shortTermInvestments")),
     dilutedShares: v(a("dilutedShares")),
+    dilutedSharesFiledAt: a("dilutedShares")?.filedAt ?? null,
     currentAssets: v(a("currentAssets")),
     currentLiabilities: v(a("currentLiabilities")),
     dividendsPaid: v(a("dividendsPaid")),
     buybacks: v(a("buybacks")),
     epsDiluted: v(a("epsDiluted")),
+    epsDilutedFiledAt: a("epsDiluted")?.filedAt ?? null,
   };
 }
 
@@ -185,12 +190,17 @@ const shiftMonths = (d: string, m: number) => {
   return x.toISOString().slice(0, 10);
 };
 
-/** Split-adjusted closes over the last `n` bars up to `date`. */
-function adjustedTail(bars: PriceBar[], splits: SplitEvent[], date: string, n: number): number[] {
+/** Product of split ratios with ex-date in (after, upTo]: how many shares one share then became. */
+export function splitFactor(splits: SplitEvent[], after: string, upTo: string): number {
+  return splits.filter((s) => s.exDate > after && s.exDate <= upTo).reduce((f, s) => f * s.ratio, 1);
+}
+
+/** Closes over the last `n` bars up to `date`, restated in today's shares (earlier prices divided by later splits). */
+export function adjustedTail(bars: PriceBar[], splits: SplitEvent[], date: string, n: number): number[] {
   const end = bars.findLastIndex((b) => b.date <= date);
   if (end < 0) return [];
   const slice = bars.slice(Math.max(0, end - n + 1), end + 1);
-  return slice.map((b) => b.close * splits.filter((s) => s.exDate > b.date && s.exDate <= bars[end].date).reduce((f, s) => f * s.ratio, 1));
+  return slice.map((b) => b.close / splitFactor(splits, b.date, bars[end].date));
 }
 
 // ------------------------------------------------------------ all metrics
@@ -260,11 +270,23 @@ export function computeMetrics(inp: MetricInputs): Metrics {
   set("net_debt", netDebt, debt.note);
 
   // --- size
-  const shares = pf.latestInstant("sharesOutstanding");
-  const sharesN = shares?.value ?? fy?.dilutedShares ?? null;
+  // Shares outstanding, restated into today's shares. Preferred: the cover-
+  // page count, if under 400 days old (multi-class companies often stop
+  // reporting it in a form companyfacts keeps, leaving a years-old figure).
+  // Otherwise the latest diluted weighted-average count from any filing, if
+  // its period ended under 400 days ago. Otherwise unknown.
+  // A cover count is as of its own date; statement figures as of their
+  // filing (ASC 260 restates them for splits before issue).
+  const dei = pf.latestInstant("sharesOutstanding");
+  const deiFresh = dei != null && days(dei.periodEnd, inp.asOf) <= 400;
+  const dilutedAny = pf.latestDuration("dilutedShares");
+  const diluted = dilutedAny != null && days(dilutedAny.periodEnd, inp.asOf) <= 400 ? dilutedAny : null;
+  const sharesSrc = deiFresh ? { value: dei.value, from: dei.periodEnd, label: `dei ${dei.periodEnd}` } : diluted ? { value: diluted.value, from: diluted.filedAt, label: `diluted weighted average, period to ${diluted.periodEnd}${dei ? ` (cover count from ${dei.periodEnd} too old)` : ""}` } : null;
+  const sharesSplit = sharesSrc ? splitFactor(inp.splits, sharesSrc.from, inp.asOf) : 1;
+  const sharesN = sharesSrc ? sharesSrc.value * sharesSplit : null;
   const mcap = price != null && sharesN != null ? price * sharesN : null;
   const ev = mcap != null && netDebt != null ? mcap + netDebt : null;
-  set("shares", sharesN, shares ? `dei ${shares.periodEnd}` : fy?.dilutedShares != null ? "diluted weighted average (no dei count)" : undefined);
+  set("shares", sharesN, sharesSrc ? `${sharesSrc.label}${sharesSplit !== 1 ? `, ×${sharesSplit} for later splits` : ""}` : dilutedAny || dei ? "share counts too old" : "no share count");
   set("market_cap", mcap);
   set("enterprise_value", ev);
 
@@ -302,7 +324,8 @@ export function computeMetrics(inp: MetricInputs): Metrics {
   set("revenue_growth_1y", years.length >= 2 ? (div(revs.at(-1), revs.at(-2)) ?? NaN) - 1 : null);
   set("revenue_cagr_3y", years.length >= 4 ? cagr(revs.at(-4)!, revs.at(-1)!, 3) : null);
   set("revenue_cagr_5y", years.length >= 6 ? cagr(revs.at(-6)!, revs.at(-1)!, 5) : null);
-  set("eps_growth_1y", years.length >= 2 && (years.at(-2)!.epsDiluted ?? 0) > 0 ? (div(years.at(-1)!.epsDiluted, years.at(-2)!.epsDiluted) ?? NaN) - 1 : null);
+  const eps = (y: Year) => (y.epsDiluted == null ? null : y.epsDiluted / splitFactor(inp.splits, y.epsDilutedFiledAt ?? y.end, inp.asOf));
+  set("eps_growth_1y", years.length >= 2 && (eps(years.at(-2)!) ?? 0) > 0 ? (div(eps(years.at(-1)!), eps(years.at(-2)!)) ?? NaN) - 1 : null);
   set("fcf_cagr_3y", years.length >= 4 ? cagr(years.at(-4)!.fcf, years.at(-1)!.fcf, 3) : null);
 
   // --- resilience
@@ -323,7 +346,7 @@ export function computeMetrics(inp: MetricInputs): Metrics {
   set("dividend_yield", price ? divPs / price : null);
   set("payout_ratio", fy?.netIncome != null && fy.netIncome > 0 && fy.dividendsPaid != null ? fy.dividendsPaid / fy.netIncome : null);
   set("buyback_yield", mcap ? div(ttm("buybacks")?.value ?? null, mcap) : null);
-  const ds = years.map((y) => y.dilutedShares);
+  const ds = years.map((y) => (y.dilutedShares == null ? null : y.dilutedShares * splitFactor(inp.splits, y.dilutedSharesFiledAt ?? y.end, inp.asOf)));
   set("share_count_cagr_5y", years.length >= 6 ? cagr(ds.at(-6)!, ds.at(-1)!, 5) : years.length >= 4 ? cagr(ds.at(-4)!, ds.at(-1)!, 3) : null, years.length >= 6 ? "5y" : "3y");
 
   // --- momentum and trading

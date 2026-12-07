@@ -1,11 +1,14 @@
 // Job runner: `npm run job -- <name> [--force] [--only=AAPL,MSFT] [--as-of=YYYY-MM-DD] [--strategy=buffett-quant@1]`
 // Each job is idempotent per key; see withJob in common.ts.
 
+import { eq } from "drizzle-orm";
 import { createDb } from "@/db/client";
+import { experiments } from "@/db/schema";
 import { withJob, today } from "./common";
 import { ingestUniverse, ingestFundamentals, ingestNewFilings, ingestPrices, ingestFx, ingestRates } from "./ingest";
 import { buildSnapshotJob, inspectJob, ENGINE_VERSION } from "./snapshot";
 import { previewJob, freezeJob, rankJob } from "./strategy";
+import { advanceExperiment, createExperiment, reconcileExperiment } from "./portfolio";
 
 const args = process.argv.slice(2);
 const name = args.find((a) => !a.startsWith("--"));
@@ -33,8 +36,19 @@ const jobs: Record<string, () => Promise<void>> = {
   preview: () => previewJob(db, strategy, asOf),
   freeze: () => withJob(db, "freeze", strategy, () => freezeJob(db, strategy), { force }),
   rank: () => withJob(db, "rank", `${strategy}:${asOf}`, () => rankJob(db, strategy, asOf), { force }),
+  // Portfolios (Phase 3). --experiment=<id>; experiment also takes --start=<Friday> --kind=live|dry_run.
+  experiment: () =>
+    withJob(db, "experiment", flag("experiment")!, () =>
+      createExperiment(db, { id: flag("experiment")!, name: flag("name") ?? flag("experiment")!, kind: (flag("kind") as "live" | "dry_run") ?? "dry_run", startDate: flag("start")!, strategies: [strategy] }),
+    ),
+  advance: () => withJob(db, "advance", `${flag("experiment")}:${flag("to") ?? asOf}`, () => advanceExperiment(db, flag("experiment")!, flag("to")), { force: true }),
+  reconcile: () => withJob(db, "reconcile", `${flag("experiment")}:${asOf}`, () => reconcileExperiment(db, flag("experiment")!), { force: true }),
   daily: async () => {
     for (const j of ["prices", "fx", "rates", "filings"]) await jobs[j]();
+    // Then move every live experiment forward: fills, dividends, interest, valuations, and Friday rounds.
+    for (const e of await db.select().from(experiments).where(eq(experiments.kind, "live"))) {
+      await withJob(db, "advance", `${e.id}:${asOf}`, () => advanceExperiment(db, e.id, asOf), { force });
+    }
   },
 };
 

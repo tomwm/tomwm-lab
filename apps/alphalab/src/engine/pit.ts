@@ -105,6 +105,28 @@ export class PitFacts {
   }
 
   /**
+   * The most recently ended period of a duration concept, any length
+   * (quarter, year-to-date or year); among equal ends the shortest period,
+   * which is the most current. Used for weighted-average share counts.
+   */
+  latestDuration(concept: ConceptName): Picked | null {
+    for (const { tag, rank, unit } of this.candidates(concept)) {
+      let best: Fact | null = null;
+      for (const f of this.byTag.get(tag) ?? []) {
+        if (f.unit !== unit || f.periodStart == null) continue;
+        const better =
+          !best ||
+          f.periodEnd > best.periodEnd ||
+          (f.periodEnd === best.periodEnd && days(f.periodStart, f.periodEnd) < days(best.periodStart!, best.periodEnd)) ||
+          (f.periodEnd === best.periodEnd && f.periodStart === best.periodStart && f.filedAt > best.filedAt);
+        if (better) best = f;
+      }
+      if (best) return { value: best.value, tag, periodEnd: best.periodEnd, filedAt: best.filedAt, fallback: rank > 0 };
+    }
+    return null;
+  }
+
+  /**
    * Trailing twelve months for a flow concept: the last fiscal year plus the
    * year-to-date since it, minus the same year-to-date a year earlier.
    * Falls back to the last fiscal year when no later quarter is filed.

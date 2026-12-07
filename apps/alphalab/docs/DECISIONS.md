@@ -9,6 +9,20 @@ _None._
 
 ## Decided
 
+### D11. Buffett Quant re-frozen as `@2` on engine v6 — 2026-12-07: confirmed by Tom
+The Phase 3 dry run found share-count bugs in the metrics engine: a cover-
+page share count filed before a stock split wasn't restated (Monster,
+Carvana, SanDisk), price series for volatility and moving averages were
+multiplied rather than divided by later splits, and 15 multi-class
+companies (Mastercard, Accenture, Nike, UPS, Regeneron, A. O. Smith and
+others) were using cover counts from 2010–2019. Engine v6 fixes all three
+(v4 and v5 were superseded on the same day without being used).
+`buffett-quant@1` is pinned to engine v3, and frozen versions never change,
+so the **identical rules** are frozen as `buffett-quant@2` on engine v6.
+No rule or parameter changed; nothing live ever ran on `@1`. On the
+2026-12-04 snapshot: 28 eligible (was 29), top-20 differences REGN out,
+AOS and CTSH in, ranks shuffled slightly.
+
 ### D10. Buffett Quant E5 — 2026-12-06: keep as written
 The trial run (BUFFETT_QUANT.md §9) showed margin of safety > 0 leaves 29
 eligible companies, not the 60–120 expected. Tom kept the rule unchanged:
