@@ -53,6 +53,12 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
             {v.exp.exp.kind === "dry_run" && <span className="text-warn"> · dry run: checks the machinery; not the experiment and not evidence of anything</span>}
             {" · "}model {v.cfg!.model} · prompts {v.cfg!.promptVersion} · AI spend this month {money(v.budget!.spentGbp, "GBP")} of the {money(v.budget!.capGbp, "GBP")} cap
           </p>
+          <p className="text-sm">
+            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/ai/export?experiment=${v.exp.exp.id}`} className="inline-block px-3 py-1 rounded border border-accent text-accent hover:bg-surface-2">
+              Export for review
+            </a>
+            <span className="text-muted ml-2">One Markdown file with every decision, rationale, thesis and outcome, plus instructions for an outside reviewer such as ChatGPT.</span>
+          </p>
 
           <section className="overflow-x-auto border border-border rounded-lg bg-surface">
             <table className="w-full text-sm">

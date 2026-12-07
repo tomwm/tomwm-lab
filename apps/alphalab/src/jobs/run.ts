@@ -9,6 +9,8 @@ import { ingestUniverse, ingestFundamentals, ingestNewFilings, ingestPrices, ing
 import { buildSnapshotJob, inspectJob, ENGINE_VERSION } from "./snapshot";
 import { previewJob, freezeJob, rankJob } from "./strategy";
 import { advanceExperiment, createExperiment, reconcileExperiment } from "./portfolio";
+import { reviewMarkdown } from "./review-export";
+import { mkdir, writeFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
 const name = args.find((a) => !a.startsWith("--"));
@@ -44,6 +46,14 @@ const jobs: Record<string, () => Promise<void>> = {
     ),
   advance: () => withJob(db, "advance", `${flag("experiment")}:${flag("to") ?? asOf}`, () => advanceExperiment(db, flag("experiment")!, flag("to"), console.log, { batch: !args.includes("--sync") }), { force: true }),
   reconcile: () => withJob(db, "reconcile", `${flag("experiment")}:${asOf}`, () => reconcileExperiment(db, flag("experiment")!), { force: true }),
+  // Not recorded as a job run: writes the review pack for --experiment=<id> to data/exports/.
+  export: async () => {
+    const id = flag("experiment")!;
+    await mkdir("data/exports", { recursive: true });
+    const file = `data/exports/alphalab-review-${id}-${today()}.md`;
+    await writeFile(file, await reviewMarkdown(db, id));
+    console.log(`wrote ${file}`);
+  },
   daily: async () => {
     for (const j of ["prices", "fx", "rates", "filings"]) await jobs[j]();
     // Then move every live experiment forward: fills, dividends, interest, valuations, and Friday rounds.
