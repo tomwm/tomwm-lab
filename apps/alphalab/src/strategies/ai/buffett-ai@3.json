@@ -1,0 +1,25 @@
+{
+  "id": "buffett-ai@3",
+  "philosophy": "buffett",
+  "name": "Buffett AI v3",
+  "description": "As v2, plus: the model supplies return inputs and a bear value, and the code computes the expected return (tested against the 10% hurdle) and the largest weight the downside allows; the decision gets the arithmetic for each name, must answer cost-aware switch candidates, and explains any departure from research's numbers; theses carry early warnings (D13).",
+  "control": "buffett-quant@2",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "buffett-ai-prompts@3",
+  "shortlistSize": 25,
+  "research": { "effort": "medium", "maxTokens": 12000 },
+  "decision": { "effort": "high", "maxTokens": 32000 },
+  "documents": { "maxCharsPerSection": 16000, "eightKDays": 120 },
+  "budget": { "monthlyCapGbp": 30 },
+  "cash": { "hurdleAnnualReturn": 0.1, "maxCashWeight": 0.25 },
+  "sizing": {
+    "bands": [
+      { "downside": -0.25, "maxWeight": 0.1 },
+      { "downside": -0.4, "maxWeight": 0.07 },
+      { "downside": -0.6, "maxWeight": 0.05 }
+    ],
+    "floorWeight": 0.03,
+    "lowConfidence": { "below": 0.5, "maxWeight": 0.05 }
+  }
+}

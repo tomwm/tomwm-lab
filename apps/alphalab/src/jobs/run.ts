@@ -10,6 +10,7 @@ import { buildSnapshotJob, inspectJob, ENGINE_VERSION } from "./snapshot";
 import { previewJob, freezeJob, rankJob } from "./strategy";
 import { advanceExperiment, createExperiment, reconcileExperiment } from "./portfolio";
 import { reviewMarkdown } from "./review-export";
+import { copyResearch } from "./ai";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const args = process.argv.slice(2);
@@ -43,8 +44,12 @@ const jobs: Record<string, () => Promise<void>> = {
   experiment: () =>
     withJob(db, "experiment", flag("experiment")!, () =>
       createExperiment(db, { id: flag("experiment")!, name: flag("name") ?? flag("experiment")!, kind: (flag("kind") as "live" | "dry_run") ?? "dry_run", startDate: flag("start")!, strategies: [strategy], ai: flag("ai") ?? args.includes("--ai") }),
+      // Creating is idempotent ("already exists"), so --force only lets a failed attempt's id be reused.
+      { force },
     ),
   advance: () => withJob(db, "advance", `${flag("experiment")}:${flag("to") ?? asOf}`, () => advanceExperiment(db, flag("experiment")!, flag("to"), console.log, { batch: !args.includes("--sync") }), { force: true }),
+  // Copies stored research from one AI config's key to another's that researches identically (--from= --to=).
+  "copy-research": () => withJob(db, "copy-research", `${flag("from")}:${flag("to")}`, () => copyResearch(db, flag("from")!, flag("to")!), { force }),
   reconcile: () => withJob(db, "reconcile", `${flag("experiment")}:${asOf}`, () => reconcileExperiment(db, flag("experiment")!), { force: true }),
   // Not recorded as a job run: writes the review pack for --experiment=<id> to data/exports/.
   export: async () => {

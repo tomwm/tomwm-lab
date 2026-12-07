@@ -10,19 +10,20 @@
 // with category "ai" are read, and only they get calls made for them.
 
 import { createHash } from "crypto";
-import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, like, lt, sql } from "drizzle-orm";
 import type { DB } from "@/db/client";
 import * as s from "@/db/schema";
 import { AnthropicProvider } from "@/ai/anthropic";
-import { parseStoredAiConfig, type AiConfig } from "@/ai/config";
+import { loadAiConfig, parseStoredAiConfig, type AiConfig } from "@/ai/config";
 import type { ResearchInput } from "@/ai/prompts";
 import { promptSet, type PromptSet } from "@/ai/prompt-sets";
 import type { AiCall, AiOutcome, AiProvider, AiUsage } from "@/ai/provider";
-import { DecisionDoc, type DecisionDocV2, type DecisionPosition, type ResearchReport } from "@/ai/schemas";
+import { DecisionDoc, type Computed, type DecisionDocV2, type DecisionDocV3, type DecisionPosition, type ResearchReport, type ResearchReportV3, type ReturnInputs, type StoredResearchV3 } from "@/ai/schemas";
 import { nextSession } from "@/engine/calendar";
 import { cashAfter, limitsFrom, topUpToCashCap, validate, type BookState, type Proposal, type ValidTrade } from "@/engine/constraints";
 import type { ExecutionCosts } from "@/engine/execution";
 import { cashReturn, classify, gbpReturn, HORIZONS, valueAdded, type QuantRec } from "@/engine/interventions";
+import { downside, expectedReturn, sizeCap, switchCandidates, type SizingRule, type SwitchCandidate } from "@/engine/returns";
 import { fetchFilingSections, fetchSubmissions, selectFilings, type FilingRef } from "@/ingest/filings";
 import { insertIgnore, logEvent } from "./common";
 import { barOn, fxOn, lastCloseBefore, secInfo, strategyRanking, type HoldingValue } from "./portfolio";
@@ -90,8 +91,23 @@ async function context(db: DB, round: typeof s.decisionRounds.$inferSelect, pfs:
 }
 type Ctx = Awaited<ReturnType<typeof context>> & { round: typeof s.decisionRounds.$inferSelect; cfg: AiConfig & { hash: string }; prompts: PromptSet };
 
-const reportId = (ctx: Ctx, sec: string, mode: Mode) => `rr_${ctx.strat.snapshotId}_${sec}_${mode}_${ctx.cfg.hash.slice(0, 8)}`;
+/** The last part of a research report id: the whole config's hash, or (v4 on) only what research depends on. */
+export function researchSuffix(cfg: AiConfig & { hash: string }): string {
+  const p = promptSet(cfg.promptVersion);
+  if (p.researchKey === "config") return cfg.hash.slice(0, 8);
+  return sha(JSON.stringify({ researchVersion: p.researchVersion, model: cfg.model, provider: cfg.provider, research: cfg.research, documents: cfg.documents, shortlistSize: cfg.shortlistSize })).slice(0, 8);
+}
+const reportId = (ctx: Ctx, sec: string, mode: Mode) => `rr_${ctx.strat.snapshotId}_${sec}_${mode}_${researchSuffix(ctx.cfg)}`;
 const decisionId = (roundId: string, pfId: string) => `aid_${roundId}_${pfId}`;
+
+/** v3 (D13): the expected return, downside and size cap the code computes from a report's or position's inputs. */
+export function computeV3(inputs: ReturnInputs | null, bear: number | null, confidence: number | null, price: number | null, sizing: SizingRule): Computed {
+  const d = downside(bear, price);
+  const cap = sizeCap(d, confidence, sizing);
+  const er = expectedReturn(inputs, price);
+  return { price, expectedAnnualReturn: er == null ? null : +er.toFixed(4), downside: d == null ? null : +d.toFixed(4), maxWeight: cap.maxWeight, sizingWhy: cap.why };
+}
+const priceOf = (ctx: Ctx, sec: string) => ctx.strat.metrics.get(sec)?.price ?? null;
 
 // ---------------------------------------------------------------- documents (full information)
 
@@ -174,12 +190,12 @@ async function previousReportFor(db: DB, ctx: Ctx, sec: string, mode: Mode): Pro
     .select({ r: s.researchReports, asOf: s.marketSnapshots.asOf })
     .from(s.researchReports)
     .innerJoin(s.marketSnapshots, eq(s.marketSnapshots.id, s.researchReports.snapshotId))
-    .where(and(eq(s.researchReports.securityId, sec), eq(s.researchReports.infoMode, mode), eq(s.researchReports.promptVersion, ctx.cfg.promptVersion), eq(s.researchReports.valid, true), lt(s.marketSnapshots.asOf, ctx.round.asOf)))
+    .where(and(eq(s.researchReports.securityId, sec), eq(s.researchReports.infoMode, mode), eq(s.researchReports.promptVersion, ctx.prompts.researchVersion), eq(s.researchReports.valid, true), lt(s.marketSnapshots.asOf, ctx.round.asOf)))
     .orderBy(desc(s.marketSnapshots.asOf))
     .limit(1);
   if (!row) return null;
   const r = JSON.parse(row.r.reportJson!);
-  return { asOf: row.asOf.slice(0, 10), recommendation: r.recommendation, classification: r.classification, fairValueLow: r.fairValueLow, fairValueHigh: r.fairValueHigh, expectedAnnualReturn: r.expectedAnnualReturn ?? null, confidence: r.confidence, thesis: r.thesis, valuationAssumptions: r.valuationAssumptions, invalidationConditions: r.invalidationConditions };
+  return { asOf: row.asOf.slice(0, 10), recommendation: r.recommendation, classification: r.classification, fairValueLow: r.fairValueLow, fairValueHigh: r.fairValueHigh, expectedAnnualReturn: r.expectedAnnualReturn ?? null, returnInputs: r.returnInputs, bearValuePerShare: r.bearValuePerShare, confidence: r.confidence, thesis: r.thesis, valuationAssumptions: r.valuationAssumptions, invalidationConditions: r.invalidationConditions };
 }
 
 async function existingReports(db: DB, ids: string[]) {
@@ -201,10 +217,16 @@ async function storeResearch(db: DB, ctx: Ctx, provider: AiProvider, jobs: Resea
       const p = ctx.prompts.researchSchema.safeParse(o.json);
       if (p.success) report = { ...p.data, securityId: j.sec };
       else error = `schema: ${p.error.issues.slice(0, 3).map((x) => `${x.path.join(".")} ${x.message}`).join("; ")}`;
+      if (report && ctx.prompts.generation >= 3) {
+        // v3: the code computes the return and size cap from the inputs, at the snapshot price.
+        const r3 = report as unknown as ResearchReportV3;
+        const computed = computeV3(r3.returnInputs, r3.bearValuePerShare, r3.confidence, priceOf(ctx, j.sec), ctx.cfg.sizing!);
+        report = { ...r3, expectedAnnualReturn: computed.expectedAnnualReturn, computed } as unknown as ResearchReport;
+      }
     }
     await insertIgnore(db, s.researchReports, [
       {
-        id: j.id, securityId: j.sec, snapshotId: ctx.strat.snapshotId, model: provider.model, promptVersion: ctx.cfg.promptVersion, infoMode: j.mode, valid: !!report, error,
+        id: j.id, securityId: j.sec, snapshotId: ctx.strat.snapshotId, model: provider.model, promptVersion: ctx.prompts.researchVersion, infoMode: j.mode, valid: !!report, error,
         reportJson: report ? JSON.stringify(report) : null, recommendation: report?.recommendation ?? null, confidence: report?.confidence ?? null,
         fairValueLowE4: report?.fairValueLow != null ? toE4(report.fairValueLow) : null, fairValueHighE4: report?.fairValueHigh != null ? toE4(report.fairValueHigh) : null,
         documentIdsJson: JSON.stringify(j.documentIds), usageId,
@@ -243,7 +265,7 @@ export async function monthToDateGbp(db: DB, now = new Date()): Promise<number> 
 
 // ---------------------------------------------------------------- decisions
 
-type DecisionJob = { id: string; book: Book; call: AiCall; mustAnswer: string[]; known: Set<string>; previous: Map<string, string> };
+type DecisionJob = { id: string; book: Book; call: AiCall; mustAnswer: string[]; known: Set<string>; previous: Map<string, string>; v3?: V3Check };
 
 async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>): Promise<DecisionJob[]> {
   const reports = await existingReports(db, ctx.books.flatMap((b) => b.researchSet.map((sec) => reportId(ctx, sec, b.mode))));
@@ -273,6 +295,7 @@ async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>
     const previous = await previousActions(db, b.pf.id, ctx.round.asOf);
     const v2 = ctx.prompts.generation >= 2;
     const basis = v2 ? await costBasis(db, b.pf.id, ctx.round.asOf) : new Map<string, { costGbp: number; firstBought: string }>();
+    const v3 = ctx.prompts.generation >= 3 ? v3Context(ctx, b, reports, lim) : null;
     const data = {
       asOf: ctx.round.asOf,
       informationMode: b.mode,
@@ -287,20 +310,76 @@ async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>
         }),
       },
       ...(v2 ? { cashPolicy: ctx.cfg.cash, lastRoundDecisions: Object.fromEntries(previous) } : {}),
+      ...(v3 ? { sizingRule: ctx.cfg.sizing, switchCandidates: v3.switches.map((c) => ({ ...c, sellTicker: ctx.info.get(c.sell)?.ticker, buyTicker: ctx.info.get(c.buy)?.ticker })) } : {}),
       quantRecommendations: b.qrecs.map((q) => ({ ...name(q.securityId), action: q.action, rules: q.reasons.split(","), tradeGbp: Math.round(q.estimateGbpE4 / E4) })),
       mustAnswer,
-      shortlist: ctx.shortlist.map((sec) => ({ ...name(sec), rank: rowOf.get(sec)?.rank, score: rowOf.get(sec)?.totalScore, metrics: keyMetrics(sec), research: digest(sec, b.mode) })),
-      researchOnHoldings: b.holdings.filter((h) => !ctx.shortlist.includes(h.securityId)).map((h) => ({ ...name(h.securityId), metrics: keyMetrics(h.securityId), research: digest(h.securityId, b.mode) })),
+      shortlist: ctx.shortlist.map((sec) => ({ ...name(sec), rank: rowOf.get(sec)?.rank, score: rowOf.get(sec)?.totalScore, metrics: keyMetrics(sec), research: digest(sec, b.mode), ...(v3 ? { numbers: v3.numbers.get(sec) } : {}) })),
+      researchOnHoldings: b.holdings.filter((h) => !ctx.shortlist.includes(h.securityId)).map((h) => ({ ...name(h.securityId), metrics: keyMetrics(h.securityId), research: digest(h.securityId, b.mode), ...(v3 ? { numbers: v3.numbers.get(h.securityId) } : {}) })),
       openTheses: openTheses.map((t) => ({ securityId: t.securityId, opened: t.opened, thesis: t.thesis, counterThesis: t.counterThesis, invalidation: JSON.parse(t.invalidationJson), lastReview: t.lastReview })),
       recentDecisions: recent.map((r) => {
         const d = JSON.parse(r.d.detailJson);
         return { asOf: r.asOf, securityId: r.d.securityId, action: r.d.action, statedAction: d.statedAction ?? null, rationale: d.rationale ?? null };
       }),
     };
-    const call: AiCall = { customId: customId("d", id), purpose: "decision", system: ctx.prompts.decisionSystem(b.mode, lim, ctx.cfg.cash ?? null), prompt: ctx.prompts.decisionPrompt(data), schema: ctx.prompts.decisionSchema, maxTokens: ctx.cfg.decision.maxTokens, effort: ctx.cfg.decision.effort };
-    jobs.push({ id, book: b, call, mustAnswer, known: new Set([...b.researchSet]), previous });
+    const call: AiCall = { customId: customId("d", id), purpose: "decision", system: ctx.prompts.decisionSystem(b.mode, lim, ctx.cfg.cash ?? null, ctx.cfg.sizing ?? null), prompt: ctx.prompts.decisionPrompt(data), schema: ctx.prompts.decisionSchema, maxTokens: ctx.cfg.decision.maxTokens, effort: ctx.cfg.decision.effort };
+    jobs.push({ id, book: b, call, mustAnswer, known: new Set([...b.researchSet]), previous, ...(v3 ? { v3: v3.check } : {}) });
   }
   return jobs;
+}
+
+type V3Check = { price: Map<string, number | null>; research: Map<string, StoredResearchV3>; sizing: SizingRule; switches: SwitchCandidate[] };
+
+/**
+ * v3: the arithmetic done for the model. For each name, price against the
+ * research fair value range, the computed return and downside, the weight
+ * sizing allows, and the room left under the sizing, position and sector
+ * limits; and the switch candidates, net of a round trip's costs.
+ */
+function v3Context(ctx: Ctx, b: Book, reports: Map<string, typeof s.researchReports.$inferSelect>, lim: ReturnType<typeof limitsFrom>) {
+  const sizing = ctx.cfg.sizing!;
+  const research = new Map<string, StoredResearchV3>();
+  for (const sec of b.researchSet) {
+    const r = reports.get(reportId(ctx, sec, b.mode));
+    if (r?.valid) research.set(sec, JSON.parse(r.reportJson!));
+  }
+  const price = new Map(b.researchSet.map((sec) => [sec, priceOf(ctx, sec)]));
+  const heldValue = new Map(b.holdings.map((h) => [h.securityId, h.valueGbpE4 / E4]));
+  const sectorValue = (sector: string | null) => b.holdings.filter((h) => h.sector === sector).reduce((a, h) => a + h.valueGbpE4 / E4, 0);
+  const numbers = new Map<string, Record<string, unknown>>();
+  const r4 = (x: number | null) => (x == null || !Number.isFinite(x) ? null : +x.toFixed(4));
+  for (const sec of b.researchSet) {
+    const r = research.get(sec);
+    const p = price.get(sec) ?? null;
+    const c = r?.computed ?? computeV3(null, null, null, p, sizing);
+    const lo = r?.fairValueLow ?? null;
+    const hi = r?.fairValueHigh ?? null;
+    const mid = lo != null && hi != null ? (lo + hi) / 2 : null;
+    const held = heldValue.get(sec) ?? 0;
+    const sector = b.holdings.find((h) => h.securityId === sec)?.sector ?? ctx.info.get(sec)?.sector ?? null;
+    const room = Math.min(Math.min(c.maxWeight, lim.maxPositionWeight) * b.totalGbp - held, lim.maxSectorWeight * b.totalGbp - sectorValue(sector));
+    numbers.set(sec, {
+      price: p,
+      fairValue: [lo, hi],
+      priceVsFairValueLow: p && lo ? r4(p / lo - 1) : null,
+      upsideToMid: p && mid ? r4(mid / p - 1) : null,
+      discountToMid: p && mid ? r4((mid - p) / mid) : null,
+      expectedAnnualReturn: c.expectedAnnualReturn,
+      clearsHurdle: c.expectedAnnualReturn == null ? null : c.expectedAnnualReturn >= ctx.cfg.cash!.hurdleAnnualReturn,
+      downsideToBear: c.downside,
+      maxWeightBySizing: c.maxWeight,
+      sizingBasis: c.sizingWhy,
+      currentWeight: r4(held / b.totalGbp),
+      roomGbp: Math.max(0, Math.floor(room)),
+    });
+  }
+  const er = (sec: string) => research.get(sec)?.computed?.expectedAnnualReturn ?? null;
+  const switches = switchCandidates(
+    b.holdings.map((h) => ({ securityId: h.securityId, er: er(h.securityId) })),
+    ctx.shortlist.filter((sec) => !heldValue.has(sec)).map((sec) => ({ securityId: sec, er: er(sec) })),
+    ctx.cfg.cash!.hurdleAnnualReturn,
+    +(2 * lim.costRate).toFixed(4),
+  );
+  return { numbers, switches, check: { price, research, sizing, switches } satisfies V3Check };
 }
 
 /** What the book last decided on each security: the previous round's AI decision. */
@@ -344,13 +423,26 @@ export type CheckOptions = {
   cash?: { hurdleAnnualReturn: number; maxCashWeight: number };
   previous?: Map<string, string>;
   asOf?: string;
+  /** v3: prices, research and sizing, to compute each position's return; and the switch candidates to answer. */
+  v3?: V3Check;
+  /**
+   * v4 (D14): the cap wins over the hurdle. A cash plan above the cap and a
+   * buy below the hurdle are allowed (the code enforces the cap), and a
+   * position on a security the round doesn't know is dropped, not fatal.
+   */
+  capWins?: boolean;
 };
 
 /** Schema plus the checks a schema can't express. */
-export function checkDecision(json: unknown, mustAnswer: string[], known: Set<string>, held: Set<string>, opts: CheckOptions = {}): { doc: DecisionDoc | null; errors: string[] } {
+export function checkDecision(json: unknown, mustAnswer: string[], known: Set<string>, held: Set<string>, opts: CheckOptions = {}): { doc: DecisionDoc | null; errors: string[]; dropped: string[] } {
   const p = (opts.schema ?? DecisionDoc).safeParse(json);
-  if (!p.success) return { doc: null, errors: p.error.issues.slice(0, 5).map((x) => `${x.path.join(".")}: ${x.message}`) };
+  if (!p.success) return { doc: null, errors: p.error.issues.slice(0, 5).map((x) => `${x.path.join(".")}: ${x.message}`), dropped: [] };
   const errors: string[] = [];
+  const dropped: string[] = [];
+  if (opts.capWins) {
+    for (const pos of p.data.positions) if (!known.has(pos.securityId)) dropped.push(pos.securityId);
+    p.data.positions = p.data.positions.filter((pos) => known.has(pos.securityId));
+  }
   const seen = new Set<string>();
   for (const pos of p.data.positions) {
     if (seen.has(pos.securityId)) errors.push(`${pos.securityId} appears twice`);
@@ -360,14 +452,36 @@ export function checkDecision(json: unknown, mustAnswer: string[], known: Set<st
   }
   for (const id of mustAnswer) if (!seen.has(id)) errors.push(`${id} is in mustAnswer but has no position`);
 
+  if (opts.v3) {
+    // The code computes each position's return and size cap from its inputs, or research's.
+    const doc = p.data as unknown as DecisionDocV3;
+    for (const pos of doc.positions) {
+      const r = opts.v3.research.get(pos.securityId);
+      const own = pos.returnInputs != null || pos.bearValuePerShare != null;
+      const c = computeV3(pos.returnInputs ?? r?.returnInputs ?? null, pos.bearValuePerShare ?? r?.bearValuePerShare ?? null, pos.confidence, opts.v3.price.get(pos.securityId) ?? null, opts.v3.sizing);
+      const researchEr = r?.computed?.expectedAnnualReturn ?? null;
+      Object.assign(pos, { expectedAnnualReturn: c.expectedAnnualReturn, computed: { ...c, researchExpectedReturn: researchEr, ownInputs: own } });
+      if (pos.returnInputs != null && c.expectedAnnualReturn != null && (researchEr == null || Math.abs(c.expectedAnnualReturn - researchEr) > 0.02) && pos.differsFromResearch.trim().length < 15)
+        errors.push(`${pos.securityId}: your inputs give ${(c.expectedAnnualReturn * 100).toFixed(1)}% a year against research's ${researchEr == null ? "none" : `${(researchEr * 100).toFixed(1)}%`}, so differsFromResearch must name the input you changed and the evidence`);
+    }
+    const byPos = new Map(doc.positions.map((x) => [x.securityId, x.action]));
+    for (const c of opts.v3.switches) {
+      const a = doc.switchDecisions.find((x) => x.sell === c.sell && x.buy === c.buy);
+      if (!a) errors.push(`switchDecisions has no answer for selling ${c.sell} to buy ${c.buy}`);
+      else if (a.decision === "switch" && !(["sell", "trim"].includes(byPos.get(c.sell) ?? "") && ["buy", "add"].includes(byPos.get(c.buy) ?? ""))) errors.push(`switch ${c.sell} → ${c.buy}: positions must sell or trim ${c.sell} and buy or add ${c.buy}`);
+      else if (a.decision === "keep" && a.reason.trim().length < 15) errors.push(`keeping ${c.sell} over ${c.buy} needs a specific reason`);
+    }
+  }
+
   if (opts.cash) {
     const doc = p.data as DecisionDocV2;
     const hurdle = opts.cash.hurdleAnnualReturn;
-    if (doc.cashPlan.targetCashWeight > opts.cash.maxCashWeight + 0.005) errors.push(`cashPlan.targetCashWeight ${doc.cashPlan.targetCashWeight} is above the ${opts.cash.maxCashWeight} cap`);
+    if (!opts.capWins && doc.cashPlan.targetCashWeight > opts.cash.maxCashWeight + 0.005) errors.push(`cashPlan.targetCashWeight ${doc.cashPlan.targetCashWeight} is above the ${opts.cash.maxCashWeight} cap`);
     for (const pos of doc.positions) {
       const er = pos.expectedAnnualReturn;
-      if (["buy", "add", "hold"].includes(pos.action) && er == null) errors.push(`${pos.securityId}: ${pos.action} needs an expectedAnnualReturn`);
-      if ((pos.action === "buy" || pos.action === "add") && er != null && er < hurdle - 1e-9) errors.push(`${pos.securityId}: ${pos.action} at an expected ${(er * 100).toFixed(1)}% a year is below the ${(hurdle * 100).toFixed(0)}% hurdle`);
+      // v4: no computable return just ranks last; it doesn't fail the decision.
+      if (!opts.capWins && ["buy", "add", "hold"].includes(pos.action) && er == null) errors.push(opts.v3 ? `${pos.securityId}: ${pos.action} needs returnInputs (research has none to use)` : `${pos.securityId}: ${pos.action} needs an expectedAnnualReturn`);
+      if (!opts.capWins && (pos.action === "buy" || pos.action === "add") && er != null && er < hurdle - 1e-9) errors.push(`${pos.securityId}: ${pos.action} at an expected ${(er * 100).toFixed(1)}% a year is below the ${(hurdle * 100).toFixed(0)}% hurdle`);
       if (isReversal(opts.previous?.get(pos.securityId), pos.action) && pos.whatChanged.trim().length < 15) errors.push(`${pos.securityId}: ${pos.action} reverses last round's ${opts.previous!.get(pos.securityId)}, so whatChanged must name the new fact, price or assumption`);
       if (pos.action === "defer") {
         if (!pos.deferral) errors.push(`${pos.securityId}: defer needs a deferral (missing fact, source, review date)`);
@@ -375,7 +489,7 @@ export function checkDecision(json: unknown, mustAnswer: string[], known: Set<st
       }
     }
   }
-  return { doc: errors.length ? null : p.data, errors };
+  return { doc: errors.length ? null : p.data, errors, dropped };
 }
 
 /** Turns a decision document into trade proposals at the snapshot values. */
@@ -410,7 +524,7 @@ async function openThesesFor(db: DB, pfId: string, held: Set<string>) {
 async function writeBook(
   db: DB,
   ctx: Ctx,
-  job: { id: string; book: Book },
+  job: { id: string; book: Book; v3?: V3Check },
   costs: ExecutionCosts,
   lim: ReturnType<typeof limitsFrom>,
   result: { doc: DecisionDoc | null; error: string | null; retries: number; usageIds: string[]; requestHash: string },
@@ -427,7 +541,53 @@ async function writeBook(
     initialBuild: JSON.parse(ctx.round.summaryJson)[b.pf.id]?.initialBuild ?? false,
   };
   // An invalid or missing decision means the arm holds; drift limits still apply to it.
-  let proposals = result.doc ? proposalsFrom(result.doc, held, b.totalGbp) : [];
+  // v3 sizing (D13): a buy or add above the weight its downside allows is cut to it.
+  const sizeCuts = new Map<string, { asked: number; allowed: number; why: string }>();
+  const maxWeightOf = (sec: string): number => {
+    const own = (result.doc?.positions.find((p) => p.securityId === sec) as { computed?: Computed } | undefined)?.computed;
+    return own?.maxWeight ?? job.v3?.research.get(sec)?.computed?.maxWeight ?? ctx.cfg.sizing?.floorWeight ?? lim.maxPositionWeight;
+  };
+  let sized = result.doc;
+  if (result.doc && job.v3) {
+    sized = {
+      ...result.doc,
+      positions: result.doc.positions.map((p) => {
+        const allowed = maxWeightOf(p.securityId);
+        if (!["buy", "add"].includes(p.action) || p.targetWeight <= allowed + 1e-9) return p;
+        sizeCuts.set(p.securityId, { asked: p.targetWeight, allowed, why: (p as { computed?: Computed }).computed?.sizingWhy ?? "" });
+        return { ...p, targetWeight: allowed };
+      }),
+    };
+  }
+  // v4 (D14): buys below the hurdle only fill what the cap needs. Everything kept or bought
+  // at or above the hurdle counts first; below-hurdle buys share the rest, best computed return first.
+  const hurdleCuts = new Map<string, { asked: number; allowed: number; er: number | null }>();
+  const erOf = (sec: string): number | null => (sized?.positions.find((p) => p.securityId === sec) as { expectedAnnualReturn?: number | null } | undefined)?.expectedAnnualReturn ?? job.v3?.research.get(sec)?.computed?.expectedAnnualReturn ?? null;
+  if (sized && job.v3 && ctx.prompts.capWins && ctx.cfg.cash) {
+    const hurdle = ctx.cfg.cash.hurdleAnnualReturn;
+    const w = (sec: string) => (held.get(sec) ?? 0) / b.totalGbp;
+    const below = (p: DecisionPosition) => (p.action === "buy" || p.action === "add") && (erOf(p.securityId) ?? -9) < hurdle - 1e-9;
+    let invested = 0;
+    for (const sec of held.keys()) {
+      const p = sized.positions.find((x) => x.securityId === sec);
+      if (p?.action === "sell") continue;
+      invested += p && (p.action === "trim" || (p.action === "add" && !below(p))) ? p.targetWeight : w(sec);
+    }
+    for (const p of sized.positions) if (p.action === "buy" && !held.has(p.securityId) && !below(p)) invested += p.targetWeight;
+    let room = Math.max(0, 1 - ctx.cfg.cash.maxCashWeight - invested);
+    const order = sized.positions.filter(below).sort((x, y) => (erOf(y.securityId) ?? -9) - (erOf(x.securityId) ?? -9) || (x.securityId < y.securityId ? -1 : 1));
+    const allowedOf = new Map<string, number>();
+    for (const p of order) {
+      const want = Math.max(0, p.targetWeight - w(p.securityId));
+      const give = Math.min(want, room);
+      room -= give;
+      allowedOf.set(p.securityId, w(p.securityId) + give);
+      if (give < want - 1e-9) hurdleCuts.set(p.securityId, { asked: p.targetWeight, allowed: w(p.securityId) + give, er: erOf(p.securityId) });
+    }
+    sized = { ...sized, positions: sized.positions.map((p) => (allowedOf.has(p.securityId) ? { ...p, targetWeight: allowedOf.get(p.securityId)! } : p)) };
+    if (hurdleCuts.size) await logEvent(db, "info", "ai_hurdle_cut", `${b.pf.id}: below-hurdle buys cut, the cap being met without them: ${[...hurdleCuts].map(([sec, c]) => `${sec} ${(c.asked * 100).toFixed(1)}% → ${(c.allowed * 100).toFixed(1)}%`).join(", ")}`, ctx.round.id);
+  }
+  let proposals = sized ? proposalsFrom(sized, held, b.totalGbp) : [];
   let v = validate(book, proposals, lim);
   // v2 cash cap (D12): excess cash goes to the AI's own names by expected return, then
   // to shortlist names it didn't reject, in rank order. Not when the AI held.
@@ -436,8 +596,13 @@ async function writeBook(
     const doc = result.doc as DecisionDocV2;
     const rejectedByAi = new Set(doc.positions.filter((p) => ["avoid", "defer", "sell", "trim"].includes(p.action)).map((p) => p.securityId));
     const own = doc.positions.filter((p) => ["buy", "add", "hold"].includes(p.action)).sort((x, y) => (y.expectedAnnualReturn ?? -9) - (x.expectedAnnualReturn ?? -9) || y.confidence - x.confidence || (x.securityId < y.securityId ? -1 : 1));
-    const candidates = [...own.map((p) => p.securityId), ...ctx.shortlist.filter((id) => !rejectedByAi.has(id))];
-    const up = topUpToCashCap(book, proposals, v, lim, ctx.cfg.cash.maxCashWeight, candidates);
+    const byEr = (ids: string[]) => [...ids].sort((x, y) => (erOf(y) ?? -9) - (erOf(x) ?? -9) || ctx.shortlist.indexOf(x) - ctx.shortlist.indexOf(y));
+    // v4: the cap wins. Unrejected shortlist names by computed return, then, if still short, names the AI avoided or deferred.
+    const avoided = doc.positions.filter((p) => p.action === "avoid" || p.action === "defer").map((p) => p.securityId);
+    const candidates = ctx.prompts.capWins
+      ? [...own.map((p) => p.securityId), ...byEr(ctx.shortlist.filter((id) => !rejectedByAi.has(id))), ...byEr(avoided)]
+      : [...own.map((p) => p.securityId), ...ctx.shortlist.filter((id) => !rejectedByAi.has(id))];
+    const up = topUpToCashCap(book, proposals, v, lim, ctx.cfg.cash.maxCashWeight, candidates, job.v3 ? maxWeightOf : undefined);
     if (up.topUps.size) {
       proposals = up.proposals;
       topUps = up.topUps;
@@ -445,13 +610,27 @@ async function writeBook(
       for (const t of v.trades) {
         const add = topUps.get(t.securityId);
         if (!add || t.side !== "buy") continue;
-        t.notes.push(`cash cap: £${Math.round(add).toLocaleString("en-GB")} invested by rule`);
+        t.notes.push(`cash cap: £${Math.round(add).toLocaleString("en-GB")} invested by rule${avoided.includes(t.securityId) ? " (overriding the AI's " + doc.positions.find((p) => p.securityId === t.securityId)!.action + ")" : ""}`);
         // What the AI itself asked for, so a rule top-up isn't read as the AI's sizing.
         t.proposedGbp = Math.max(0, t.proposedGbp - add);
       }
     }
     const left = cashAfter(book, v, lim) / b.totalGbp;
-    if (left > ctx.cfg.cash.maxCashWeight + 0.005) await logEvent(db, "info", "ai_cash_cap", `${b.pf.id}: ${(left * 100).toFixed(1)}% cash after the top-up; position and sector caps left nowhere to invest the rest`, ctx.round.id);
+    for (const t of v.trades) {
+      const cut = sizeCuts.get(t.securityId);
+      if (!cut || t.side !== "buy") continue;
+      t.notes.push(`sizing: cut from ${(cut.asked * 100).toFixed(1)}% to ${(cut.allowed * 100).toFixed(1)}% (${cut.why})`);
+      // What the AI asked for, before the cut.
+      t.proposedGbp = Math.max(t.proposedGbp, cut.asked * b.totalGbp - (held.get(t.securityId) ?? 0));
+    }
+    for (const t of v.trades) {
+      const cut = hurdleCuts.get(t.securityId);
+      if (!cut || t.side !== "buy") continue;
+      t.notes.push(`hurdle: cut from ${(cut.asked * 100).toFixed(1)}% to ${(cut.allowed * 100).toFixed(1)}% (computed return ${cut.er == null ? "none" : `${(cut.er * 100).toFixed(1)}%`}; the cap was met without it)`);
+    }
+    const plan = doc.cashPlan?.targetCashWeight;
+    if (ctx.prompts.capWins && plan != null && plan > ctx.cfg.cash.maxCashWeight + 0.005) await logEvent(db, "info", "ai_cash_plan", `${b.pf.id}: the AI would hold ${(plan * 100).toFixed(0)}% cash; the ${(ctx.cfg.cash.maxCashWeight * 100).toFixed(0)}% cap applied`, ctx.round.id);
+    if (left > ctx.cfg.cash.maxCashWeight + 0.005) await logEvent(db, "info", "ai_cash_cap", `${b.pf.id}: ${(left * 100).toFixed(1)}% cash after the top-up; ${job.v3 ? "sizing, " : ""}position and sector caps left nowhere to invest the rest`, ctx.round.id);
   }
   await insertIgnore(db, s.aiDecisions, [
     {
@@ -525,11 +704,13 @@ async function writeBook(
     for (const t of v.trades) {
       if (t.side === "buy" && !held.has(t.securityId)) {
         const r = reports.get(reportId(ctx, t.securityId, b.mode));
-        const rep: ResearchReport | null = r?.valid ? JSON.parse(r.reportJson!) : null;
+        const rep: (ResearchReport & { earlyWarnings?: StoredResearchV3["earlyWarnings"] }) | null = r?.valid ? JSON.parse(r.reportJson!) : null;
+        // v3: early warnings join the conditions each review checks.
+        const conditions = [...(rep?.invalidationConditions ?? []), ...(rep?.earlyWarnings ?? []).map((w) => `Early warning: ${w.signal}: ${w.threshold} (${w.source})`)];
         const p = positions.get(t.securityId);
         thesesOut.push({
           id: `th_${ctx.round.id}_${b.pf.id}_${t.securityId}`, portfolioId: b.pf.id, securityId: t.securityId, openedRoundId: ctx.round.id,
-          thesis: rep?.thesis ?? p?.rationale ?? "", counterThesis: rep?.counterThesis ?? p?.risks ?? "", invalidationJson: JSON.stringify(rep?.invalidationConditions ?? []), horizon: rep?.horizon ?? "",
+          thesis: rep?.thesis ?? p?.rationale ?? "", counterThesis: rep?.counterThesis ?? p?.risks ?? "", invalidationJson: JSON.stringify(conditions), horizon: rep?.horizon ?? "",
           fairValueLowE4: rep?.fairValueLow != null ? toE4(rep.fairValueLow) : null, fairValueHighE4: rep?.fairValueHigh != null ? toE4(rep.fairValueHigh) : null, researchReportId: r?.valid ? r.id : null,
         });
       }
@@ -643,8 +824,8 @@ async function finishDecisions(db: DB, ctx: Ctx, provider: AiProvider, jobs: Dec
     const usageIds: string[] = [];
     let o = byCustom.get(job.call.customId) ?? { customId: job.call.customId, ok: false as const, error: "no result returned", usage: null };
     if (o.usage) usageIds.push(await recordUsage(db, provider, "decision", ctx.round.id, `${o.customId}_0`, o.usage, [job.book.pf.id], "the deciding portfolio"));
-    const checkOpts: CheckOptions = ctx.prompts.generation >= 2 ? { schema: ctx.prompts.decisionSchema as typeof DecisionDoc, cash: ctx.cfg.cash, previous: job.previous, asOf: ctx.round.asOf } : {};
-    let check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held, checkOpts) : { doc: null, errors: [o.error] };
+    const checkOpts: CheckOptions = ctx.prompts.generation >= 2 ? { schema: ctx.prompts.decisionSchema as typeof DecisionDoc, cash: ctx.cfg.cash, previous: job.previous, asOf: ctx.round.asOf, v3: job.v3, capWins: ctx.prompts.capWins } : {};
+    let check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held, checkOpts) : { doc: null, errors: [o.error], dropped: [] as string[] };
     let retries = 0;
     // One structured retry, synchronously, with the reasons it failed.
     if (!check.doc && !(!o.ok && o.error === "refused")) {
@@ -653,13 +834,40 @@ async function finishDecisions(db: DB, ctx: Ctx, provider: AiProvider, jobs: Dec
       const sub = await provider.submit([retry], { batch: false });
       o = "outcomes" in sub ? sub.outcomes[0] : { customId: retry.customId, ok: false, error: "retry did not return", usage: null };
       if (o.usage) usageIds.push(await recordUsage(db, provider, "decision", ctx.round.id, `${o.customId}_1`, o.usage, [job.book.pf.id], "the deciding portfolio"));
-      check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held, checkOpts) : { doc: null, errors: [o.error] };
+      check = o.ok ? checkDecision(o.json, job.mustAnswer, job.known, held, checkOpts) : { doc: null, errors: [o.error], dropped: [] as string[] };
     }
     const error = check.doc ? null : `invalid after ${retries} retr${retries === 1 ? "y" : "ies"}: ${check.errors.join("; ")}`;
+    if (check.doc && check.dropped.length) await logEvent(db, "warn", "ai_unknown_security", `${job.book.pf.id}: dropped positions on ${check.dropped.join(", ")}: not on the shortlist, a holding or a recommendation`, ctx.round.id);
     log(await writeBook(db, ctx, job, costs, lim, { doc: check.doc, error, retries, usageIds, requestHash: sha(job.call.system + job.call.prompt) }, provider.model));
   }
   await setState(db, ctx.round.id, { status: "done" });
   return { status: "done", message: `${ctx.round.id}: AI stage done` };
+}
+
+// ---------------------------------------------------------------- reusing research (D14)
+
+/**
+ * Copies one config's stored research to another's key, when the second
+ * would ask exactly the same research questions: the same research prompt
+ * version, model and research settings. Used once, to give buffett-ai@4 the
+ * research buffett-ai@3 paid for. The copies keep their usage record, so the
+ * cost stays with the arms that paid for it.
+ */
+export async function copyResearch(db: DB, fromId: string, toId: string): Promise<string> {
+  const from = loadAiConfig(fromId);
+  const to = loadAiConfig(toId);
+  const same = (k: "model" | "provider" | "research" | "documents" | "shortlistSize") => JSON.stringify(from[k]) === JSON.stringify(to[k]);
+  const fromSet = promptSet(from.promptVersion);
+  const toSet = promptSet(to.promptVersion);
+  if (toSet.researchVersion !== fromSet.researchVersion || !(["model", "provider", "research", "documents", "shortlistSize"] as const).every(same)) throw new Error(`${toId} doesn't research the way ${fromId} does; nothing copied`);
+  if (JSON.stringify(from.sizing) !== JSON.stringify(to.sizing)) throw new Error(`${toId} sizes differently from ${fromId}, so the stored computed figures wouldn't match; nothing copied`);
+  const oldSuffix = researchSuffix(from);
+  const newSuffix = researchSuffix(to);
+  if (oldSuffix === newSuffix) return "same key already; nothing to copy";
+  const rows = await db.select().from(s.researchReports).where(and(eq(s.researchReports.promptVersion, fromSet.researchVersion), like(s.researchReports.id, `%\_${oldSuffix}`)));
+  const copies = rows.filter((r) => r.id.endsWith(`_${oldSuffix}`)).map((r) => ({ ...r, id: `${r.id.slice(0, -oldSuffix.length)}${newSuffix}` }));
+  await insertIgnore(db, s.researchReports, copies);
+  return `copied ${copies.length} research reports from ${fromId} to ${toId} (${copies.filter((c) => c.valid).length} valid)`;
 }
 
 // ---------------------------------------------------------------- counterfactual outcomes

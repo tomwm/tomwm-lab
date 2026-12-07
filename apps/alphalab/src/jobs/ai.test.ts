@@ -13,11 +13,11 @@ import { createDb } from "@/db/client";
 import * as s from "@/db/schema";
 import { MockProvider } from "@/ai/mock";
 import type { AiCall } from "@/ai/provider";
-import { DecisionDocV2, type DecisionDoc, type ResearchReport } from "@/ai/schemas";
+import { DecisionDocV2, DecisionDocV3, type DecisionDoc, type ResearchReport } from "@/ai/schemas";
 import { canonicalJson, configHash, StrategyConfig } from "@/engine/strategy/config";
 import { seedReference } from "./common";
 import { advanceExperiment, createExperiment, positionsAt } from "./portfolio";
-import { checkDecision } from "./ai";
+import { checkDecision, computeV3 } from "./ai";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "alphalab-ai-"));
 const db = createDb(createClient({ url: `file:${path.join(dir, "t.db")}` }));
@@ -265,6 +265,168 @@ describe("Buffett AI v2: hurdle, cash cap and checks", () => {
     expect(r3.errors.join()).toMatch(/defer needs a deferral/);
     const r4 = checkDecision(doc([{ ...v2pos("sec_bbb", "defer", 0, false, null), deferral: { missingFact: "f", source: "10-Q", reviewBy: "2026-12-01" } }]), [], known, new Set(), opts);
     expect(r4.errors.join()).toMatch(/reviewBy must be a date after/);
+  });
+});
+
+// ---------------------------------------------------------------- v3 (D13)
+
+const INPUTS = { ownerEarningsPerShare: 6, growthPerShare: 0.08, payoutRatio: 0, exitMultiple: 20, horizonYears: 5, basis: "b" };
+const v3pos = (securityId: string, action: DecisionDoc["positions"][number]["action"], targetWeight: number, agreesWithQuant: boolean) => ({
+  ...pos(securityId, action, targetWeight, agreesWithQuant), whatChanged: "", deferral: null, returnInputs: null, bearValuePerShare: null, differsFromResearch: "",
+});
+const SIZING = { bands: [{ downside: -0.25, maxWeight: 0.1 }, { downside: -0.4, maxWeight: 0.07 }, { downside: -0.6, maxWeight: 0.05 }], floorWeight: 0.03, lowConfidence: { below: 0.5, maxWeight: 0.05 } };
+
+// Research: ~12% a year at $100 and a bear value of $70 (30% down, so 7% at most).
+// Structured: avoids the quant's first pick, buys the rest at 9% on research's inputs.
+// Full: buys on its own, rosier inputs without saying why: invalid.
+const answer3 = (c: AiCall) => {
+  if (c.purpose === "research") {
+    const r = { ...report(JSON.parse(c.prompt.split("<company_data>")[1].split("</company_data>")[0]).securityId), changeFromPrevious: "no previous report" };
+    return { ...r, returnInputs: INPUTS, bearValuePerShare: 70, earlyWarnings: [{ signal: "gross margin", threshold: "below 40% for a quarter", source: "10-Q" }] };
+  }
+  const d = roundData(c);
+  const buys: string[] = d.quantRecommendations.filter((q: { action: string }) => q.action === "buy").map((q: { securityId: string }) => q.securityId);
+  const cashPlan = { targetCashWeight: 0.2, reasoning: "r", deployWhen: "w" };
+  if (d.informationMode === "full") return { overview: "full", cashPlan, positions: buys.map((id) => ({ ...v3pos(id, "buy", 0.05, true), returnInputs: { ...INPUTS, ownerEarningsPerShare: 9 } })), thesisReviews: [], switchDecisions: [] };
+  return { overview: "structured", cashPlan, positions: [v3pos(buys[0], "avoid", 0, false), ...buys.slice(1).map((id) => v3pos(id, "buy", 0.09, false))], thesisReviews: [], switchDecisions: [] };
+};
+
+describe("Buffett AI v3: computed returns, sizing and switches", () => {
+  const PF3 = { structured: "pf_w_buffett-ai-v3-structured", full: "pf_w_buffett-ai-v3-full" };
+  let mock3: MockProvider;
+  beforeAll(async () => {
+    mock3 = new MockProvider(answer3);
+    await createExperiment(db, { id: "w", name: "v3", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@3" });
+    await run("w", () => mock3);
+  }, 60_000);
+
+  it("computes the research return and gives the decision the arithmetic", async () => {
+    const [stored] = await db.select().from(s.researchReports).where(and(eq(s.researchReports.securityId, "sec_aapl"), eq(s.researchReports.promptVersion, "buffett-ai-prompts@3")));
+    const rep = JSON.parse(stored.reportJson!);
+    expect(rep.computed.expectedAnnualReturn).toBeCloseTo(((120 * 1.08 ** 5) / 100) ** 0.2 - 1, 4);
+    expect(rep.computed).toMatchObject({ downside: -0.3, maxWeight: 0.07 });
+    const decision = mock3.calls.find((c) => c.purpose === "decision")!;
+    expect(decision.system).toMatch(/Expected returns are computed, not stated/);
+    const n = roundData(decision).shortlist[0].numbers;
+    expect(n).toMatchObject({ price: 100, maxWeightBySizing: 0.07, clearsHurdle: true, downsideToBear: -0.3, currentWeight: 0 });
+    expect(n.roomGbp).toBeGreaterThan(6900);
+  });
+
+  it("holds an arm whose own inputs depart from research without a reason", async () => {
+    const [d] = await db.select().from(s.aiDecisions).where(eq(s.aiDecisions.portfolioId, PF3.full));
+    expect(d).toMatchObject({ valid: false, retries: 1, promptVersion: "buffett-ai-prompts@3" });
+    expect(d.error).toMatch(/differsFromResearch must name the input/);
+  });
+
+  it("cuts buys to the size the downside allows, and tops up only within it", async () => {
+    const orders = await db.select().from(s.orders).where(eq(s.orders.portfolioId, PF3.structured));
+    expect(orders).toHaveLength(7);
+    expect(Math.max(...orders.map((o) => o.targetGbpE4!))).toBeLessThanOrEqual(7_000 * E4);
+    const journal = await db.select().from(s.decisions).where(eq(s.decisions.portfolioId, PF3.structured));
+    const cut = journal.filter((j) => JSON.parse(j.detailJson).validation.some((n: string) => n.startsWith("sizing: cut from 9.0% to 7.0%")));
+    expect(cut).toHaveLength(4);
+    expect(JSON.parse(cut[0].detailJson).proposedGbp).toBeCloseTo(9_000, -1);
+    const [doc] = await db.select().from(s.aiDecisions).where(eq(s.aiDecisions.portfolioId, PF3.structured));
+    expect(JSON.parse(doc.responseJson!).positions[1].computed).toMatchObject({ maxWeight: 0.07, ownInputs: false });
+  });
+
+  it("adds early warnings to the conditions a thesis is checked against", async () => {
+    const theses = await db.select().from(s.theses).where(eq(s.theses.portfolioId, PF3.structured));
+    expect(JSON.parse(theses[0].invalidationJson)).toEqual(["margins fall", "Early warning: gross margin: below 40% for a quarter (10-Q)"]);
+  });
+
+  it("requires an answer to each switch candidate", () => {
+    const research = new Map([
+      ["sec_aapl", { returnInputs: { ...INPUTS, ownerEarningsPerShare: 4 }, bearValuePerShare: 70, computed: computeV3({ ...INPUTS, ownerEarningsPerShare: 4 }, 70, 0.6, 100, SIZING) }],
+      ["sec_bbb", { returnInputs: INPUTS, bearValuePerShare: 70, computed: computeV3(INPUTS, 70, 0.6, 100, SIZING) }],
+    ]) as never;
+    const switches = [{ sell: "sec_aapl", sellReturn: 0.03, buy: "sec_bbb", buyReturn: 0.12, gap: 0.09, roundTripCost: 0.009 }];
+    const opts = { schema: DecisionDocV3 as never, cash: { hurdleAnnualReturn: 0.1, maxCashWeight: 0.25 }, previous: new Map(), asOf: "2026-12-04", v3: { price: new Map([["sec_aapl", 100], ["sec_bbb", 100]]), research, sizing: SIZING, switches } };
+    const doc = (positions: unknown[], switchDecisions: unknown[]) => ({ overview: "o", cashPlan: { targetCashWeight: 0.1, reasoning: "r", deployWhen: "w" }, positions, thesisReviews: [], switchDecisions });
+    const known = new Set(["sec_aapl", "sec_bbb"]);
+    const held = new Set(["sec_aapl"]);
+    const hold = [v3pos("sec_aapl", "hold", 0, true)];
+    expect(checkDecision(doc(hold, []), [], known, held, opts).errors.join()).toMatch(/no answer for selling sec_aapl to buy sec_bbb/);
+    expect(checkDecision(doc(hold, [{ sell: "sec_aapl", buy: "sec_bbb", decision: "keep", reason: "no" }]), [], known, held, opts).errors.join()).toMatch(/needs a specific reason/);
+    expect(checkDecision(doc(hold, [{ sell: "sec_aapl", buy: "sec_bbb", decision: "switch", reason: "r" }]), [], known, held, opts).errors.join()).toMatch(/positions must sell or trim/);
+    const ok = checkDecision(doc([v3pos("sec_aapl", "sell", 0, false), v3pos("sec_bbb", "buy", 0.07, false)], [{ sell: "sec_aapl", buy: "sec_bbb", decision: "switch", reason: "r" }]), [], known, held, opts);
+    expect(ok.errors).toEqual([]);
+    // The hold on a 3%-a-year holding is computed, not stated.
+    const kept = checkDecision(doc(hold, [{ sell: "sec_aapl", buy: "sec_bbb", decision: "keep", reason: "owner earnings understated by a one-off charge in Q3" }]), [], known, held, opts);
+    expect((kept.doc!.positions[0] as { expectedAnnualReturn?: number }).expectedAnnualReturn).toBeLessThan(0.05);
+  });
+});
+
+// ---------------------------------------------------------------- v4 (D14): the cap wins
+
+const ALL = ["sec_aapl", "sec_bbb", "sec_ccc", "sec_ddd", "sec_eee", "sec_fff", "sec_ggg", "sec_hhh"];
+// Research: AAPL and BBB ~12% a year, the rest ~0.6% (below the hurdle); bear $95, so 10% each.
+// Structured: the worst case for the cap: wants 90% cash, buys only AAPL, avoids the rest, and
+// names a security that doesn't exist. Full: buys everything at 10%, mostly below the hurdle.
+const answer4 = (c: AiCall) => {
+  if (c.purpose === "research") {
+    const sec = JSON.parse(c.prompt.split("<company_data>")[1].split("</company_data>")[0]).securityId;
+    const high = sec === "sec_aapl" || sec === "sec_bbb";
+    return { ...report(sec), changeFromPrevious: "no previous report", returnInputs: { ...INPUTS, ownerEarningsPerShare: high ? 6 : 3.5 }, bearValuePerShare: 95, earlyWarnings: [] };
+  }
+  const d = roundData(c);
+  const cashPlan = { targetCashWeight: 0.9, reasoning: "almost nothing clears the hurdle", deployWhen: "prices fall" };
+  if (d.informationMode === "full") return { overview: "full", cashPlan: { ...cashPlan, targetCashWeight: 0.2 }, positions: ALL.map((id) => v3pos(id, "buy", 0.1, false)), thesisReviews: [], switchDecisions: [] };
+  return { overview: "structured", cashPlan, positions: [v3pos("sec_aapl", "buy", 0.1, false), ...ALL.slice(1).map((id) => v3pos(id, "avoid", 0, false)), v3pos("sec_zzz_placeholder", "buy", 0.05, false)], thesisReviews: [], switchDecisions: [] };
+};
+
+describe("Buffett AI v4: the cash cap wins over the hurdle", () => {
+  const PF4 = { structured: "pf_x_buffett-ai-v4-structured", full: "pf_x_buffett-ai-v4-full" };
+  let mock4: MockProvider;
+  const cashOn = async (pf: string) => {
+    const [v] = await db.select().from(s.portfolioValues).where(and(eq(s.portfolioValues.portfolioId, pf), eq(s.portfolioValues.date, "2026-12-07")));
+    return v.cashGbpE4 / v.totalGbpE4;
+  };
+  beforeAll(async () => {
+    mock4 = new MockProvider(answer4);
+    await createExperiment(db, { id: "x", name: "v4", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@4" });
+    await run("x", () => mock4);
+  }, 60_000);
+
+  it("accepts a cash plan above the cap and drops an unknown security, without failing the decision", async () => {
+    const [d] = await db.select().from(s.aiDecisions).where(eq(s.aiDecisions.portfolioId, PF4.structured));
+    expect(d).toMatchObject({ valid: true, retries: 0, promptVersion: "buffett-ai-prompts@4" });
+    const ev = await db.select().from(s.systemEvents).where(inArray(s.systemEvents.kind, ["ai_cash_plan", "ai_unknown_security"]));
+    expect(ev.filter((e) => e.message.includes(PF4.structured)).map((e) => e.kind).sort()).toEqual(["ai_cash_plan", "ai_unknown_security"]);
+  });
+
+  it("invests down to the cap, overriding the AI's avoids only when nothing else is left", async () => {
+    expect(await cashOn(PF4.structured)).toBeLessThanOrEqual(0.255);
+    const journal = await db.select().from(s.decisions).where(eq(s.decisions.portfolioId, PF4.structured));
+    const notes = journal.map((j) => (JSON.parse(j.detailJson).validation as string[]).join(" "));
+    expect(notes.filter((n) => n.includes("overriding the AI's avoid")).length).toBeGreaterThanOrEqual(5);
+    // Rule top-ups are still not the AI's deviations: only its own call on AAPL, and its avoids, count.
+    const iv = await db.select().from(s.aiInterventions).where(eq(s.aiInterventions.portfolioId, PF4.structured));
+    expect(iv.every((x) => x.kind !== "selection" || x.securityId === "sec_aapl")).toBe(true);
+  });
+
+  it("cuts below-hurdle buys to what the cap needs, best computed return first", async () => {
+    const [d] = await db.select().from(s.aiDecisions).where(eq(s.aiDecisions.portfolioId, PF4.full));
+    expect(d.valid).toBe(true);
+    const cash = await cashOn(PF4.full);
+    expect(cash).toBeGreaterThan(0.23);
+    expect(cash).toBeLessThanOrEqual(0.255);
+    const ev = await db.select().from(s.systemEvents).where(eq(s.systemEvents.kind, "ai_hurdle_cut"));
+    expect(ev.some((e) => e.message.includes(PF4.full))).toBe(true);
+    const orders = await db.select().from(s.orders).where(eq(s.orders.portfolioId, PF4.full));
+    expect(orders.map((o) => o.securityId)).toEqual(expect.arrayContaining(["sec_aapl", "sec_bbb"]));
+  });
+
+  it("reuses research across experiments and configs that research alike", async () => {
+    const before = mock4.calls.filter((c) => c.purpose === "research").length;
+    await createExperiment(db, { id: "y", name: "v4 again", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@4" });
+    await run("y", () => mock4);
+    expect(mock4.calls.filter((c) => c.purpose === "research").length).toBe(before);
+    const [r] = await db.select().from(s.researchReports).where(like(s.researchReports.id, "rr_%_sec_aapl_full_%")).orderBy(s.researchReports.createdAt);
+    expect(r).toBeTruthy();
+    const v4 = await db.select().from(s.researchReports).where(and(eq(s.researchReports.securityId, "sec_aapl"), eq(s.researchReports.infoMode, "full"), eq(s.researchReports.promptVersion, "buffett-ai-prompts@3")));
+    // v3's own run and v4's: same prompt version, different keys.
+    expect(v4.length).toBe(2);
   });
 });
 

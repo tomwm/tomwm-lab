@@ -32,6 +32,18 @@ export const AiConfig = z
      * invested by rule. Absent in v1, which had no cash policy.
      */
     cash: z.object({ hurdleAnnualReturn: z.number().min(0).max(1), maxCashWeight: z.number().min(0).max(1) }).strict().optional(),
+    /**
+     * Sizing by downside (from v3, D13): the largest weight at purchase,
+     * by the loss to the bear value. Absent before v3.
+     */
+    sizing: z
+      .object({
+        bands: z.array(z.object({ downside: z.number().min(-1).max(0), maxWeight: z.number().min(0).max(1) }).strict()).min(1),
+        floorWeight: z.number().min(0).max(1),
+        lowConfidence: z.object({ below: z.number().min(0).max(1), maxWeight: z.number().min(0).max(1) }).strict(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export type AiConfig = z.infer<typeof AiConfig>;

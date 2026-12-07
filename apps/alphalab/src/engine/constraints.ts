@@ -239,7 +239,16 @@ export function cashAfter(book: BookState, v: Validation, lim: Limits): number {
  * Returns the proposals to validate again, and the top-up per security.
  * Aims half a point under the cap, so costs at the fill don't push it over.
  */
-export function topUpToCashCap(book: BookState, proposals: Proposal[], first: Validation, lim: Limits, maxCashWeight: number, candidates: string[]): { proposals: Proposal[]; topUps: Map<string, number> } {
+export function topUpToCashCap(
+  book: BookState,
+  proposals: Proposal[],
+  first: Validation,
+  lim: Limits,
+  maxCashWeight: number,
+  candidates: string[],
+  /** v3 sizing (D13): a tighter weight cap per security than the position limit. */
+  maxWeightOf?: (securityId: string) => number,
+): { proposals: Proposal[]; topUps: Map<string, number> } {
   const topUps = new Map<string, number>();
   const total = book.cashGbp + book.holdings.reduce((a, h) => a + h.valueGbp, 0);
   let remaining = (cashAfter(book, first, lim) - (maxCashWeight - 0.005) * total) / (1 + lim.costRate);
@@ -260,7 +269,8 @@ export function topUpToCashCap(book: BookState, proposals: Proposal[], first: Va
     const held = value.get(id) ?? 0;
     const isNew = held <= EPS;
     if (isNew && (!book.buyable.has(id) || positions >= lim.maxHoldings || (!book.initialBuild && opened >= lim.maxBuysPerRound))) continue;
-    const room = Math.min(lim.maxPositionWeight * total - held, lim.maxSectorWeight * total - sectorValue(sectorOf(id)));
+    const cap = Math.min(lim.maxPositionWeight, maxWeightOf?.(id) ?? 1);
+    const room = Math.min(cap * total - held, lim.maxSectorWeight * total - sectorValue(sectorOf(id)));
     const add = Math.floor(Math.min(room, remaining) * 100) / 100;
     if (add < lim.minTradeGbp) continue;
     topUps.set(id, add);

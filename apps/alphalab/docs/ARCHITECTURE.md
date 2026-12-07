@@ -375,3 +375,15 @@ provider's current price list when D4 is decided.
   decision input, checked reversals, deferrals and thesis conditions,
   corrected metric definitions, and a cash-effect measure. Experiments now
   name their AI config (`--ai=buffett-ai@2`). See BUFFETT_AI.md §8.
+* 2026-12-07 — Buffett AI v3 (D13) after the review of the v2 dry run:
+  expected returns computed by code from model-supplied inputs
+  (`engine/returns.ts`), position size capped by downside to a bear value,
+  per-name arithmetic and cost-aware switch candidates in the decision
+  input, and early warnings on theses. The review pack gained exact
+  research per arm and a quant-adjusted cash gap. See BUFFETT_AI.md §9.
+* 2026-12-07 — Buffett AI v4 (D14): the v3 dry run failed every decision
+  because the hurdle, sizing and 25% cap couldn't all be met. In v4 the cap
+  wins: below-hurdle buys fill what the cap needs, the top-up reaches past
+  unrejected names to avoided ones if it must, and only the form of an
+  answer can fail it. Research is keyed on what research depends on and
+  can be copied between configs (`copy-research`). See BUFFETT_AI.md §10.

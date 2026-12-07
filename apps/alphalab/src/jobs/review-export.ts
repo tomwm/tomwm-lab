@@ -3,6 +3,7 @@
 // Used by the /ai/export route and `npm run job -- export`.
 
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { researchSuffix } from "./ai";
 import type { DB } from "@/db/client";
 import * as s from "@/db/schema";
 import type { DecisionDoc } from "@/ai/schemas";
@@ -20,6 +21,9 @@ const signed = (v: number) => (v === 0 ? "£0" : `${v > 0 ? "+" : ""}${gbp(v)}`)
 const pct = (v: number, dp = 1) => `${(v * 100).toFixed(dp)}%`;
 /** Table cells can't hold pipes or newlines. */
 const cell = (v: unknown) => String(v ?? "").replace(/\|/g, "/").replace(/\s*\n\s*/g, " ");
+
+/** When the classifier began counting "agrees, but a different size" as an allocation (commit 82f6e5c). */
+const CLASSIFIER_FIX_AT = "2026-12-07T19:45:00Z";
 
 const REVIEWER_BRIEF = `You are reviewing a simulated-money investing experiment. Nothing here is real money.
 
@@ -129,6 +133,12 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
     return f ? `${o.side} filled ${f.f.date}, ${gbp(Math.abs(f.f.netGbpE4) / E4)}` : `${o.side} ordered ${gbp(estGbp)}, fills ${o.executeOn} (after this pack)`;
   };
 
+  // The research id suffix each arm reads under: the config hash (v1–v3) or the research key (v4 on).
+  const armHashes = new Map(ai.map((p) => [p.id, p.aiConfigJson ? researchSuffix(parseStoredAiConfig(p.aiConfigJson)) : ""]));
+  const armHash = (pfId: string) => armHashes.get(pfId) ?? "";
+  // Rounds classified before the allocation fix (2026-12-07 19:45 UTC): only the first two rounds of ai-trial.
+  const preFix = [...new Set(aiDecisions.filter((d) => d.createdAt < CLASSIFIER_FIX_AT).map((d) => rounds.find((r) => r.id === d.roundId)?.asOf).filter(Boolean))].sort();
+
   const out: string[] = [];
   const line = (x = "") => out.push(x);
 
@@ -154,9 +164,11 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   line("* **Two quant comparisons, answering different questions.** (1) The *Buffett Quant portfolio* runs its own book from the same start: the portfolio-level comparison. (2) The *quant recommendation for the AI's own book* (what the rules would do holding exactly what the AI holds) is the decision-level comparison, and is what every deviation is measured against. Once the books differ, (2) differs from what the quant portfolio itself trades.");
   line("* **Shadow book.** Each deviation stores the signed difference *AI trade − quant trade* in GBP (a rejected £5,000 buy is −£5,000; an extra selection is +£5,000). At +30, +90 and +180 days that amount is marked from the open of the session the order would have filled (the next session after the decision; the same price and FX whether or not an order was placed), as GBP total return with dividends net of withholding, minus SONIA over the same days. Value added = difference × (security return − cash return), so **positive always means the AI's choice beat the quant's**. Trading costs are excluded. Entries are event studies: they overlap and are never summed into portfolio returns.");
   line("* **Repeats.** A rejection, deferral or retention that continues the same call from the round before (the quant recommends buying PAYX every week the AI doesn't own it) is marked *repeat* and left out of totals, since its exposure overlaps the first.");
-  line("* **Allocation threshold.** A size difference counts as an allocation deviation only if it exceeds the larger of £1,000 and 25% of the quant's trade; smaller tilts appear in the round tables but aren't deviations. (In this trial, rounds of 2026-11-20 and 2026-11-27 were classified before a fix: where the AI said it agreed but asked for a different size, the allocation wasn't recorded. The round tables show the true sizes.)");
+  line(`* **Allocation threshold.** A size difference counts as an allocation deviation only if it exceeds the larger of £1,000 and 25% of the quant's trade; smaller tilts appear in the round tables but aren't deviations.${preFix.length ? ` (Rounds of ${preFix.join(" and ")} were classified before a fix: where the AI said it agreed but asked for a different size, the allocation wasn't recorded, and the stored records weren't changed afterwards. The round tables show the true sizes.)` : ""}`);
   if (cfg?.cash) line(`* **Cash policy (v2):** buys and adds need an expected return of at least ${pct(cfg.cash.hurdleAnnualReturn, 0)} a year. Cash may be at most ${pct(cfg.cash.maxCashWeight, 0)} after the AI's trades; any excess is invested by rule (the AI's own buy/add/hold names by expected return, then shortlist names it didn't reject, in rank order, within the position and sector caps) and marked "cash cap" in the round tables. Rule top-ups are not counted as AI deviations. The AI must also explain reversals, give each deferral a missing fact and review date, and check each thesis condition.`);
-  line("* **Cash effect:** actual value minus the same book with its cash always invested pro rata in its own holdings. Negative means holding cash cost money; the rest of any gap to the quant is selection, sizing and timing.");
+  if (cfg?.promptVersion === "buffett-ai-prompts@4") line("* **The cap wins (v4):** a cash plan above the cap is recorded, not rejected. Buys below the hurdle are allowed only to fill what the cap needs (excess cut, \"hurdle: cut\" in the notes). Cash left above the cap is invested by rule: the AI's names, then unrejected shortlist names, then, only if still short, names the AI avoided or deferred (\"overriding the AI's avoid\"), all by computed return and within sizing. v4 reads the same research as v3.");
+  if (cfg?.sizing) line(`* **Computed returns and sizing (v3):** the model supplies return inputs (normalised owner earnings per share, per-share growth, dividend payout, exit multiple, horizon) and a bear-case value; the code computes the expected return, ER = ((exit multiple × E_h + Σ payout × E_t) ÷ price)^(1/h) − 1, and tests the hurdle on that. The downside to the bear value caps the weight at purchase: ${cfg.sizing.bands.map((b) => `down no more than ${pct(-b.downside, 0)}: ${pct(b.maxWeight, 0)}`).join("; ")}; worse or none: ${pct(cfg.sizing.floorWeight, 0)}; confidence below ${cfg.sizing.lowConfidence.below}: at most ${pct(cfg.sizing.lowConfidence.maxWeight, 0)}. Larger targets are cut ("sizing: cut" in the validator notes), and the cash-cap top-up respects the same caps. The decision must answer each code-computed switch candidate (a holding below the hurdle against the best unheld name that clears it, by more than a round trip's costs) and explain any departure of more than 2 points from research's computed return. Research also names early warnings, which join each thesis's conditions.`);
+  line("* **Cash effect (method).** For each book, a hypothetical series starts at the book's value and, from the first day it holds anything, compounds the daily return of its holdings sleeve: (holdings value today − holdings value yesterday − net purchases at cost today + dividends net of withholding today) ÷ holdings value yesterday. Before the first holding it follows the actual book (all cash). It assumes cash was always invested in proportion to the book's holdings at that day's weights, rebalanced daily, with no extra trading costs, interest or position limits: a diagnostic, not a portfolio the rules would allow. Cash effect = actual value − that series. The quant's own small cash balance gets the same treatment, so *gap to quant, both fully invested* compares like with like.");
   line("* **AI costs** (model calls) are tracked separately and are **not** deducted from portfolio values. Cash earns SONIA daily; that interest and any dividends are listed under Performance.");
   line();
   line("### Metric definitions");
@@ -171,8 +183,8 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   // ---- Performance
   line("## Performance");
   line();
-  line("| Portfolio | Kind | Value | Return | Cash | Cash weight | Holdings | Cash effect | Interest | Dividends (net) | AI cost (not in value) |");
-  line("|---|---|---|---|---|---|---|---|---|---|---|");
+  line("| Portfolio | Kind | Value | Return | Cash | Cash weight | Holdings | Cash effect | Gap to quant, both fully invested | Interest | Dividends (net) | AI cost (not in value) |");
+  line("|---|---|---|---|---|---|---|---|---|---|---|---|");
   const costBy = new Map<string, number>();
   const allocs = aiIds.length ? await db.select().from(s.costAllocations).where(inArray(s.costAllocations.portfolioId, aiIds)) : [];
   for (const a of allocs) costBy.set(a.portfolioId, (costBy.get(a.portfolioId) ?? 0) + a.costGbpE4 / E4);
@@ -186,7 +198,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
     const n = (JSON.parse(v.holdingsJson) as unknown[]).length;
     const sum = (kinds: string[]) => ledger.filter((l) => l.portfolioId === p.id && kinds.includes(l.kind)).reduce((a, l) => a + l.amountGbpE4, 0) / E4;
     const kind = p.category === "ai" ? (p.infoMode === "full" ? "AI, full information" : "AI, structured data") : p.category === "quant" ? "quant control" : "benchmark";
-    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | ${effects.get(p.id) ? signed(Math.round(effects.get(p.id)!.effect)) : "—"} | £${sum(["interest"]).toFixed(2)} | £${sum(["dividend", "withholding"]).toFixed(2)} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}` : "—"} |`);
+    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | ${effects.get(p.id) ? signed(Math.round(effects.get(p.id)!.effect)) : "—"} | ${p.category === "ai" && quant && effects.get(p.id) && effects.get(quant.id) ? signed(Math.round(effects.get(p.id)!.fullyInvested - effects.get(quant.id)!.fullyInvested)) : "—"} | £${sum(["interest"]).toFixed(2)} | £${sum(["dividend", "withholding"]).toFixed(2)} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}` : "—"} |`);
   }
   line();
   line("Returns are simple (value / starting cash − 1); there are no deposits or withdrawals.");
@@ -289,15 +301,19 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
       line("Reasoning, position by position (research view in brackets: the report's recommendation and fair value range per share):");
       line();
       for (const pos of [...doc.positions].sort((a, b) => tk(a.securityId).localeCompare(tk(b.securityId)))) {
-        const rep = reports.find((x) => x.securityId === pos.securityId && x.snapshotId === r.snapshotId && x.infoMode === p.infoMode && x.valid);
+        // The exact report this arm read: same snapshot, mode and AI config (another config's report on the same date is not it).
+        const rep = reports.find((x) => x.id === `rr_${r.snapshotId}_${pos.securityId}_${p.infoMode}_${armHash(p.id)}` && x.valid);
         const fv = rep && rep.fairValueLowE4 != null && rep.fairValueHighE4 != null ? `, fair value ${(rep.fairValueLowE4 / E4).toFixed(0)}–${(rep.fairValueHighE4 / E4).toFixed(0)}` : "";
         const notes = validation.trades.find((t) => t.securityId === pos.securityId)?.notes ?? [];
         const p2 = pos as DecisionDocV2["positions"][number];
         const rj = rep?.reportJson ? JSON.parse(rep.reportJson) : null;
-        const er = p2.expectedAnnualReturn != null ? `, expects ${pct(p2.expectedAnnualReturn)} a year` : "";
+        const p3 = pos as typeof p2 & { computed?: { downside: number | null; maxWeight: number; ownInputs: boolean }; returnInputs?: { ownerEarningsPerShare: number; growthPerShare: number; payoutRatio: number; exitMultiple: number; horizonYears: number; basis: string } | null; differsFromResearch?: string };
+        const er = p2.expectedAnnualReturn != null ? `, ${p3.computed ? "computed return" : "expects"} ${pct(p2.expectedAnnualReturn)} a year${p3.computed ? ` (${p3.computed.ownInputs ? "its own inputs" : "research's inputs"}${p3.computed.downside != null ? `, downside ${pct(p3.computed.downside)}` : ""}, size cap ${pct(p3.computed.maxWeight, 0)})` : ""}` : "";
         const rer = rj?.expectedAnnualReturn != null ? `, expected ${pct(rj.expectedAnnualReturn)} a year` : "";
         line(`* **${tk(pos.securityId)}: ${pos.action}**${pos.targetWeight > 0 ? ` to ${pct(pos.targetWeight)}` : ""}, confidence ${pos.confidence.toFixed(2)}${er}, ${pos.agreesWithQuant ? "agrees" : "disagrees"} with the quant${rep ? ` [research: ${rep.recommendation}${fv}${rer}]` : ""}.`);
         line(`  ${pos.rationale}`);
+        if (p3.returnInputs) line(`  Its own return inputs: owner earnings ${p3.returnInputs.ownerEarningsPerShare}/share, growth ${pct(p3.returnInputs.growthPerShare)}, payout ${pct(p3.returnInputs.payoutRatio, 0)}, exit ${p3.returnInputs.exitMultiple}×, ${p3.returnInputs.horizonYears} years. ${p3.differsFromResearch ?? ""}`);
+        if (rj?.returnInputs && !p3.returnInputs && p3.computed) line(`  Research inputs: owner earnings ${rj.returnInputs.ownerEarningsPerShare}/share, growth ${pct(rj.returnInputs.growthPerShare)}, payout ${pct(rj.returnInputs.payoutRatio, 0)}, exit ${rj.returnInputs.exitMultiple}×, ${rj.returnInputs.horizonYears} years; bear value ${rj.bearValuePerShare ?? "none"}. ${rj.returnInputs.basis}`);
         if (p2.whatChanged) line(`  What changed since last round: ${p2.whatChanged}`);
         if (p2.deferral) line(`  Deferred until ${p2.deferral.reviewBy}, waiting for: ${p2.deferral.missingFact} (from ${p2.deferral.source})`);
         if (rj?.changeFromPrevious && !/^no (material change|previous report)/i.test(rj.changeFromPrevious)) line(`  Research change from its previous report: ${rj.changeFromPrevious}`);
@@ -308,6 +324,13 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         if (notes.length) line(`  Validator: ${notes.join("; ")}`);
       }
       line();
+      const sw = (doc as DecisionDoc & { switchDecisions?: { sell: string; buy: string; decision: string; reason: string }[] }).switchDecisions;
+      if (sw?.length) {
+        line("Switch candidates (computed by code) and the AI's answers:");
+        line();
+        for (const x of sw) line(`* ${tk(x.sell)} → ${tk(x.buy)}: **${x.decision}**. ${x.reason}`);
+        line();
+      }
       if (doc.thesisReviews.length) {
         line("Thesis reviews this round:");
         line();

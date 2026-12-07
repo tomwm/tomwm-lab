@@ -9,6 +9,66 @@ _None._
 
 ## Decided
 
+### D14. Buffett AI v4: the cash cap wins over the hurdle — 2026-12-07: decided by Tom
+The v3 dry run (`ai-trial-v3`) failed every decision. With returns computed
+by code, the model's own inputs gave about 6% a year on average (v2's
+stated returns averaged 9.4%, and every v2 buy sat at or above 10%), so
+only 2–5 names a round cleared the 10% hurdle; sizing by downside capped
+most at 5–7%. The model said it wanted 60–90% cash, v2's check rejected any
+cash plan above the 25% cap, and a rejected decision holds, so both arms sat
+in cash. The hurdle, the sizing and the cap could not all be met. Tom chose
+that the cap wins. Buffett AI v4 (`buffett-ai@4`, prompts
+`buffett-ai-prompts@4`), otherwise v3:
+
+* A cash plan above the cap is recorded (`ai_cash_plan`), not rejected.
+* Buys below the hurdle are allowed, but only to fill what the cap needs:
+  everything kept or bought at or above the hurdle counts first, and
+  below-hurdle buys share the rest, best computed return first; the excess
+  is cut and noted (`ai_hurdle_cut`).
+* Cash left above the cap is invested by rule, within sizing: the AI's
+  buy/add/hold names by computed return, then unrejected shortlist names by
+  computed return, then, only if still short, names it avoided or deferred
+  (noted "overriding the AI's avoid"). Never a name it is selling.
+* A buy or hold with no computable return ranks last instead of failing; a
+  position on an unknown security is dropped and logged.
+* Research is keyed on what research depends on, not the whole config, and
+  v3's 150 reports were copied to v4 (`copy-research`), so the rerun paid
+  for decisions only.
+
+Before spending, the rules were rehearsed free on a copy of the database
+with a mock model that wanted 95% cash and avoided everything: all
+decisions valid, cash 24–25% after every round. v3 stays frozen as the
+record of the failed run.
+
+### D13. Buffett AI v3: computed returns and risk-based sizing — 2026-12-07: agreed by Tom
+The outside review of the v2 dry run found the arms' stated expected
+returns were not reproducible from their own fair values, positions were
+sized without reference to downside, and holdings below the hurdle were
+kept without being compared with better names. Tom agreed a v3 as the last
+version before the live experiment; later changes go to Phase 6.
+Buffett AI v3 (`buffett-ai@3`, prompts `buffett-ai-prompts@3`):
+
+* **Computed returns:** the model supplies inputs (normalised owner
+  earnings per share, per-share growth, dividend payout, exit multiple,
+  horizon 3–10 years); the code computes
+  ER = ((exit × E_h + Σ payout × E_t) ÷ price)^(1/h) − 1 and tests the 10%
+  hurdle on it. A decision may use its own inputs, but if they move the
+  return more than 2 points from research's it must say why.
+* **Sizing by downside:** the bear-case value per share gives the loss
+  from today's price, which caps the weight at purchase: down ≤25% → 10%,
+  ≤40% → 7%, ≤60% → 5%, worse or no bear value → 3%; confidence below 0.5
+  → at most 5%. Larger targets are cut and noted; the cash-cap top-up
+  respects the same caps.
+* **Arithmetic supplied:** each name's price against the fair value range,
+  computed return and downside, sizing cap, current weight and £ room.
+* **Switching:** the code pairs holdings below the hurdle with the best
+  unheld name that clears it by more than a round trip's costs; each pair
+  must be answered (switch, or keep with a reason).
+* **Early warnings** from research join each thesis's conditions, and the
+  prompts say evidence must measure the same thing over the same period.
+
+The 25% cash cap (D12) is unchanged. v1 and v2 stay frozen.
+
 ### D12. Buffett AI v2: hurdle and a 25% cash cap — 2026-12-07: decided by Tom
 After an outside review (ChatGPT) of the first dry run, v1's AI arms held
 36–49% cash with no stated policy, so their results mixed stock picking

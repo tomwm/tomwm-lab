@@ -133,3 +133,65 @@ export const DecisionDocV2 = z.object({
 });
 export type DecisionDocV2 = z.infer<typeof DecisionDocV2>;
 export type DecisionPositionV2 = DecisionDocV2["positions"][number];
+
+// ---------------------------------------------------------------- v3 (buffett-ai-prompts@3, D13)
+// The model supplies the inputs; the code computes the expected return,
+// the downside and the size cap (src/engine/returns.ts). The computed
+// figures are added to the stored documents, so code that reads a v2
+// document's expectedAnnualReturn reads a v3 one too.
+
+export const ReturnInputs = z.object({
+  ownerEarningsPerShare: z
+    .number()
+    .describe("Normalised owner earnings per share today, in the listing currency: free cash flow after maintenance capex, less share-based pay, adjusted for cycle and one-offs. Not simply TTM"),
+  growthPerShare: z
+    .number()
+    .min(-0.5)
+    .max(0.5)
+    .describe("Annual growth of owner earnings PER SHARE over the horizon, as a fraction. Buybacks and dilution count here, once"),
+  payoutRatio: z.number().min(0).max(1).describe("Share of each year's owner earnings paid as dividends, as a fraction. Buybacks are in growthPerShare, not here"),
+  exitMultiple: z.number().min(0).max(100).describe("Price ÷ owner earnings per share you expect at the end of the horizon"),
+  horizonYears: z.number().int().min(3).max(10),
+  basis: z.string().describe("One or two sentences: where each input comes from (cite metrics or filings)"),
+});
+export type ReturnInputs = z.infer<typeof ReturnInputs>;
+
+const EarlyWarning = z.object({
+  signal: z.string().describe("A leading indicator that would show the thesis weakening before the invalidation conditions are hit"),
+  threshold: z.string().describe('The level that counts as a warning, e.g. "gross margin below 38% for a quarter"'),
+  source: z.string().describe("Where it will be observed, e.g. the 10-Q"),
+});
+
+export const ResearchReportV3 = ResearchReportV2.omit({ expectedAnnualReturn: true }).extend({
+  returnInputs: ReturnInputs.nullable().describe("Base-case inputs for the expected return, which the code computes; null if you can't estimate them"),
+  bearValuePerShare: z.number().min(0).nullable().describe("What a share would be worth if the bear case played out, in the listing currency; null if you can't estimate it. Not a floor: it sizes the position"),
+  earlyWarnings: z.array(EarlyWarning).describe("Two to four leading indicators to check each round"),
+});
+export type ResearchReportV3 = z.infer<typeof ResearchReportV3>;
+
+/** What the code adds to a v3 report or position. */
+export type Computed = { price: number | null; expectedAnnualReturn: number | null; downside: number | null; maxWeight: number; sizingWhy: string };
+export type StoredResearchV3 = ResearchReportV3 & { expectedAnnualReturn: number | null; computed: Computed };
+
+export const DecisionDocV3 = DecisionDocV2.extend({
+  positions: z.array(
+    DecisionDocV2.shape.positions.element.omit({ expectedAnnualReturn: true }).extend({
+      returnInputs: ReturnInputs.nullable().describe("null = the research report's inputs, unchanged. Give your own only if you disagree with research, and say why in differsFromResearch"),
+      bearValuePerShare: z.number().min(0).nullable().describe("null = the research report's"),
+      differsFromResearch: z
+        .string()
+        .describe('If your inputs give an expected return more than 2 points from research\'s, the input you changed and the evidence. Otherwise ""'),
+    }),
+  ),
+  switchDecisions: z
+    .array(
+      z.object({
+        sell: z.string(),
+        buy: z.string(),
+        decision: z.enum(["switch", "keep"]),
+        reason: z.string().describe("Why switch, or why keep a holding that the numbers say is beaten"),
+      }),
+    )
+    .describe("One entry per switchCandidates pair, in any order; [] if there are none"),
+});
+export type DecisionDocV3 = z.infer<typeof DecisionDocV3>;

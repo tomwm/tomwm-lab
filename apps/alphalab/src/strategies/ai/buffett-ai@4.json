@@ -1,0 +1,51 @@
+{
+  "id": "buffett-ai@4",
+  "philosophy": "buffett",
+  "name": "Buffett AI v4",
+  "description": "As v3 (computed returns, sizing by downside, switch candidates, early warnings), but the 25% cash cap wins over the 10% hurdle: below-hurdle buys are allowed when too few names clear it, excess cash is invested by rule down to the cap (the AI's names, then unrejected shortlist names, then avoided ones, by computed return, within sizing), and a cash plan above the cap is recorded rather than rejected. Reuses v3's research (D14).",
+  "control": "buffett-quant@2",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "buffett-ai-prompts@4",
+  "shortlistSize": 25,
+  "research": {
+    "effort": "medium",
+    "maxTokens": 12000
+  },
+  "decision": {
+    "effort": "high",
+    "maxTokens": 32000
+  },
+  "documents": {
+    "maxCharsPerSection": 16000,
+    "eightKDays": 120
+  },
+  "budget": {
+    "monthlyCapGbp": 30
+  },
+  "cash": {
+    "hurdleAnnualReturn": 0.1,
+    "maxCashWeight": 0.25
+  },
+  "sizing": {
+    "bands": [
+      {
+        "downside": -0.25,
+        "maxWeight": 0.1
+      },
+      {
+        "downside": -0.4,
+        "maxWeight": 0.07
+      },
+      {
+        "downside": -0.6,
+        "maxWeight": 0.05
+      }
+    ],
+    "floorWeight": 0.03,
+    "lowConfidence": {
+      "below": 0.5,
+      "maxWeight": 0.05
+    }
+  }
+}

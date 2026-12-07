@@ -15,7 +15,7 @@ import type { CashPolicy, DecisionLimits } from "./prompts";
 
 export const PROMPT_VERSION_V2 = "buffett-ai-prompts@2";
 
-const METRIC_NOTES_V2 = `Metric definitions (exactly as computed):
+export const METRIC_NOTES_V2 = `Metric definitions (exactly as computed):
 - Ratios and growth rates are fractions (0.12 = 12%). Money is in the listing currency, usually US dollars. "_ttm" = trailing twelve months; "_5y_median" = median of up to the last five fiscal years.
 - pe = market cap ÷ TTM net income. p_fcf = market cap ÷ TTM free cash flow.
 - fcf_yield = TTM free cash flow ÷ ENTERPRISE VALUE (market cap + net debt); earnings_yield = TTM operating income ÷ enterprise value. Neither is the reciprocal of pe or p_fcf; don't treat a mismatch as an error.
