@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validate, type BookState, type Limits } from "./constraints";
-import { cashReturn, classify, gbpReturn, valueAdded } from "./interventions";
+import { cashReturn, classify, gbpReturn, repeatIds, valueAdded } from "./interventions";
 
 const LIM: Limits = {
   maxPositionWeight: 0.1, maxSectorWeight: 0.3, driftPosition: 0.12, driftSector: 0.35, maxHoldings: 25, minTradeGbp: 1000,
@@ -124,6 +124,21 @@ describe("intervention classifier", () => {
     const smaller = new Map([["b1", trade("b1", "buy", 3_000)]]);
     const c = classify(["b1"], held, quant, new Map([["b1", { action: "buy" as const, agreesWithQuant: true }]]), smaller, 1000);
     expect(c.map((x) => x.kind)).toEqual(["allocation"]);
+  });
+
+  it("marks a rejection or deferral that continues last round's as a repeat", () => {
+    const iv = (id: string, securityId: string, kind: string, roundIndex: number, portfolioId = "a") => ({ id, portfolioId, securityId, kind, roundIndex });
+    const r = repeatIds([
+      iv("p1", "payx", "rejection", 0),
+      iv("p2", "payx", "rejection", 1),
+      iv("p3", "payx", "timing", 2), // deferring after rejecting: the same run
+      iv("m1", "mpc", "rejection", 0),
+      iv("m3", "mpc", "rejection", 2), // a round's gap: a new run
+      iv("o2", "payx", "rejection", 1, "b"), // another book
+      iv("l1", "lulu", "allocation", 0),
+      iv("l2", "lulu", "allocation", 1), // allocations are fresh trades each time
+    ]);
+    expect([...r].sort()).toEqual(["p2", "p3"]);
   });
 
   it("values a deviation against cash, from the same open", () => {

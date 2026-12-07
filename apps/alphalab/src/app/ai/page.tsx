@@ -126,9 +126,10 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
                   <p className="text-sm text-muted">No deviations from the quant recommendations yet.</p>
                 ) : (
                   <ul className="text-sm space-y-0.5">
-                    {a.byKind.map(([k, n]) => (
+                    {a.byKind.map(([k, n, rep]) => (
                       <li key={k}>
                         <span className="font-medium">{n}</span> {k} <span className="text-muted">({KIND_NOTE[k]})</span>
+                        {rep > 0 && <span className="text-muted"> · {rep} repeated from the round before</span>}
                       </li>
                     ))}
                   </ul>
@@ -160,7 +161,7 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
           </section>
           <p className="text-xs text-muted max-w-3xl">
             The shadow book prices each deviation from the same open the real order used: the money the AI put in (or kept out) against holding it as cash at SONIA, dividends included net of withholding, trading costs excluded.
-            These are decision-level estimates; they are never added up into portfolio returns, and one deviation can overlap another.
+            These are decision-level estimates; they are never added up into portfolio returns. A rejection, deferral or retention that repeats the round before is shown but left out of the totals, since it overlaps the first.
           </p>
 
           <section className="overflow-x-auto border border-border rounded-lg bg-surface">
@@ -195,7 +196,10 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
                     <td className="px-3 py-1.5 whitespace-nowrap">
                       <span className="font-medium">{x.ticker}</span>
                     </td>
-                    <td className="px-3 py-1.5">{x.kind}</td>
+                    <td className="px-3 py-1.5">
+                      {x.kind}
+                      {x.repeat && <span className="text-muted text-xs"> (repeat)</span>}
+                    </td>
                     <td className="px-3 py-1.5 whitespace-nowrap">
                       {x.quantAction} {x.quantGbpE4 ? signed(x.quantGbpE4 / 1e4) : ""} → {x.aiAction} {x.aiGbpE4 ? signed(x.aiGbpE4 / 1e4) : ""}
                     </td>

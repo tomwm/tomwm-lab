@@ -92,6 +92,21 @@ against SONIA over the same days. Trading costs are excluded. These are
 decision-level estimates: they overlap and are never added to portfolio
 returns.
 
+A rejection, deferral or retention that continues the same call from the
+round before (the quant recommends PAYX for the AI's book every week the AI
+doesn't hold it) is a *repeat*: shown, but left out of totals, since its
+exposure overlaps the first entry of the run.
+
+## 5a. Review pack
+
+`/ai/export?experiment=<id>` (the "Export for review" button) or
+`npm run job -- export --experiment=<id>` (writes `data/exports/`) produces
+one Markdown file for an outside reviewer: performance with interest and
+dividends, holdings, each round's shortlist, quant recommendations, the AI's
+decisions, its requested sizes and what was ordered or filled, deviations
+with repeats marked, theses, fills, cost by round, metric definitions and
+the sign conventions.
+
 ## 6. Filing text (full-information arm)
 
 From EDGAR (D5 contact): the latest 10-K's Business, Risk Factors and MD&A;

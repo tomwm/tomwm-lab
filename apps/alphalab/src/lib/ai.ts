@@ -4,6 +4,7 @@ import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { monthToDateGbp } from "@/jobs/ai";
 import { parseStoredAiConfig } from "@/ai/config";
+import { repeatIds } from "@/engine/interventions";
 import { experimentView } from "./portfolios";
 
 const E4 = 1e4;
@@ -38,6 +39,8 @@ export async function aiView(experimentId: string) {
   const cfs = ivs.length ? await db.select().from(s.counterfactuals).where(inArray(s.counterfactuals.interventionId, ivs.map((x) => x.iv.id))) : [];
   const outcomes = cfs.length ? await db.select().from(s.counterfactualOutcomes).where(inArray(s.counterfactualOutcomes.counterfactualId, cfs.map((c) => c.id))) : [];
   const info = await names([...new Set(ivs.map((x) => x.iv.securityId))]);
+  const roundIndex = new Map(exp.rounds.map((r, i) => [r.id, i]));
+  const repeats = repeatIds(ivs.map((x) => ({ ...x.iv, roundIndex: roundIndex.get(x.iv.roundId) ?? 0 })));
 
   const arms = ai.map((r) => {
     const control = exp.rows.find((x) => x.portfolio.id === r.portfolio.controlPortfolioId);
@@ -52,14 +55,19 @@ export async function aiView(experimentId: string) {
       valueDiff,
       netOfCost: valueDiff == null ? null : valueDiff - costGbp,
       rounds: { decided: mine.filter((d) => d.valid).length, held: mine.filter((d) => !d.valid && !(d.error ?? "").startsWith("skipped")).length, skipped: mine.filter((d) => (d.error ?? "").startsWith("skipped")).length },
+      // [kind, new deviations, repeats of last round's]
       byKind: Object.entries(
-        myIvs.reduce<Record<string, number>>((a, x) => {
-          a[x.iv.kind] = (a[x.iv.kind] ?? 0) + 1;
+        myIvs.reduce<Record<string, [number, number]>>((a, x) => {
+          const k = (a[x.iv.kind] ??= [0, 0]);
+          k[repeats.has(x.iv.id) ? 1 : 0]++;
           return a;
         }, {}),
-      ).sort(),
+      )
+        .map(([k, [n, rep]]) => [k, n, rep] as const)
+        .sort(),
+      // Repeats overlap the first entry of their run, so they're left out of the totals.
       horizons: [30, 90, 180].map((h) => {
-        const os = outcomes.filter((o) => o.horizonDays === h && cfs.some((c) => c.id === o.counterfactualId && myIvs.some((x) => x.iv.id === c.interventionId)));
+        const os = outcomes.filter((o) => o.horizonDays === h && cfs.some((c) => c.id === o.counterfactualId && !repeats.has(c.interventionId) && myIvs.some((x) => x.iv.id === c.interventionId)));
         return { h, n: os.length, total: os.reduce((a, o) => a + o.valueAddedGbpE4, 0) / E4, helped: os.filter((o) => o.valueAddedGbpE4 > 0).length, hurt: os.filter((o) => o.valueAddedGbpE4 < 0).length };
       }),
     };
@@ -70,6 +78,7 @@ export async function aiView(experimentId: string) {
     return {
       ...x.iv,
       asOf: x.asOf,
+      repeat: repeats.has(x.iv.id),
       ticker: info.get(x.iv.securityId)?.ticker ?? x.iv.securityId,
       name: info.get(x.iv.securityId)?.name ?? "",
       arm: ai.find((r) => r.portfolio.id === x.iv.portfolioId)!.portfolio,

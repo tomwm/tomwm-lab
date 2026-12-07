@@ -7,6 +7,8 @@ import type { DB } from "@/db/client";
 import * as s from "@/db/schema";
 import type { DecisionDoc } from "@/ai/schemas";
 import { parseStoredAiConfig } from "@/ai/config";
+import { repeatIds } from "@/engine/interventions";
+import { strategyRanking } from "./portfolio";
 
 const E4 = 1e4;
 const E6 = 1e6;
@@ -32,6 +34,20 @@ Please evaluate the AI arms' decisions. In particular:
 7. **Concrete suggestions** for the next version of the AI's instructions or rules (sizing, cash policy, what to read, when to defer). Say which suggestions you'd test first.
 
 You know about market events after these decision dates; the AI did not. Judge decisions only on information available at the time, and flag clearly wherever you use hindsight. Short-horizon returns (weeks) are mostly noise: say so where it matters, and don't over-read them.`;
+
+/** The metrics the AI sees, as AlphaLab computes them (src/engine/metrics.ts). */
+const METRIC_DEFINITIONS: [string, string][] = [
+  ["price", "Last close on the decision date, in the listing currency."],
+  ["market_cap", "Price × diluted shares outstanding."],
+  ["pe", "Market cap ÷ trailing-12-month net income (blank if loss-making)."],
+  ["fcf_yield", "Trailing-12-month free cash flow (operating cash flow − capex) ÷ **enterprise value** (market cap + net debt). Not the reciprocal of P/FCF, which uses market cap."],
+  ["earnings_yield", "Trailing-12-month operating income ÷ **enterprise value**. Not the reciprocal of P/E."],
+  ["dcf_value_pessimistic / base / optimistic", "Per-share value from a 10-year DCF of trailing free cash flow: 9% discount rate, 2.5% terminal growth, three growth scenarios. Net debt subtracted. No normalisation for cycles or one-offs."],
+  ["margin_of_safety", "(base DCF value − price) ÷ base DCF value: a discount to value, not upside (upside = value ÷ price − 1)."],
+  ["roic_5y_median", "Median return on invested capital over up to the last five fiscal years."],
+  ["net_debt_ebitda", "Net debt ÷ trailing-12-month EBITDA (negative means net cash)."],
+  ["revenue_cagr_5y", "Five-year compound annual revenue growth from annual filings."],
+];
 
 async function names(db: DB, ids: string[]) {
   if (!ids.length) return new Map<string, { ticker: string; name: string; sector: string | null }>();
@@ -71,6 +87,26 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
     .innerJoin(s.fills, eq(s.fills.orderId, s.orders.id))
     .where(inArray(s.orders.portfolioId, [...aiIds, ...(quant ? [quant.id] : [])]))
     .orderBy(asc(s.fills.date));
+  const orders = await db.select().from(s.orders).where(inArray(s.orders.portfolioId, [...aiIds, ...(quant ? [quant.id] : [])]));
+  const ledger = await db.select().from(s.cashLedger).where(inArray(s.cashLedger.portfolioId, pfIds));
+  const roundIndex = new Map(rounds.map((r, i) => [r.id, i]));
+  const repeats = repeatIds(ivs.map((iv) => ({ ...iv, roundIndex: roundIndex.get(iv.roundId) ?? 0 })));
+  const cfg = ai[0].aiConfigJson ? parseStoredAiConfig(ai[0].aiConfigJson) : null;
+  // The shortlist each round: the quant ranking's top eligible names, as the AI saw them.
+  const shortlists = new Map<string, string[]>();
+  // Recomputed from the stored snapshot and frozen rules: rounds rank in memory and don't always store a ranking run.
+  for (const r of rounds) {
+    if (!quant?.strategyVersionId) continue;
+    const { ranking } = await strategyRanking(db, quant.strategyVersionId, r.asOf);
+    shortlists.set(
+      r.id,
+      ranking.rows
+        .filter((x) => x.eligible)
+        .sort((a, b) => a.rank! - b.rank!)
+        .slice(0, cfg?.shortlistSize ?? 25)
+        .map((x) => x.securityId),
+    );
+  }
   const usage = rounds.length ? await db.select().from(s.modelUsage).where(inArray(s.modelUsage.roundId, rounds.map((r) => r.id))) : [];
   const snapIds = [...new Set(rounds.map((r) => r.snapshotId).filter((x): x is string => !!x))];
   const reports = snapIds.length ? await db.select().from(s.researchReports).where(inArray(s.researchReports.snapshotId, snapIds)) : [];
@@ -78,11 +114,18 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   const latest = new Map<string, (typeof values)[number]>();
   for (const v of values) latest.set(v.portfolioId, v);
   const secIds = [
-    ...new Set([...journal.map((j) => j.securityId), ...qrecs.map((q) => q.securityId), ...theses.map((t) => t.securityId), ...fills.map((x) => x.o.securityId), ...[...latest.values()].flatMap((v) => (JSON.parse(v.holdingsJson) as { securityId: string }[]).map((h) => h.securityId))]),
+    ...new Set([...journal.map((j) => j.securityId), ...qrecs.map((q) => q.securityId), ...theses.map((t) => t.securityId), ...fills.map((x) => x.o.securityId), ...[...shortlists.values()].flat(), ...[...latest.values()].flatMap((v) => (JSON.parse(v.holdingsJson) as { securityId: string }[]).map((h) => h.securityId))]),
   ];
   const info = await names(db, secIds);
   const tk = (id: string) => info.get(id)?.ticker ?? id;
   const asOfDate = latest.size ? [...latest.values()].map((v) => v.date).sort().at(-1)! : exp.startDate;
+  /** What became of the order a decision made: filled (with the net amount), or still to fill after this pack's cutoff. */
+  const orderStatus = (roundId: string, pfId: string, sec: string, action: string, estGbp: number) => {
+    const o = orders.find((x) => x.roundId === roundId && x.portfolioId === pfId && x.securityId === sec);
+    if (!o) return `${action} ${gbp(estGbp)} (no order)`;
+    const f = fills.find((x) => x.o.id === o.id);
+    return f ? `${o.side} filled ${f.f.date}, ${gbp(Math.abs(f.f.netGbpE4) / E4)}` : `${o.side} ordered ${gbp(estGbp)}, fills ${o.executeOn} (after this pack)`;
+  };
 
   const out: string[] = [];
   const line = (x = "") => out.push(x);
@@ -91,13 +134,14 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   line();
   line(`Experiment \`${exp.id}\` (${exp.kind === "dry_run" ? "dry run: a machinery check, not evidence" : "live"}), started ${exp.startDate}, values to ${asOfDate}. ${rounds.length} weekly decision rounds. Exported ${new Date().toISOString().slice(0, 10)}.`);
   line();
+  line(`**Valuation cutoff: ${asOfDate}.** Values, holdings and fills run to that date. Orders from the last round may fill after it and are marked as not yet filled.`);
+  line();
   line("## Instructions for the reviewer");
   line();
   line(REVIEWER_BRIEF);
   line();
 
   // ---- How it works
-  const cfg = ai[0].aiConfigJson ? parseStoredAiConfig(ai[0].aiConfigJson) : null;
   line("## How the experiment works");
   line();
   line("* Every portfolio starts with £100,000 of simulated cash. Decisions are made each Friday on that day's data and fill at the next session's open, with spreads, slippage, FX fees and stamp duty charged.");
@@ -105,14 +149,24 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   line(`* AI model: ${cfg?.model ?? "n/a"}, prompts ${cfg?.promptVersion ?? "n/a"}. The AI's own instructions and settings are frozen for the whole experiment.`);
   line("* Each AI arm sees: its holdings and cash; what the quant rules would do with *its own* book; the shortlist with research digests; its open theses; its recent decisions. It does not see its past returns.");
   line("* Deviation kinds: **selection** (bought a name the rules didn't), **rejection** (didn't buy a name the rules bought), **allocation** (different size), **timing** (deferred a recommended trade), **retention** (kept a name the rules sold), **exit** (sold a name the rules kept).");
-  line("* Shadow book: each deviation is marked at +30, +90 and +180 days: the money the AI put in (or kept out) against holding it as cash at SONIA, from the same open the real order used, dividends included, costs excluded. Positive means the deviation added value.");
+  line("* **Two quant comparisons, answering different questions.** (1) The *Buffett Quant portfolio* runs its own book from the same start: the portfolio-level comparison. (2) The *quant recommendation for the AI's own book* (what the rules would do holding exactly what the AI holds) is the decision-level comparison, and is what every deviation is measured against. Once the books differ, (2) differs from what the quant portfolio itself trades.");
+  line("* **Shadow book.** Each deviation stores the signed difference *AI trade − quant trade* in GBP (a rejected £5,000 buy is −£5,000; an extra selection is +£5,000). At +30, +90 and +180 days that amount is marked from the open of the session the order would have filled (the next session after the decision; the same price and FX whether or not an order was placed), as GBP total return with dividends net of withholding, minus SONIA over the same days. Value added = difference × (security return − cash return), so **positive always means the AI's choice beat the quant's**. Trading costs are excluded. Entries are event studies: they overlap and are never summed into portfolio returns.");
+  line("* **Repeats.** A rejection, deferral or retention that continues the same call from the round before (the quant recommends buying PAYX every week the AI doesn't own it) is marked *repeat* and left out of totals, since its exposure overlaps the first.");
+  line("* **Allocation threshold.** A size difference counts as an allocation deviation only if it exceeds the larger of £1,000 and 25% of the quant's trade; smaller tilts appear in the round tables but aren't deviations. (In this trial, rounds of 2026-11-20 and 2026-11-27 were classified before a fix: where the AI said it agreed but asked for a different size, the allocation wasn't recorded. The round tables show the true sizes.)");
+  line("* **AI costs** (model calls) are tracked separately and are **not** deducted from portfolio values. Cash earns SONIA daily; that interest and any dividends are listed under Performance.");
+  line();
+  line("### Metric definitions");
+  line();
+  for (const [k, d] of METRIC_DEFINITIONS) line(`* \`${k}\`: ${d}`);
+  line();
+  line("Fair-value ranges in research reports are the research model's own estimates, written afresh each week without sight of the previous week's report.");
   line();
 
   // ---- Performance
   line("## Performance");
   line();
-  line("| Portfolio | Kind | Value | Return | Cash | Cash weight | Holdings | AI cost |");
-  line("|---|---|---|---|---|---|---|---|");
+  line("| Portfolio | Kind | Value | Return | Cash | Cash weight | Holdings | Interest | Dividends (net) | AI cost (not in value) |");
+  line("|---|---|---|---|---|---|---|---|---|---|");
   const costBy = new Map<string, number>();
   const allocs = aiIds.length ? await db.select().from(s.costAllocations).where(inArray(s.costAllocations.portfolioId, aiIds)) : [];
   for (const a of allocs) costBy.set(a.portfolioId, (costBy.get(a.portfolioId) ?? 0) + a.costGbpE4 / E4);
@@ -122,8 +176,9 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
     const total = v.totalGbpE4 / E4;
     const start = p.startingCapitalE4 / E4;
     const n = (JSON.parse(v.holdingsJson) as unknown[]).length;
+    const sum = (kinds: string[]) => ledger.filter((l) => l.portfolioId === p.id && kinds.includes(l.kind)).reduce((a, l) => a + l.amountGbpE4, 0) / E4;
     const kind = p.category === "ai" ? (p.infoMode === "full" ? "AI, full information" : "AI, structured data") : p.category === "quant" ? "quant control" : "benchmark";
-    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}` : "—"} |`);
+    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | £${sum(["interest"]).toFixed(2)} | £${sum(["dividend", "withholding"]).toFixed(2)} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}` : "—"} |`);
   }
   line();
   line("Returns are simple (value / starting cash − 1); there are no deposits or withdrawals.");
@@ -176,7 +231,10 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
     line();
     if (quant) {
       const qj = journal.filter((j) => j.portfolioId === quant.id && j.roundId === r.id && j.action !== "hold");
-      line(`**${quant.name} traded:** ${qj.length ? qj.map((j) => `${j.action} ${tk(j.securityId)} ${gbp(j.estimateGbpE4 / E4)}`).join("; ") : "nothing"}.`);
+      line(`**${quant.name} (its own book):** ${qj.length ? qj.map((j) => `${tk(j.securityId)} ${orderStatus(r.id, quant.id, j.securityId, j.action, j.estimateGbpE4 / E4)}`).join("; ") : "no trades"}.`);
+      line();
+      const sl = shortlists.get(r.id);
+      if (sl) line(`**Shortlist** (top ${sl.length} eligible by quant rank; the AI may buy only these): ${sl.map((x) => tk(x)).join(", ")}.`);
       line();
     }
     for (const p of ai) {
@@ -194,12 +252,16 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         continue;
       }
       const doc: DecisionDoc = JSON.parse(d.responseJson!);
-      const validation: { trades: { securityId: string; notes: string[] }[]; rejected: { securityId: string; reason: string }[] } = d.validationJson ? JSON.parse(d.validationJson) : { trades: [], rejected: [] };
+      const validation: { trades: { securityId: string; notes: string[] }[]; rejected: { securityId: string; reason: string; proposedGbp: number }[] } = d.validationJson ? JSON.parse(d.validationJson) : { trades: [], rejected: [] };
       line(`**AI overview:** ${doc.overview}`);
       line();
-      line("| Company | Quant rules | AI decision | Target | Conf. | Executed | Deviation |");
-      line("|---|---|---|---|---|---|---|");
+      line("| Company | Quant rules | AI decision | Target | Conf. | AI asked for | Order (after validator) | Deviation |");
+      line("|---|---|---|---|---|---|---|---|");
       const secs = [...new Set([...qrecs.filter((q) => q.roundId === r.id && q.portfolioId === p.id).map((q) => q.securityId), ...doc.positions.map((x) => x.securityId)])].sort((a, b) => tk(a).localeCompare(tk(b)));
+      const asked = (j: (typeof journal)[number] | undefined, rej: { proposedGbp: number } | undefined) => {
+        const v = j ? (JSON.parse(j.detailJson).proposedGbp as number | null | undefined) : rej?.proposedGbp;
+        return v ? gbp(Math.abs(v)) : "";
+      };
       for (const sec of secs) {
         const q = qrecs.find((x) => x.roundId === r.id && x.portfolioId === p.id && x.securityId === sec);
         const pos = doc.positions.find((x) => x.securityId === sec);
@@ -207,7 +269,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         const iv = ivs.find((x) => x.roundId === r.id && x.portfolioId === p.id && x.securityId === sec);
         const rej = validation.rejected.find((x) => x.securityId === sec);
         line(
-          `| ${tk(sec)} | ${q ? `${q.action}${q.estimateGbpE4 ? ` ${gbp(q.estimateGbpE4 / E4)}` : ""}` : "—"} | ${pos?.action ?? "—"} | ${pos && pos.targetWeight > 0 ? pct(pos.targetWeight) : ""} | ${pos ? pos.confidence.toFixed(2) : ""} | ${j ? `${j.action} ${gbp(j.estimateGbpE4 / E4)}` : rej ? `rejected by validator: ${cell(rej.reason)}` : "—"} | ${iv?.kind ?? ""} |`,
+          `| ${tk(sec)} | ${q ? `${q.action}${q.estimateGbpE4 ? ` ${gbp(q.estimateGbpE4 / E4)}` : ""}` : "—"} | ${pos?.action ?? "—"} | ${pos && pos.targetWeight > 0 ? pct(pos.targetWeight) : ""} | ${pos ? pos.confidence.toFixed(2) : ""} | ${asked(j, rej)} | ${j ? orderStatus(r.id, p.id, sec, j.action, j.estimateGbpE4 / E4) : rej ? `rejected by validator: ${cell(rej.reason)}` : "—"} | ${iv ? `${iv.kind}${repeats.has(iv.id) ? " (repeat)" : ""}` : ""} |`,
         );
       }
       line();
@@ -241,7 +303,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   if (!ivs.length) line("None yet.");
   else {
     const marked = outcomes.length;
-    line(marked ? `${marked} shadow-book marks so far.` : "No shadow-book marks yet: the first come 30 days after a deviation's fill date.");
+    line(`${ivs.length} deviations, of which ${repeats.size} repeat the round before (shown, left out of totals). ${marked ? `${marked} shadow-book marks so far.` : "No shadow-book marks yet: the first come 30 days after a deviation's reference session."}`);
     line();
     line("| Round | Arm | Company | Kind | Quant → AI | Conf. | Grounds | +30d | +90d | +180d |");
     line("|---|---|---|---|---|---|---|---|---|---|");
@@ -252,7 +314,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         const o = outcomes.find((x) => x.counterfactualId === cf?.id && x.horizonDays === h);
         return o ? signed(o.valueAddedGbpE4 / E4) : "—";
       };
-      line(`| ${roundOf.get(iv.roundId)} | ${cell(armName(iv.portfolioId))} | ${tk(iv.securityId)} | ${iv.kind} | ${iv.quantAction} ${gbp(iv.quantGbpE4 / E4)} → ${iv.aiAction} ${gbp(iv.aiGbpE4 / E4)} | ${iv.confidence.toFixed(2)} | ${(JSON.parse(iv.groundsJson) as string[]).join(", ")} | ${at(30)} | ${at(90)} | ${at(180)} |`);
+      line(`| ${roundOf.get(iv.roundId)} | ${cell(armName(iv.portfolioId))} | ${tk(iv.securityId)} | ${iv.kind}${repeats.has(iv.id) ? " (repeat)" : ""} | ${iv.quantAction} ${gbp(iv.quantGbpE4 / E4)} → ${iv.aiAction} ${gbp(iv.aiGbpE4 / E4)} | ${iv.confidence.toFixed(2)} | ${(JSON.parse(iv.groundsJson) as string[]).join(", ")} | ${at(30)} | ${at(90)} | ${at(180)} |`);
     }
   }
   line();
@@ -297,12 +359,16 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   // ---- Model usage
   line("## AI usage and cost by round");
   line();
-  line("| Round | Calls | Tokens in | Tokens out | Cost |");
-  line("|---|---|---|---|---|");
+  line("Research calls write one report per company and information mode (shared by any arm that reads it); decision calls are one per AI arm. Costs are split equally among the arms that read a call.");
+  line();
+  line("| Round | Research calls | Research cost | Decision calls | Decision cost | Tokens in | Tokens out | Total |");
+  line("|---|---|---|---|---|---|---|---|");
   for (const r of rounds) {
     const u = usage.filter((x) => x.roundId === r.id);
     if (!u.length) continue;
-    line(`| ${r.asOf} | ${u.length} | ${u.reduce((a, x) => a + x.inputTokens + x.cacheReadTokens + x.cacheWriteTokens, 0).toLocaleString("en-GB")} | ${u.reduce((a, x) => a + x.outputTokens, 0).toLocaleString("en-GB")} | £${(u.reduce((a, x) => a + x.costGbpE4, 0) / E4).toFixed(2)} |`);
+    const part = (purpose: string) => u.filter((x) => x.purpose === purpose);
+    const cost = (xs: typeof u) => `£${(xs.reduce((a, x) => a + x.costGbpE4, 0) / E4).toFixed(2)}`;
+    line(`| ${r.asOf} | ${part("research").length} | ${cost(part("research"))} | ${part("decision").length} | ${cost(part("decision"))} | ${u.reduce((a, x) => a + x.inputTokens + x.cacheReadTokens + x.cacheWriteTokens, 0).toLocaleString("en-GB")} | ${u.reduce((a, x) => a + x.outputTokens, 0).toLocaleString("en-GB")} | £${(u.reduce((a, x) => a + x.costGbpE4, 0) / E4).toFixed(2)} |`);
   }
   line();
 

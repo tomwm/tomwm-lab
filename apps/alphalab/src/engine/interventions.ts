@@ -77,6 +77,22 @@ export function classify(
 }
 
 /**
+ * Rejections, deferrals and retentions recur while the AI keeps not doing
+ * the same thing: the quant recommends buying PAYX for the AI's book every
+ * week the AI doesn't hold it. Each later week's shadow entry overlaps the
+ * first, so totals count a run once, from its first round. An intervention
+ * is a repeat when the same book had one of the same family on the same
+ * security in the round before.
+ */
+const FAMILY: Partial<Record<InterventionKind, string>> = { rejection: "not_bought", timing: "not_bought", retention: "kept" };
+
+export function repeatIds(ivs: { id: string; portfolioId: string; securityId: string; kind: string; roundIndex: number }[]): Set<string> {
+  const key = (x: { portfolioId: string; securityId: string; kind: string }, i: number) => `${x.portfolioId}|${x.securityId}|${FAMILY[x.kind as InterventionKind]}|${i}`;
+  const seen = new Set(ivs.filter((x) => FAMILY[x.kind as InterventionKind]).map((x) => key(x, x.roundIndex)));
+  return new Set(ivs.filter((x) => FAMILY[x.kind as InterventionKind] && seen.has(key(x, x.roundIndex - 1))).map((x) => x.id));
+}
+
+/**
  * GBP total return of holding a security from the open of the reference
  * session to the close on the horizon date, with dividends (net of
  * withholding) taken as cash at the horizon's rate.
