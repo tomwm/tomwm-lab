@@ -25,6 +25,10 @@ copy of the database (worst case and picker, three rounds, mock model) gave
 24 of 24 valid decisions, v5 at about 24% cash and v6 at 0.5–2% (4–8% for a
 round or two when the AI tried to sell everything and the per-round limits
 slowed the top-up).
+The live experiment, `live-v5-v6` ("Live: AI v5 and v6"), was created on
+2026-12-08 with a first round on Friday 2026-12-11, a forward run from the
+start. The weekly run (Saturday 09:00) advances it; the dry runs are off
+the schedule.
 
 ### D16. A fully invested AI arm with no hurdle — 2026-12-07: decided by Tom
 v5 sits at about 25% cash: few names clear the 10% hurdle on computed

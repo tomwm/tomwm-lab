@@ -12,8 +12,6 @@
   <array>
     <string>/bin/bash</string>
     <string>/Users/tomwm/Projects/tomwm-lab/apps/alphalab/scripts/weekly.sh</string>
-    <string>ai-trial-v5</string>
-    <string>ai-trial-v6</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>
