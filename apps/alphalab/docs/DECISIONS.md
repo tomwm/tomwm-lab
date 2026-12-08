@@ -9,6 +9,68 @@ _None._
 
 ## Decided
 
+### D17. One live experiment with both AI configs — 2026-12-08: decided by Tom
+Tom wants the quant, v5 and v6 (each structured and full information) and
+the benchmarks on one page. An experiment may now hold several AI configs
+(`--ai=buffett-ai@5,buffett-ai@6`). The AI stage runs once per config, with
+its state keyed by round and config (`ai_round_state`, migration 0008).
+Configs that share research (the same research key) take turns: a later
+one waits while an earlier one's research batch is out, then finds the
+reports cached, so nothing is paid for twice. Research written in one
+config's pass is charged in equal shares to every arm of either config in
+that mode. Arms get plain names ("AI v5 · dry powder (full information)",
+"AI v6 · fully invested (structured)"), and the experiment pickers list
+live experiments first, with dry runs under "Archive". A free rehearsal on a
+copy of the database (worst case and picker, three rounds, mock model) gave
+24 of 24 valid decisions, v5 at about 24% cash and v6 at 0.5–2% (4–8% for a
+round or two when the AI tried to sell everything and the per-round limits
+slowed the top-up).
+
+### D16. A fully invested AI arm with no hurdle — 2026-12-07: decided by Tom
+v5 sits at about 25% cash: few names clear the 10% hurdle on computed
+returns, and below-hurdle buys are only allowed to fill what the cap needs.
+Tom worried it could never beat a fully invested quant, and asked for one
+more AI with no cash hurdle. Buffett AI v6 (`buffett-ai@6`, prompts
+`buffett-ai-prompts@6`) is v5's machinery with the hurdle set to 0 and
+cash at most 2% after its trades, the rest invested by rule (the AI's
+names, then unrejected shortlist names, then avoided ones, by base-case
+return within sizing). It tests stock selection alone against the fully
+invested quant. v5 runs beside it as the "dry powder" arm: together they
+show whether holding cash to deploy after falls pays. The dry runs ran
+each as its own experiment; the live run holds both (D17), with the same
+quant rules and the same research.
+
+### D15. Buffett AI v5: switching at any return, more arithmetic, trade origins — 2026-12-07: agreed by Tom
+The outside review of the v4 dry run found: holdings at 2.7% were kept
+because switch candidates only considered names above the 10% hurdle;
+narratives contradicted their own numbers (a dividend "exceeding" owner
+earnings at 84% cover, "no rerating" on a forecast that needed 11× → 14×,
+an exit multiple called "below" a lower current one); the AI's original
+request was overwritten when the code cut it; and attribution mixed the
+AI's cap-driven buys with its free choices. Buffett AI v5 (`buffett-ai@5`,
+prompts `buffett-ai-prompts@5`), otherwise v4:
+
+* **Switch candidates at any return:** each holding against the best
+  feasible alternative (unheld shortlist name, or an add to another
+  holding with room for a minimum trade), where the alternative's base case
+  gives at least 3% more terminal wealth over the holding's horizon after a
+  round trip's costs. One-off costs and annual gaps are compared over the
+  same horizon.
+* **More arithmetic per name:** today's multiple against the exit multiple
+  and the return a year that change implies, the price that gives the
+  hurdle, dividend per share and cover, and the £ loss in the bear case.
+  The prompt says to use these instead of prose arithmetic, and to call the
+  return a base case.
+* **Records (v4 and v5):** each trade stores who chose it and why
+  (`ai_choice`, `ai_cap_required`, `rule_top_up`, `rule_override_avoid`,
+  `drift_trim`) and the AI's request before any cut. The review pack shows
+  these, every alternative's arithmetic, and research reused from another
+  run alongside new spend.
+
+Stated plainly, the strategy is at least 75% invested, preferring base-case
+returns of 10% or more. Smoother sizing, cash-policy replays, input stress
+tests, condition IDs and repeated paired tests go to Phase 6.
+
 ### D14. Buffett AI v4: the cash cap wins over the hurdle — 2026-12-07: decided by Tom
 The v3 dry run (`ai-trial-v3`) failed every decision. With returns computed
 by code, the model's own inputs gave about 6% a year on average (v2's

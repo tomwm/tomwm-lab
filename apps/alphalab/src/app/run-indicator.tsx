@@ -21,8 +21,8 @@ export async function RunIndicator() {
 
   const items: { key: string; tone: "run" | "warn"; text: string; title: string; href: string | null }[] = [
     ...live.map((j) => ({ key: j.id, tone: "run" as const, text: `${j.job}${j.experimentId ? ` ${j.experimentId}` : ""} running`, title: `${j.id}, started ${ago(j.startedAt)} ago`, href: j.experimentId ? `/ai?experiment=${j.experimentId}` : "/health" })),
-    ...waiting.map((r) => ({ key: `${r.experimentId}${r.asOf}`, tone: "run" as const, text: `${STAGE[r.status]} · ${r.experimentId} · ${short(r.asOf)}`, title: `Waiting on Anthropic for ${ago(r.since)}. The next advance (or the weekly run's loop) collects it.`, href: `/ai?experiment=${r.experimentId}` })),
-    ...failed.map((r) => ({ key: `f${r.experimentId}${r.asOf}`, tone: "warn" as const, text: `AI failed · ${r.experimentId} · ${short(r.asOf)}`, title: `${r.message ?? ""} It is retried on the next advance.`, href: `/ai?experiment=${r.experimentId}` })),
+    ...waiting.map((r) => ({ key: `${r.experimentId}${r.asOf}${r.aiConfigId}`, tone: "run" as const, text: `${STAGE[r.status]} · ${r.experimentId} · AI v${r.aiConfigId.split("@")[1]} · ${short(r.asOf)}`, title: `Waiting on Anthropic for ${ago(r.since)}. The next advance (or the weekly run's loop) collects it.`, href: `/ai?experiment=${r.experimentId}` })),
+    ...failed.map((r) => ({ key: `f${r.experimentId}${r.asOf}${r.aiConfigId}`, tone: "warn" as const, text: `AI v${r.aiConfigId.split("@")[1]} failed · ${r.experimentId} · ${short(r.asOf)}`, title: `${r.message ?? ""} It is retried on the next advance.`, href: `/ai?experiment=${r.experimentId}` })),
     ...stale.map((j) => ({ key: `s${j.id}`, tone: "warn" as const, text: `${j.job} stuck?`, title: `${j.id} has been marked running for ${ago(j.startedAt)}: it probably stopped without finishing.`, href: "/health" })),
   ];
 

@@ -23,7 +23,7 @@ import { nextSession } from "@/engine/calendar";
 import { cashAfter, limitsFrom, topUpToCashCap, validate, type BookState, type Proposal, type ValidTrade } from "@/engine/constraints";
 import type { ExecutionCosts } from "@/engine/execution";
 import { cashReturn, classify, gbpReturn, HORIZONS, valueAdded, type QuantRec } from "@/engine/interventions";
-import { downside, expectedReturn, sizeCap, switchCandidates, type SizingRule, type SwitchCandidate } from "@/engine/returns";
+import { downside, expectedReturn, multipleReturn, priceForReturn, sizeCap, switchCandidates, switchCandidatesV5, type SizingRule, type SwitchCandidate, type SwitchCandidateV5 } from "@/engine/returns";
 import { fetchFilingSections, fetchSubmissions, selectFilings, type FilingRef } from "@/ingest/filings";
 import { insertIgnore, logEvent } from "./common";
 import { barOn, fxOn, lastCloseBefore, secInfo, strategyRanking, type HoldingValue } from "./portfolio";
@@ -89,7 +89,8 @@ async function context(db: DB, round: typeof s.decisionRounds.$inferSelect, pfs:
   const info = new Map<string, Info>(rows.map((r) => [r.id, { ...r, ticker: r.ticker ?? r.id.replace(/^sec_/, "").toUpperCase() }]));
   return { strat, shortlist, books, info };
 }
-type Ctx = Awaited<ReturnType<typeof context>> & { round: typeof s.decisionRounds.$inferSelect; cfg: AiConfig & { hash: string }; prompts: PromptSet };
+// sharers: arms of other configs in the experiment that read the same research (D17), by mode; they share its cost.
+type Ctx = Awaited<ReturnType<typeof context>> & { round: typeof s.decisionRounds.$inferSelect; cfg: AiConfig & { hash: string }; prompts: PromptSet; sharers?: { id: string; mode: Mode }[] };
 
 /** The last part of a research report id: the whole config's hash, or (v4 on) only what research depends on. */
 export function researchSuffix(cfg: AiConfig & { hash: string }): string {
@@ -178,7 +179,7 @@ async function researchJobs(db: DB, ctx: Ctx, withPrompts: boolean): Promise<Res
         };
         call = { customId: customId("r", id), purpose: "research", system: ctx.prompts.researchSystem(mode), prompt: ctx.prompts.researchPrompt(input), schema: ctx.prompts.researchSchema, maxTokens: ctx.cfg.research.maxTokens, effort: ctx.cfg.research.effort };
       }
-      jobs.push({ id, sec, mode, call, documentIds: docs.map((d) => d.id), readers: books.filter((b) => b.researchSet.includes(sec)).map((b) => b.pf.id) });
+      jobs.push({ id, sec, mode, call, documentIds: docs.map((d) => d.id), readers: [...books.filter((b) => b.researchSet.includes(sec)).map((b) => b.pf.id), ...(ctx.sharers ?? []).filter((x) => x.mode === mode).map((x) => x.id)] });
     }
   }
   return jobs;
@@ -210,7 +211,7 @@ async function storeResearch(db: DB, ctx: Ctx, provider: AiProvider, jobs: Resea
   for (const o of outcomes) {
     const j = byCustom.get(o.customId);
     if (!j) continue;
-    const usageId = o.usage ? await recordUsage(db, provider, "research", ctx.round.id, `${o.customId}_0`, o.usage, j.readers, "equal shares among the portfolios that read it") : null;
+    const usageId = o.usage ? await recordUsage(db, provider, "research", ctx.round.id, `${o.customId}_0`, o.usage, j.readers, "equal shares among the portfolios that read it, or could (an arm of another config sharing the research)") : null;
     let report: ResearchReport | null = null;
     let error = o.ok ? null : o.error;
     if (o.ok) {
@@ -327,7 +328,25 @@ async function decisionJobs(db: DB, ctx: Ctx, lim: ReturnType<typeof limitsFrom>
   return jobs;
 }
 
-type V3Check = { price: Map<string, number | null>; research: Map<string, StoredResearchV3>; sizing: SizingRule; switches: SwitchCandidate[] };
+type V3Check = { price: Map<string, number | null>; research: Map<string, StoredResearchV3>; sizing: SizingRule; switches: (SwitchCandidate | SwitchCandidateV5)[] };
+
+/** v5 (D15): the arithmetic the model kept getting wrong in prose, done by code from research's inputs. */
+function v5Numbers(r: StoredResearchV3 | undefined, price: number | null, c: Computed, heldGbp: number, totalGbp: number, dividendYield: number | null, hurdle: number, r4: (x: number | null) => number | null) {
+  const x = r?.returnInputs ?? null;
+  const dps = dividendYield != null && price ? dividendYield * price : null;
+  return {
+    ownerEarningsPerShare: x?.ownerEarningsPerShare ?? null,
+    currentMultiple: x && price && x.ownerEarningsPerShare > 0 ? +(price / x.ownerEarningsPerShare).toFixed(1) : null,
+    exitMultiple: x?.exitMultiple ?? null,
+    returnFromMultiple: r4(multipleReturn(x, price)),
+    growthPerShare: x?.growthPerShare ?? null,
+    priceForHurdle: (() => { const v = priceForReturn(x, hurdle); return v == null ? null : +v.toFixed(2); })(),
+    dividendPerShare: dps == null ? null : +dps.toFixed(2),
+    dividendCover: dps && x ? +(x.ownerEarningsPerShare / dps).toFixed(2) : null,
+    bearLossGbpAtSizeCap: c.downside == null ? null : Math.round(c.downside * c.maxWeight * totalGbp),
+    bearLossGbpNow: c.downside == null || !heldGbp ? null : Math.round(c.downside * heldGbp),
+  };
+}
 
 /**
  * v3: the arithmetic done for the model. For each name, price against the
@@ -370,15 +389,25 @@ function v3Context(ctx: Ctx, b: Book, reports: Map<string, typeof s.researchRepo
       sizingBasis: c.sizingWhy,
       currentWeight: r4(held / b.totalGbp),
       roomGbp: Math.max(0, Math.floor(room)),
+      ...(ctx.prompts.v5 ? v5Numbers(r, p, c, held, b.totalGbp, ctx.strat.metrics.get(sec)?.dividend_yield ?? null, ctx.cfg.cash!.hurdleAnnualReturn, r4) : {}),
     });
   }
   const er = (sec: string) => research.get(sec)?.computed?.expectedAnnualReturn ?? null;
-  const switches = switchCandidates(
-    b.holdings.map((h) => ({ securityId: h.securityId, er: er(h.securityId) })),
-    ctx.shortlist.filter((sec) => !heldValue.has(sec)).map((sec) => ({ securityId: sec, er: er(sec) })),
-    ctx.cfg.cash!.hurdleAnnualReturn,
-    +(2 * lim.costRate).toFixed(4),
-  );
+  const roundTrip = +(2 * lim.costRate).toFixed(4);
+  const switches: (SwitchCandidate | SwitchCandidateV5)[] = ctx.prompts.v5
+    ? switchCandidatesV5(
+        b.holdings.map((h) => ({ securityId: h.securityId, er: er(h.securityId), horizonYears: research.get(h.securityId)?.returnInputs?.horizonYears ?? null })),
+        [...ctx.shortlist.filter((sec) => !heldValue.has(sec)), ...b.holdings.map((h) => h.securityId)].map((sec) => ({ securityId: sec, er: er(sec), roomGbp: (numbers.get(sec)?.roomGbp as number | undefined) ?? 0, held: heldValue.has(sec) })),
+        roundTrip,
+        ctx.cfg.switching?.minAdvantage ?? 0.03,
+        lim.minTradeGbp,
+      )
+    : switchCandidates(
+        b.holdings.map((h) => ({ securityId: h.securityId, er: er(h.securityId) })),
+        ctx.shortlist.filter((sec) => !heldValue.has(sec)).map((sec) => ({ securityId: sec, er: er(sec) })),
+        ctx.cfg.cash!.hurdleAnnualReturn,
+        roundTrip,
+      );
   return { numbers, switches, check: { price, research, sizing, switches } satisfies V3Check };
 }
 
@@ -627,6 +656,8 @@ async function writeBook(
       const cut = hurdleCuts.get(t.securityId);
       if (!cut || t.side !== "buy") continue;
       t.notes.push(`hurdle: cut from ${(cut.asked * 100).toFixed(1)}% to ${(cut.allowed * 100).toFixed(1)}% (computed return ${cut.er == null ? "none" : `${(cut.er * 100).toFixed(1)}%`}; the cap was met without it)`);
+      // What the AI asked for, before the cut.
+      t.proposedGbp = Math.max(t.proposedGbp, cut.asked * b.totalGbp - (held.get(t.securityId) ?? 0));
     }
     const plan = doc.cashPlan?.targetCashWeight;
     if (ctx.prompts.capWins && plan != null && plan > ctx.cfg.cash.maxCashWeight + 0.005) await logEvent(db, "info", "ai_cash_plan", `${b.pf.id}: the AI would hold ${(plan * 100).toFixed(0)}% cash; the ${(ctx.cfg.cash.maxCashWeight * 100).toFixed(0)}% cap applied`, ctx.round.id);
@@ -641,6 +672,28 @@ async function writeBook(
 
   const positions = new Map<string, DecisionPosition>((result.doc?.positions ?? []).map((p) => [p.securityId, p]));
   const trades = new Map<string, ValidTrade>(v.trades.map((t) => [t.securityId, t]));
+
+  // Who chose each trade, and why (recorded from v4 on; the same whether the AI anticipated the cap or the rule applied it).
+  const hurdle = ctx.cfg.cash?.hurdleAnnualReturn ?? null;
+  const avoidedByAi = new Set((result.doc?.positions ?? []).filter((p) => p.action === "avoid" || p.action === "defer").map((p) => p.securityId));
+  const origin = (sec: string, t: ValidTrade | undefined) => {
+    if (!t) return [];
+    if (t.forced) return [{ by: "rule", reason: "drift_trim", gbp: t.gbp }];
+    if (t.side === "sell") return [{ by: "ai", reason: "ai_choice", gbp: t.gbp }];
+    const rule = topUps.get(sec) ?? 0;
+    const ai = Math.max(0, t.gbp - rule);
+    const er = job.v3 ? erOf(sec) : null;
+    const out: { by: string; reason: string; gbp: number }[] = [];
+    if (ai > 0.01) out.push({ by: "ai", reason: ctx.prompts.capWins && hurdle != null && (er ?? -9) < hurdle ? "ai_cap_required" : "ai_choice", gbp: +ai.toFixed(2) });
+    if (rule > 0.01) out.push({ by: "rule", reason: avoidedByAi.has(sec) ? "rule_override_avoid" : "rule_top_up", gbp: +Math.min(rule, t.gbp).toFixed(2) });
+    return out;
+  };
+  // What the AI asked for before any cut, from its own target weight.
+  const requested = (sec: string) => {
+    const p = positions.get(sec);
+    if (!p || !["buy", "add", "trim"].includes(p.action)) return p?.action === "sell" ? -(held.get(sec) ?? 0) : null;
+    return +(p.targetWeight * b.totalGbp - (held.get(sec) ?? 0)).toFixed(2);
+  };
   const qrecs = new Map<string, QuantRec>(b.qrecs.map((q) => [q.securityId, { action: q.action, tradeGbp: q.estimateGbpE4 / E4 }]));
 
   // Journal and orders: a row for everything held or traded.
@@ -658,6 +711,7 @@ async function writeBook(
       detailJson: JSON.stringify({
         rank: pos?.priority ?? null, aiDecisionId: job.id, statedAction: pos?.action ?? null, targetWeight: pos?.targetWeight ?? null, rationale: pos?.rationale ?? null, confidence: pos?.confidence ?? null,
         quant: q ?? null, validation: t?.notes ?? [], proposedGbp: t?.proposedGbp ?? null, ...(topUps.has(sec) ? { cashCapTopUpGbp: topUps.get(sec) } : {}),
+        ...(job.v3 ? { requestedGbp: requested(sec), origin: origin(sec, t) } : {}),
       }),
     });
     if (!t) continue;
@@ -734,32 +788,65 @@ async function writeBook(
 
 // ---------------------------------------------------------------- the stage
 
-async function setState(db: DB, roundId: string, v: Omit<typeof s.aiRoundState.$inferInsert, "roundId" | "updatedAt">) {
-  const row = { roundId, ...v, updatedAt: new Date().toISOString() };
-  await db.insert(s.aiRoundState).values(row).onConflictDoUpdate({ target: s.aiRoundState.roundId, set: row });
+async function setState(db: DB, roundId: string, aiConfigId: string, v: Omit<typeof s.aiRoundState.$inferInsert, "roundId" | "aiConfigId" | "updatedAt">) {
+  const row = { roundId, aiConfigId, ...v, updatedAt: new Date().toISOString() };
+  await db.insert(s.aiRoundState).values(row).onConflictDoUpdate({ target: [s.aiRoundState.roundId, s.aiRoundState.aiConfigId], set: row });
 }
 
+/**
+ * Runs the AI arms for one round (D17): once per AI config, each with its own
+ * state row. Configs that share research (the same researchSuffix) take turns:
+ * a later one waits while an earlier one's research batch is out, then finds
+ * the reports cached instead of paying for them again.
+ */
 export async function aiStage(db: DB, exp: typeof s.experiments.$inferSelect, roundId: string, opts: AiRunOptions = {}): Promise<AiStageResult> {
-  const log = opts.log ?? (() => {});
-  const batch = opts.batch ?? true;
   const pfs = (await db.select().from(s.portfolios).where(and(eq(s.portfolios.experimentId, exp.id), eq(s.portfolios.category, "ai")))).sort((a, b) => (a.id < b.id ? -1 : 1));
   if (!pfs.length) return { status: "none", message: "no AI portfolios" };
-  const configs = pfs.map((p) => parseStoredAiConfig(p.aiConfigJson!));
-  if (new Set(configs.map((c) => c.hash)).size > 1) throw new Error("One AI config per experiment for now: the round's AI state is per round");
-  const cfg = configs[0];
+  const groups = new Map<string, { cfg: AiConfig & { hash: string }; pfs: typeof pfs }>();
+  for (const p of pfs) {
+    const cfg = parseStoredAiConfig(p.aiConfigJson!);
+    const g = groups.get(cfg.id);
+    if (g && g.cfg.hash !== cfg.hash) throw new Error(`${p.id}: config ${cfg.id} is stored with two different hashes in one experiment`);
+    if (g) g.pfs.push(p);
+    else groups.set(cfg.id, { cfg, pfs: [p] });
+  }
+  const results: AiStageResult[] = [];
+  const researchOut = new Set<string>();
+  for (const { cfg, pfs: group } of groups.values()) {
+    const suffix = researchSuffix(cfg);
+    if (researchOut.has(suffix)) {
+      results.push({ status: "waiting", message: `${roundId}: ${cfg.id} waits for the research it shares` });
+      continue;
+    }
+    const sharers = [...groups.values()].filter((g) => g.cfg.id !== cfg.id && researchSuffix(g.cfg) === suffix).flatMap((g) => g.pfs.map((p) => ({ id: p.id, mode: p.infoMode as Mode })));
+    const r = await aiStageForConfig(db, exp, roundId, cfg, group, opts, sharers);
+    const [st] = await db.select().from(s.aiRoundState).where(and(eq(s.aiRoundState.roundId, roundId), eq(s.aiRoundState.aiConfigId, cfg.id)));
+    if (st?.status === "research_pending" && st.researchHandle) researchOut.add(suffix);
+    results.push(r);
+  }
+  if (results.length === 1) return results[0];
+  const status = results.some((r) => r.status === "waiting") ? "waiting" : results.every((r) => r.status === "skipped") ? "skipped" : "done";
+  return { status, message: results.map((r) => r.message).join("; ") };
+}
+
+async function aiStageForConfig(db: DB, exp: typeof s.experiments.$inferSelect, roundId: string, cfg: AiConfig & { hash: string }, pfs: (typeof s.portfolios.$inferSelect)[], opts: AiRunOptions, sharers: { id: string; mode: Mode }[] = []): Promise<AiStageResult> {
+  const log = opts.log ?? (() => {});
+  const batch = opts.batch ?? true;
+  const cid = cfg.id;
   const [round] = await db.select().from(s.decisionRounds).where(eq(s.decisionRounds.id, roundId));
   if (!round) throw new Error(`No round ${roundId}`);
-  let [state] = await db.select().from(s.aiRoundState).where(eq(s.aiRoundState.roundId, roundId));
-  if (state?.status === "done" || state?.status === "skipped") return { status: state.status, message: `${roundId}: AI stage already ${state.status}` };
+  const here = and(eq(s.aiRoundState.roundId, roundId), eq(s.aiRoundState.aiConfigId, cid));
+  let [state] = await db.select().from(s.aiRoundState).where(here);
+  if (state?.status === "done" || state?.status === "skipped") return { status: state.status, message: `${roundId}: ${cid} already ${state.status}` };
   if (state?.status === "failed") {
-    await db.delete(s.aiRoundState).where(eq(s.aiRoundState.roundId, roundId));
+    await db.delete(s.aiRoundState).where(here);
     state = undefined as never;
   }
 
   const provider = (opts.providerFor ?? defaultProviderFor)(cfg);
   if (provider.model !== cfg.model && provider.provider !== "mock") throw new Error(`Provider model ${provider.model} isn't the pinned ${cfg.model}`);
   const costs: ExecutionCosts = JSON.parse(exp.costsJson);
-  const ctx: Ctx = { ...(await context(db, round, pfs, cfg)), round, cfg, prompts: promptSet(cfg.promptVersion) };
+  const ctx: Ctx = { ...(await context(db, round, pfs, cfg)), round, cfg, prompts: promptSet(cfg.promptVersion), sharers };
   const paused = (await db.select().from(s.settings).where(eq(s.settings.key, "paused")))[0]?.valueJson === "true";
   const lim = limitsFrom(ctx.strat.cfg.portfolio, costs, paused);
 
@@ -776,18 +863,19 @@ export async function aiStage(db: DB, exp: typeof s.experiments.$inferSelect, ro
       if (spent + estimateGbp > cfg.budget.monthlyCapGbp) {
         const why = `skipped: this round could cost up to £${estimateGbp.toFixed(2)} and £${spent.toFixed(2)} is already spent this month, against a £${cfg.budget.monthlyCapGbp} cap`;
         for (const b of ctx.books) await writeBook(db, ctx, { id: decisionId(roundId, b.pf.id), book: b }, costs, lim, { doc: null, error: why, retries: 0, usageIds: [], requestHash: "" }, provider.model);
-        await setState(db, roundId, { status: "skipped", message: why });
+        await setState(db, roundId, cid, { status: "skipped", message: why });
         await logEvent(db, "warn", "ai_budget", why, roundId);
         return { status: "skipped", message: `${roundId}: AI arms ${why}` };
       }
       log(`  research: ${todo.length} reports to write (${jobs.length - todo.length} cached), up to £${estimateGbp.toFixed(2)} this round`);
-      const sub = await provider.submit(todo.map((j) => j.call!), { batch });
+      // Nothing to write (all cached, e.g. by another config sharing the research): no batch to wait for.
+      const sub = todo.length ? await provider.submit(todo.map((j) => j.call!), { batch }) : { outcomes: [] };
       if ("handle" in sub) {
-        await setState(db, roundId, { status: "research_pending", researchHandle: sub.handle });
+        await setState(db, roundId, cid, { status: "research_pending", researchHandle: sub.handle });
         return { status: "waiting", message: `${roundId}: research batch ${sub.handle} submitted` };
       }
       await storeResearch(db, ctx, provider, todo, sub.outcomes);
-      state = { roundId, status: "research_pending", researchHandle: null, decisionHandle: null, message: null, updatedAt: "" };
+      state = { roundId, aiConfigId: cid, status: "research_pending", researchHandle: null, decisionHandle: null, message: null, updatedAt: "" };
     }
 
     if (state.status === "research_pending") {
@@ -800,7 +888,7 @@ export async function aiStage(db: DB, exp: typeof s.experiments.$inferSelect, ro
       log(`  decisions: ${jobs.length} portfolios`);
       const sub = await provider.submit(jobs.map((j) => j.call), { batch });
       if ("handle" in sub) {
-        await setState(db, roundId, { status: "decision_pending", researchHandle: state.researchHandle, decisionHandle: sub.handle });
+        await setState(db, roundId, cid, { status: "decision_pending", researchHandle: state.researchHandle, decisionHandle: sub.handle });
         return { status: "waiting", message: `${roundId}: decision batch ${sub.handle} submitted` };
       }
       return await finishDecisions(db, ctx, provider, jobs, sub.outcomes, costs, lim, log);
@@ -812,7 +900,7 @@ export async function aiStage(db: DB, exp: typeof s.experiments.$inferSelect, ro
     return await finishDecisions(db, ctx, provider, await decisionJobs(db, ctx, lim), outcomes, costs, lim, log);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    await setState(db, roundId, { status: "failed", researchHandle: state?.researchHandle ?? null, decisionHandle: state?.decisionHandle ?? null, message });
+    await setState(db, roundId, cid, { status: "failed", researchHandle: state?.researchHandle ?? null, decisionHandle: state?.decisionHandle ?? null, message });
     throw err;
   }
 }
@@ -840,8 +928,8 @@ async function finishDecisions(db: DB, ctx: Ctx, provider: AiProvider, jobs: Dec
     if (check.doc && check.dropped.length) await logEvent(db, "warn", "ai_unknown_security", `${job.book.pf.id}: dropped positions on ${check.dropped.join(", ")}: not on the shortlist, a holding or a recommendation`, ctx.round.id);
     log(await writeBook(db, ctx, job, costs, lim, { doc: check.doc, error, retries, usageIds, requestHash: sha(job.call.system + job.call.prompt) }, provider.model));
   }
-  await setState(db, ctx.round.id, { status: "done" });
-  return { status: "done", message: `${ctx.round.id}: AI stage done` };
+  await setState(db, ctx.round.id, ctx.cfg.id, { status: "done" });
+  return { status: "done", message: `${ctx.round.id}: ${ctx.cfg.id} done` };
 }
 
 // ---------------------------------------------------------------- reusing research (D14)

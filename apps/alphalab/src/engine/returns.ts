@@ -88,3 +88,65 @@ export function switchCandidates(
     .slice(0, max)
     .map((h) => ({ sell: h.securityId, sellReturn: h.er!, buy: best.securityId, buyReturn: best.er!, gap: best.er! - h.er!, roundTripCost }));
 }
+
+// ---------------------------------------------------------------- v5 (D15)
+
+/** Value per share at the end of the horizon, dividends included: what the return formula divides by today's price. */
+export function horizonValue(x: ReturnInputs): number | null {
+  const h = Math.round(x.horizonYears);
+  if (h < 1 || x.growthPerShare <= -1) return null;
+  let paid = 0;
+  let e = x.ownerEarningsPerShare;
+  for (let t = 1; t <= h; t++) {
+    e *= 1 + x.growthPerShare;
+    paid += Math.max(0, x.payoutRatio) * e;
+  }
+  return x.exitMultiple * e + paid;
+}
+
+/** The price at which the inputs give exactly `target` a year: the entry price for the hurdle. */
+export function priceForReturn(x: ReturnInputs | null | undefined, target: number): number | null {
+  if (!x) return null;
+  const v = horizonValue(x);
+  if (v == null || v <= 0) return null;
+  return v / (1 + target) ** Math.round(x.horizonYears);
+}
+
+/** The part of the return that comes from the multiple moving from today's (price ÷ owner earnings) to the exit multiple, a year. */
+export function multipleReturn(x: ReturnInputs | null | undefined, price: number | null | undefined): number | null {
+  if (!x || price == null || !(price > 0) || !(x.ownerEarningsPerShare > 0) || !(x.exitMultiple > 0)) return null;
+  return (x.exitMultiple / (price / x.ownerEarningsPerShare)) ** (1 / Math.round(x.horizonYears)) - 1;
+}
+
+export type SwitchCandidateV5 = { sell: string; sellReturn: number; buy: string; buyReturn: number; buyHeld: boolean; horizonYears: number; roundTripCost: number; advantage: number };
+
+/**
+ * v5: each holding against the best feasible alternative: any name with
+ * room to buy at least the minimum trade (unheld or an add to another
+ * holding), at or below the hurdle as much as above it. The advantage is
+ * in terminal wealth over the holding's own horizon, net of a round trip's
+ * costs, so a one-off cost and an annual return gap are compared over the
+ * same period. Candidates need at least `minAdvantage`; best first, at most `max`.
+ */
+export function switchCandidatesV5(
+  held: { securityId: string; er: number | null; horizonYears: number | null }[],
+  alternatives: { securityId: string; er: number | null; roomGbp: number; held: boolean }[],
+  roundTripCost: number,
+  minAdvantage: number,
+  minTradeGbp: number,
+  max = 5,
+): SwitchCandidateV5[] {
+  const out: SwitchCandidateV5[] = [];
+  for (const h of held) {
+    const her = h.er;
+    if (her == null) continue;
+    const best = alternatives
+      .filter((a) => a.securityId !== h.securityId && a.er != null && a.er > her && a.roomGbp >= minTradeGbp)
+      .sort((a, b) => b.er! - a.er! || (a.securityId < b.securityId ? -1 : 1))[0];
+    if (!best) continue;
+    const years = h.horizonYears ?? 5;
+    const advantage = ((1 + best.er!) / (1 + her)) ** years * (1 - roundTripCost) - 1;
+    if (advantage >= minAdvantage) out.push({ sell: h.securityId, sellReturn: her, buy: best.securityId, buyReturn: best.er!, buyHeld: best.held, horizonYears: years, roundTripCost, advantage: +advantage.toFixed(4) });
+  }
+  return out.sort((a, b) => b.advantage - a.advantage || (a.sell < b.sell ? -1 : 1)).slice(0, max);
+}

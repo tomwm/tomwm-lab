@@ -21,7 +21,7 @@ import { StrategyConfig } from "@/engine/strategy/config";
 import { screenInputs } from "@/engine/strategy/load";
 import { rankUniverse, type Ranking } from "@/engine/strategy/rank";
 import { recommend, type Holding } from "@/engine/strategy/recommend";
-import { aiConfigsFor, loadAiConfig, storeAiConfig } from "@/ai/config";
+import { aiArmName, quantArmName, aiConfigsFor, loadAiConfig, storeAiConfig } from "@/ai/config";
 import { BENCHMARK_ETFS, insertIgnore, latestUniverseVersion } from "./common";
 import { buildSnapshotJob, ENGINE_VERSION } from "./snapshot";
 
@@ -36,7 +36,7 @@ const isFriday = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay() === 5;
 
 export async function createExperiment(
   db: DB,
-  opts: { id: string; name: string; kind: "live" | "dry_run"; startDate: string; strategies: string[]; capitalGbp?: number; costs?: ExecutionCosts; ai?: boolean | string },
+  opts: { id: string; name: string; kind: "live" | "dry_run"; startDate: string; strategies: string[]; capitalGbp?: number; costs?: ExecutionCosts; ai?: boolean | string | string[] },
 ): Promise<string> {
   if (!isFriday(opts.startDate)) throw new Error("An experiment starts on a Friday: its first weekly round");
   const [existing] = await db.select().from(s.experiments).where(eq(s.experiments.id, opts.id));
@@ -48,7 +48,7 @@ export async function createExperiment(
   const capital = toE4(opts.capitalGbp ?? 100_000);
   await db.insert(s.experiments).values({ id: opts.id, name: opts.name, kind: opts.kind, startDate: opts.startDate, costsJson: JSON.stringify(opts.costs ?? DEFAULT_COSTS) });
   const pfs: (typeof s.portfolios.$inferInsert)[] = [
-    ...opts.strategies.map((id) => ({ id: `pf_${opts.id}_${id.replace("@", "-v")}`, experimentId: opts.id, name: id, category: "quant" as const, strategyVersionId: id, startingCapitalE4: capital })),
+    ...opts.strategies.map((id) => ({ id: `pf_${opts.id}_${id.replace("@", "-v")}`, experimentId: opts.id, name: quantArmName(id), category: "quant" as const, strategyVersionId: id, startingCapitalE4: capital })),
     ...BENCHMARK_ETFS.map((b) => ({ id: `pf_${opts.id}_${b.yahoo.split(".")[0].toLowerCase()}`, experimentId: opts.id, name: `${b.yahoo.split(".")[0]} benchmark`, category: "passive" as const, benchmarkSecurityId: b.id, startingCapitalE4: capital })),
     { id: `pf_${opts.id}_cash`, experimentId: opts.id, name: "Cash (SONIA)", category: "passive" as const, startingCapitalE4: capital },
   ];
@@ -56,17 +56,18 @@ export async function createExperiment(
   // control, once per information mode (the triad, ARCHITECTURE §5.2).
   if (opts.ai) {
     for (const sid of opts.strategies) {
-      // One AI config per experiment: name it (--ai=buffett-ai@2), or leave it to the only one there is.
+      // Name the configs (--ai=buffett-ai@5,buffett-ai@6), or leave it to the only one there is.
       const all = aiConfigsFor(sid);
       if (!all.length) throw new Error(`No AI config in src/strategies/ai has control ${sid}`);
-      if (typeof opts.ai === "string" && !all.includes(opts.ai)) throw new Error(`${opts.ai} isn't an AI config with control ${sid} (have ${all.join(", ")})`);
-      if (opts.ai === true && all.length > 1) throw new Error(`Several AI configs have control ${sid}: name one with --ai=<id> (${all.join(", ")})`);
-      const configs = typeof opts.ai === "string" ? [opts.ai] : all;
+      const named = typeof opts.ai === "string" ? opts.ai.split(",").map((x) => x.trim()).filter(Boolean) : Array.isArray(opts.ai) ? opts.ai : null;
+      for (const id of named ?? []) if (!all.includes(id)) throw new Error(`${id} isn't an AI config with control ${sid} (have ${all.join(", ")})`);
+      if (!named && all.length > 1) throw new Error(`Several AI configs have control ${sid}: name them with --ai=<id>[,<id>] (${all.join(", ")})`);
+      const configs = named ?? all;
       for (const aid of configs) {
         const cfg = loadAiConfig(aid);
         for (const mode of ["structured", "full"] as const) {
           pfs.push({
-            id: `pf_${opts.id}_${aid.replace("@", "-v")}-${mode}`, experimentId: opts.id, name: `${cfg.name} (${mode === "full" ? "full information" : "structured data"})`,
+            id: `pf_${opts.id}_${aid.replace("@", "-v")}-${mode}`, experimentId: opts.id, name: aiArmName(aid, mode),
             category: "ai", strategyVersionId: sid, startingCapitalE4: capital, infoMode: mode, controlPortfolioId: `pf_${opts.id}_${sid.replace("@", "-v")}`, aiConfigJson: storeAiConfig(cfg),
           });
         }

@@ -621,14 +621,20 @@ export const thesisReviews = sqliteTable("thesis_reviews", {
  * Operational, mutable: where a round's AI stage has got to. Batches take
  * minutes to hours, so the stage is resumable.
  */
-export const aiRoundState = sqliteTable("ai_round_state", {
-  roundId: text("round_id").primaryKey().references(() => decisionRounds.id),
-  status: text("status", { enum: ["research_pending", "decision_pending", "done", "skipped", "failed"] }).notNull(),
-  researchHandle: text("research_handle"),
-  decisionHandle: text("decision_handle"),
-  message: text("message"),
-  updatedAt: text("updated_at").notNull().$defaultFn(now),
-});
+// One row per round and AI config (D17): an experiment may run several AI configs side by side.
+export const aiRoundState = sqliteTable(
+  "ai_round_state",
+  {
+    roundId: text("round_id").notNull().references(() => decisionRounds.id),
+    aiConfigId: text("ai_config_id").notNull(),
+    status: text("status", { enum: ["research_pending", "decision_pending", "done", "skipped", "failed"] }).notNull(),
+    researchHandle: text("research_handle"),
+    decisionHandle: text("decision_handle"),
+    message: text("message"),
+    updatedAt: text("updated_at").notNull().$defaultFn(now),
+  },
+  (t) => [primaryKey({ columns: [t.roundId, t.aiConfigId] })],
+);
 
 // ---------------------------------------------------------------- operations
 

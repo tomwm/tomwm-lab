@@ -1,0 +1,54 @@
+{
+  "id": "buffett-ai@6",
+  "philosophy": "buffett",
+  "name": "Buffett AI v6 (fully invested)",
+  "description": "v5's machinery (computed base-case returns, sizing by downside, switching at any return, per-name arithmetic, trade origins) with no return hurdle, kept fully invested: cash at most 2% after its trades, the rest invested by rule. Tests stock selection alone against the fully invested quant. Same research as v3–v5 (D16).",
+  "control": "buffett-quant@2",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "buffett-ai-prompts@6",
+  "shortlistSize": 25,
+  "research": {
+    "effort": "medium",
+    "maxTokens": 12000
+  },
+  "decision": {
+    "effort": "high",
+    "maxTokens": 32000
+  },
+  "documents": {
+    "maxCharsPerSection": 16000,
+    "eightKDays": 120
+  },
+  "budget": {
+    "monthlyCapGbp": 30
+  },
+  "cash": {
+    "hurdleAnnualReturn": 0,
+    "maxCashWeight": 0.02
+  },
+  "sizing": {
+    "bands": [
+      {
+        "downside": -0.25,
+        "maxWeight": 0.1
+      },
+      {
+        "downside": -0.4,
+        "maxWeight": 0.07
+      },
+      {
+        "downside": -0.6,
+        "maxWeight": 0.05
+      }
+    ],
+    "floorWeight": 0.03,
+    "lowConfidence": {
+      "below": 0.5,
+      "maxWeight": 0.05
+    }
+  },
+  "switching": {
+    "minAdvantage": 0.03
+  }
+}

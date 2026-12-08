@@ -26,7 +26,9 @@ export async function aiView(experimentId: string) {
   if (!exp) return null;
   const ai = exp.rows.filter((r) => r.portfolio.category === "ai");
   if (!ai.length) return { exp, arms: [], interventions: [], rounds: [], budget: null };
-  const cfg = parseStoredAiConfig(ai[0].portfolio.aiConfigJson!);
+  // An experiment may run several AI configs side by side (D17).
+  const cfgs = [...new Map(ai.map((r) => parseStoredAiConfig(r.portfolio.aiConfigJson!)).map((c) => [c.id, c])).values()];
+  const cfg = cfgs[0];
   const ids = ai.map((r) => r.portfolio.id);
 
   const cost = await db.select({ a: s.costAllocations, u: s.modelUsage }).from(s.costAllocations).innerJoin(s.modelUsage, eq(s.modelUsage.id, s.costAllocations.usageId)).where(inArray(s.costAllocations.portfolioId, ids));
@@ -98,7 +100,7 @@ export async function aiView(experimentId: string) {
     const u = usage.filter((x) => x.roundId === r.id);
     return {
       round: r,
-      state: states.find((x) => x.roundId === r.id) ?? null,
+      states: states.filter((x) => x.roundId === r.id).sort((a, b) => (a.aiConfigId < b.aiConfigId ? -1 : 1)),
       calls: u.length,
       tokensIn: u.reduce((a, x) => a + x.inputTokens + x.cacheReadTokens + x.cacheWriteTokens, 0),
       tokensOut: u.reduce((a, x) => a + x.outputTokens, 0),
@@ -106,7 +108,7 @@ export async function aiView(experimentId: string) {
     };
   });
 
-  return { exp, arms, interventions, rounds, cfg, budget: { capGbp: cfg.budget.monthlyCapGbp, spentGbp: await monthToDateGbp(db) } };
+  return { exp, arms, interventions, rounds, cfgs, budget: { capGbp: cfg.budget.monthlyCapGbp, spentGbp: await monthToDateGbp(db) } };
 }
 
 /** One AI portfolio's decision journal: each round's decision beside the quant recommendation. */

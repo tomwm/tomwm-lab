@@ -44,6 +44,8 @@ export const AiConfig = z
       })
       .strict()
       .optional(),
+    /** Switch candidates (from v5, D15): the least gain in terminal wealth over the holding's horizon, after a round trip's costs. */
+    switching: z.object({ minAdvantage: z.number().min(0).max(1) }).strict().optional(),
   })
   .strict();
 export type AiConfig = z.infer<typeof AiConfig>;
@@ -74,3 +76,19 @@ export const storeAiConfig = (c: AiConfig & { hash: string }) => {
   const { hash, ...config } = c;
   return canonicalJson({ config, hash });
 };
+
+// Plain arm names (D17): "AI v5 · dry powder (full information)". The style
+// word says what sets the version apart; older versions go without one.
+const STYLE: Record<string, string> = { "buffett-ai@5": "dry powder", "buffett-ai@6": "fully invested" };
+export function aiArmName(configId: string, mode: "structured" | "full"): string {
+  const v = configId.split("@")[1];
+  const style = STYLE[configId];
+  return `AI v${v}${style ? ` · ${style}` : ""} (${mode === "full" ? "full information" : "structured"})`;
+}
+
+/** The quant control's plain name: "Quant v2 · Buffett rules" for buffett-quant@2. */
+export function quantArmName(strategyId: string): string {
+  const [base, v] = strategyId.split("@");
+  const philosophy = base.replace(/-quant$/, "");
+  return `Quant v${v} · ${philosophy.charAt(0).toUpperCase()}${philosophy.slice(1)} rules`;
+}

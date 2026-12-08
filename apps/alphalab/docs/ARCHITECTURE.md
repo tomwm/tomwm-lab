@@ -387,3 +387,14 @@ provider's current price list when D4 is decided.
   unrejected names to avoided ones if it must, and only the form of an
   answer can fail it. Research is keyed on what research depends on and
   can be copied between configs (`copy-research`). See BUFFETT_AI.md §10.
+* 2026-12-07 — Buffett AI v5 (D15): switch candidates at any return over
+  the holding's horizon, more code-computed arithmetic per name, and trade
+  origins and original requests recorded; the review pack shows every
+  alternative's arithmetic and reused research cost. See BUFFETT_AI.md §11.
+* 2026-12-07 — Buffett AI v6 (D16): a fully invested arm with no return
+  hurdle (cash at most 2%), to run beside v5's ~25% "dry powder". See
+  BUFFETT_AI.md §12.
+* 2026-12-08 — Several AI configs per experiment (D17): AI round state is
+  per round and config (migration 0008), configs sharing research take
+  turns and share its cost, arms have plain names, and dry runs are listed
+  under "Archive".

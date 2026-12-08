@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downside, expectedReturn, sizeCap, switchCandidates, type SizingRule } from "./returns";
+import { downside, expectedReturn, multipleReturn, priceForReturn, sizeCap, switchCandidates, switchCandidatesV5, type SizingRule } from "./returns";
 
 const RULE: SizingRule = {
   bands: [{ downside: -0.25, maxWeight: 0.1 }, { downside: -0.4, maxWeight: 0.07 }, { downside: -0.6, maxWeight: 0.05 }],
@@ -63,5 +63,45 @@ describe("switch candidates", () => {
     // A gap the costs eat is no candidate.
     expect(switchCandidates([{ securityId: "b", er: 0.095 }], [{ securityId: "x", er: 0.1 }], 0.1, 0.01)).toEqual([]);
     expect(switchCandidates(held, [{ securityId: "z", er: 0.08 }], 0.1, 0.01)).toEqual([]);
+  });
+});
+
+describe("v5 arithmetic", () => {
+  const x = { ownerEarningsPerShare: 5, growthPerShare: 0.05, payoutRatio: 0.4, exitMultiple: 15, horizonYears: 5 };
+
+  it("finds the price that gives exactly the hurdle", () => {
+    const p = priceForReturn(x, 0.1)!;
+    expect(expectedReturn(x, p)).toBeCloseTo(0.1, 10);
+    expect(priceForReturn(null, 0.1)).toBeNull();
+  });
+
+  it("splits out the return from the multiple moving", () => {
+    // Today 100 / 5 = 20x; exit 15x over 5 years: (15/20)^(1/5) − 1 ≈ −5.6% a year.
+    expect(multipleReturn(x, 100)).toBeCloseTo(0.75 ** 0.2 - 1, 10);
+    // Adobe-style: 218.60 / 20 = 10.9x against a 14x exit is expansion, not "no rerating".
+    expect(multipleReturn({ ...x, ownerEarningsPerShare: 20, exitMultiple: 14 }, 218.6)!).toBeGreaterThan(0.05);
+  });
+});
+
+describe("v5 switch candidates", () => {
+  const alts = [
+    { securityId: "ctsh", er: 0.084, roomGbp: 7000, held: false },
+    { securityId: "adbe", er: 0.146, roomGbp: 500, held: true }, // no room: not feasible
+    { securityId: "acn", er: 0.027, roomGbp: 7000, held: true },
+  ];
+
+  it("compares a holding with the best feasible name even below the hurdle, over its horizon", () => {
+    const out = switchCandidatesV5([{ securityId: "acn", er: 0.027, horizonYears: 5 }], alts, 0.009, 0.05, 1000);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ sell: "acn", buy: "ctsh", buyHeld: false, horizonYears: 5 });
+    expect(out[0].advantage).toBeCloseTo((1.084 / 1.027) ** 5 * 0.991 - 1, 4);
+  });
+
+  it("counts a small annual gap over the whole horizon, net of the one-off cost", () => {
+    // LII 6.5% vs NKE 7.2%: 0.7 points a year beats a 0.9% round trip over five years, but not by 5%.
+    const lii = [{ securityId: "lii", er: 0.065, horizonYears: 5 }];
+    const nke = [{ securityId: "nke", er: 0.072, roomGbp: 5000, held: false }];
+    expect(switchCandidatesV5(lii, nke, 0.009, 0.05, 1000)).toEqual([]);
+    expect(switchCandidatesV5(lii, nke, 0.009, 0.02, 1000)[0].advantage).toBeCloseTo((1.072 / 1.065) ** 5 * 0.991 - 1, 4);
   });
 });

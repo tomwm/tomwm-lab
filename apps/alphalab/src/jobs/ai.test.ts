@@ -430,6 +430,121 @@ describe("Buffett AI v4: the cash cap wins over the hurdle", () => {
   });
 });
 
+// ---------------------------------------------------------------- v5 (D15)
+
+describe("Buffett AI v5: more arithmetic and trade origins", () => {
+  const PF5 = { structured: "pf_z_buffett-ai-v5-structured", full: "pf_z_buffett-ai-v5-full" };
+  let mock5: MockProvider;
+  beforeAll(async () => {
+    mock5 = new MockProvider(answer4);
+    await createExperiment(db, { id: "z", name: "v5", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@5" });
+    await run("z", () => mock5);
+  }, 60_000);
+
+  it("reuses v4's research and gives the decision the multiple, the hurdle price and the bear loss", () => {
+    expect(mock5.calls.filter((c) => c.purpose === "research")).toHaveLength(0);
+    const decision = mock5.calls.find((c) => c.purpose === "decision")!;
+    expect(decision.system).toMatch(/returnFromMultiple/);
+    expect(decision.system).toMatch(/at any return/);
+    const n = roundData(decision).shortlist.find((x: { securityId: string }) => x.securityId === "sec_aapl").numbers;
+    // $100 against $6 owner earnings: 16.7x today, 20x at exit; the hurdle price discounts the horizon value at 10%.
+    expect(n.currentMultiple).toBeCloseTo(16.7, 1);
+    expect(n.returnFromMultiple).toBeCloseTo((20 / (100 / 6)) ** 0.2 - 1, 3);
+    expect(n.priceForHurdle).toBeCloseTo((20 * 6 * 1.08 ** 5) / 1.1 ** 5, 1);
+    expect(n.bearLossGbpAtSizeCap).toBe(Math.round(-0.05 * 0.1 * 100_000));
+  });
+
+  it("records who chose each trade and why", async () => {
+    const journal = await db.select().from(s.decisions).where(eq(s.decisions.portfolioId, PF5.structured));
+    const reasons = journal.flatMap((j) => (JSON.parse(j.detailJson).origin ?? []).map((o: { reason: string }) => o.reason));
+    expect(reasons).toContain("ai_choice"); // AAPL, above the hurdle
+    expect(reasons).toContain("rule_override_avoid"); // the cap reaching names it avoided
+    const full = await db.select().from(s.decisions).where(eq(s.decisions.portfolioId, PF5.full));
+    const fullReasons = full.flatMap((j) => (JSON.parse(j.detailJson).origin ?? []).map((o: { reason: string }) => o.reason));
+    expect(fullReasons).toContain("ai_cap_required"); // its below-hurdle buys
+    const aapl = journal.find((j) => j.securityId === "sec_aapl")!;
+    expect(JSON.parse(aapl.detailJson).requestedGbp).toBeCloseTo(10_000, -1);
+  });
+});
+
+// ---------------------------------------------------------------- v6 (D16): fully invested
+
+describe("Buffett AI v6: fully invested, no hurdle", () => {
+  const PF6 = { structured: "pf_f_buffett-ai-v6-structured", full: "pf_f_buffett-ai-v6-full" };
+  let mock6: MockProvider;
+  beforeAll(async () => {
+    mock6 = new MockProvider(answer4);
+    await createExperiment(db, { id: "f", name: "v6", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@6" });
+    await run("f", () => mock6);
+  }, 60_000);
+
+  it("asks with the fully invested policy and reuses research", () => {
+    expect(mock6.calls.filter((c) => c.purpose === "research")).toHaveLength(0);
+    const decision = mock6.calls.find((c) => c.purpose === "decision")!;
+    expect(decision.system).toMatch(/This arm stays fully invested/);
+    expect(decision.system).toMatch(/There is no return hurdle/);
+    expect(roundData(decision).cashPolicy).toEqual({ hurdleAnnualReturn: 0, maxCashWeight: 0.02 });
+  });
+
+  it("lets every positive base case through and invests as far as the caps allow", async () => {
+    const [d] = await db.select().from(s.aiDecisions).where(eq(s.aiDecisions.portfolioId, PF6.full));
+    expect(d.valid).toBe(true);
+    // All eight test names have positive base cases, so nothing is cut for the hurdle.
+    const cuts = await db.select().from(s.systemEvents).where(eq(s.systemEvents.kind, "ai_hurdle_cut"));
+    expect(cuts.some((e) => e.message.includes(PF6.full))).toBe(false);
+    // Eight names at the 10% size cap is all the test universe allows: ~20% cash, logged as blocked.
+    const [v] = await db.select().from(s.portfolioValues).where(and(eq(s.portfolioValues.portfolioId, PF6.structured), eq(s.portfolioValues.date, "2026-12-07")));
+    expect(v.cashGbpE4 / v.totalGbpE4).toBeLessThan(0.21);
+    const blocked = await db.select().from(s.systemEvents).where(eq(s.systemEvents.kind, "ai_cash_cap"));
+    expect(blocked.some((e) => e.message.includes(PF6.structured))).toBe(true);
+  });
+});
+
+describe("two AI configs in one experiment (D17)", () => {
+  const ARMS = ["pf_m_buffett-ai-v5-full", "pf_m_buffett-ai-v5-structured", "pf_m_buffett-ai-v6-full", "pf_m_buffett-ai-v6-structured"];
+  let mockM: MockProvider;
+  beforeAll(async () => {
+    mockM = new MockProvider(answer4);
+    await createExperiment(db, { id: "m", name: "v5 and v6", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@5,buffett-ai@6" });
+    await run("m", () => mockM);
+  }, 60_000);
+
+  it("creates four AI arms with plain names beside one quant", async () => {
+    const pfs = await db.select().from(s.portfolios).where(eq(s.portfolios.experimentId, "m"));
+    expect(pfs.filter((p) => p.category === "ai").map((p) => p.id).sort()).toEqual(ARMS);
+    expect(pfs.filter((p) => p.category === "quant")).toHaveLength(1);
+    expect(pfs.find((p) => p.id === "pf_m_buffett-ai-v5-full")!.name).toBe("AI v5 · dry powder (full information)");
+    expect(pfs.find((p) => p.id === "pf_m_buffett-ai-v6-structured")!.name).toBe("AI v6 · fully invested (structured)");
+  });
+
+  it("runs each config with its own state and its own policy, on shared research", async () => {
+    const states = await db.select().from(s.aiRoundState).where(eq(s.aiRoundState.roundId, "round_m_2026-12-04"));
+    expect(states.map((x) => [x.aiConfigId, x.status]).sort()).toEqual([["buffett-ai@5", "done"], ["buffett-ai@6", "done"]]);
+    const decided = await db.select().from(s.aiDecisions).where(inArray(s.aiDecisions.portfolioId, ARMS));
+    expect(decided.filter((d) => d.valid)).toHaveLength(4);
+    expect(mockM.calls.filter((c) => c.purpose === "research")).toHaveLength(0);
+    const systems = mockM.calls.filter((c) => c.purpose === "decision").map((c) => c.system);
+    expect(systems.filter((x) => /This arm stays fully invested/.test(x))).toHaveLength(2);
+    expect(systems).toHaveLength(4);
+  });
+
+  it("makes a config wait while another's shared research batch is out", async () => {
+    await createExperiment(db, { id: "n", name: "waiting", kind: "dry_run", startDate: "2026-12-04", strategies: [CONFIG.id], ai: "buffett-ai@5,buffett-ai@6" });
+    const mockN = new MockProvider(answer4);
+    await advanceExperiment(db, "n", "2026-12-08", () => {}, { providerFor: () => mockN, batch: true });
+    const round = "round_n_2026-12-04";
+    // Pretend v5's research went out in a batch that hasn't come back, and v6 hasn't started.
+    await db.update(s.aiRoundState).set({ status: "research_pending", researchHandle: "still_running" }).where(and(eq(s.aiRoundState.roundId, round), eq(s.aiRoundState.aiConfigId, "buffett-ai@5")));
+    await db.delete(s.aiRoundState).where(and(eq(s.aiRoundState.roundId, round), eq(s.aiRoundState.aiConfigId, "buffett-ai@6")));
+    const before = mockN.calls.length;
+    const r = await advanceExperiment(db, "n", "2026-12-08", () => {}, { providerFor: () => mockN, batch: true });
+    expect(r).toMatch(/paused/);
+    expect(mockN.calls.length).toBe(before);
+    const states = await db.select().from(s.aiRoundState).where(eq(s.aiRoundState.roundId, round));
+    expect(states.map((x) => x.aiConfigId)).toEqual(["buffett-ai@5"]);
+  });
+});
+
 describe("budget", () => {
   it("skips the AI round when the month's cap would be breached, and the quant arm still trades", async () => {
     await db.insert(s.modelUsage).values({ id: "mu_spent", provider: "mock", model: "mock", purpose: "research", batch: true, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, costUsdE4: 0, costGbpE4: 30 * E4 });
@@ -438,6 +553,7 @@ describe("budget", () => {
     await run("b");
     expect(mock.calls.length).toBe(before);
     const [state] = await db.select().from(s.aiRoundState).where(eq(s.aiRoundState.roundId, "round_b_2026-12-04"));
+    expect(state.aiConfigId).toBe("buffett-ai@1");
     expect(state.status).toBe("skipped");
     expect(await db.select().from(s.orders).where(eq(s.orders.portfolioId, "pf_b_buffett-ai-v1-structured"))).toEqual([]);
     expect((await db.select().from(s.orders).where(eq(s.orders.portfolioId, "pf_b_buffett-quant-v2"))).length).toBe(5);

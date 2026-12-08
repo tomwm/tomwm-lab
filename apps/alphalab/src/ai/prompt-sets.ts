@@ -5,7 +5,7 @@
 import type { z } from "zod/v4";
 import { decisionPrompt, decisionSystem, PROMPT_VERSION, researchDigest, researchPrompt, RESEARCH_SYSTEM, type CashPolicy, type DecisionLimits } from "./prompts";
 import { decisionSystemV2, PROMPT_VERSION_V2, researchDigestV2, RESEARCH_SYSTEM_V2 } from "./prompts-v2";
-import { decisionSystemV3, PROMPT_VERSION_V3, PROMPT_VERSION_V4, researchDigestV3, RESEARCH_SYSTEM_V3 } from "./prompts-v3";
+import { decisionSystemV3, PROMPT_VERSION_V3, PROMPT_VERSION_V4, PROMPT_VERSION_V5, PROMPT_VERSION_V6, researchDigestV3, RESEARCH_SYSTEM_V3 } from "./prompts-v3";
 import type { SizingRule } from "@/engine/returns";
 import { DecisionDoc, DecisionDocV2, DecisionDocV3, ResearchReport, ResearchReportV2, ResearchReportV3, type StoredResearchV3 } from "./schemas";
 
@@ -24,6 +24,8 @@ export type PromptSet = {
   researchKey: "config" | "research";
   /** v4 (D14): the cash cap wins over the hurdle. */
   capWins: boolean;
+  /** v5 (D15): more arithmetic in "numbers", switch candidates at any return, trade origins. */
+  v5?: boolean;
   researchSystem: (mode: "structured" | "full") => string;
   researchPrompt: typeof researchPrompt;
   researchSchema: z.ZodType<ResearchReport>;
@@ -65,6 +67,26 @@ const SETS: Record<string, PromptSet> = {
     decisionSystem: (mode, lim, cash, sizing) => {
       if (!cash || !sizing) throw new Error(`${PROMPT_VERSION_V4} needs a cash policy and a sizing rule in the AI config`);
       return decisionSystemV3(mode, lim, cash, sizing, true);
+    },
+    decisionPrompt, decisionSchema: DecisionDocV3 as unknown as z.ZodType<DecisionDoc>,
+  },
+  // v5: v4 with more arithmetic and wider switch candidates; still v3's research.
+  [PROMPT_VERSION_V5]: {
+    version: PROMPT_VERSION_V5, generation: 3, researchVersion: PROMPT_VERSION_V3, researchKey: "research", capWins: true, v5: true,
+    researchSystem: RESEARCH_SYSTEM_V3, researchPrompt, researchSchema: ResearchReportV3 as unknown as z.ZodType<ResearchReport>, digest: (r) => researchDigestV3(r as unknown as StoredResearchV3),
+    decisionSystem: (mode, lim, cash, sizing) => {
+      if (!cash || !sizing) throw new Error(`${PROMPT_VERSION_V5} needs a cash policy and a sizing rule in the AI config`);
+      return decisionSystemV3(mode, lim, cash, sizing, true, true);
+    },
+    decisionPrompt, decisionSchema: DecisionDocV3 as unknown as z.ZodType<DecisionDoc>,
+  },
+  // v6: v5 fully invested, with no return hurdle (the config sets the hurdle to 0 and the cap near 0).
+  [PROMPT_VERSION_V6]: {
+    version: PROMPT_VERSION_V6, generation: 3, researchVersion: PROMPT_VERSION_V3, researchKey: "research", capWins: true, v5: true,
+    researchSystem: RESEARCH_SYSTEM_V3, researchPrompt, researchSchema: ResearchReportV3 as unknown as z.ZodType<ResearchReport>, digest: (r) => researchDigestV3(r as unknown as StoredResearchV3),
+    decisionSystem: (mode, lim, cash, sizing) => {
+      if (!cash || !sizing) throw new Error(`${PROMPT_VERSION_V6} needs a cash policy and a sizing rule in the AI config`);
+      return decisionSystemV3(mode, lim, cash, sizing, true, true, true);
     },
     decisionPrompt, decisionSchema: DecisionDocV3 as unknown as z.ZodType<DecisionDoc>,
   },

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { aiView } from "@/lib/ai";
 import { experimentsList } from "@/lib/portfolios";
 import { money, pct } from "@/lib/format";
+import { ExperimentPicker } from "../experiment-picker";
 
 const KIND_NOTE: Record<string, string> = {
   selection: "bought a name the rules didn't",
@@ -31,27 +32,19 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
           Each AI arm gets Buffett Quant&apos;s ranking and what its rules would do with the AI&apos;s own book, and may accept, change or reject it within the same limits. The structured arm sees the same data as the quant; the
           full-information arm also reads filings. Structured vs quant shows what AI judgement adds (selection, sizing, timing and cash together); full information vs structured shows what reading adds, though the two books drift apart after the first round. The cash effect separates holding cash from picking stocks.
         </p>
-        {withAi.length > 1 && (
-          <div className="flex gap-2 mt-2 text-sm">
-            {withAi.map(({ e }) => (
-              <Link key={e.id} href={`/ai?experiment=${e.id}`} className={`px-2 py-0.5 rounded border ${e.id === id ? "border-accent text-fg" : "border-border text-muted hover:text-fg"}`}>
-                {e.name}
-              </Link>
-            ))}
-          </div>
-        )}
+        <ExperimentPicker exps={withAi.map((x) => x.e)} current={id} base="/ai" />
       </div>
 
       {!v ? (
         <p className="text-sm text-muted">
-          No experiment with AI arms yet. Create one with <code>npm run job -- experiment --experiment=&lt;id&gt; --start=&lt;Friday&gt; --strategy=buffett-quant@2 --ai</code>.
+          No experiment with AI arms yet. Create one with <code>npm run job -- experiment --experiment=&lt;id&gt; --start=&lt;Friday&gt; --strategy=buffett-quant@1 --ai=buffett-ai@5,buffett-ai@6</code>.
         </p>
       ) : (
         <>
           <p className="text-sm text-muted">
             {v.exp.exp.name}
             {v.exp.exp.kind === "dry_run" && <span className="text-warn"> · dry run: checks the machinery; not the experiment and not evidence of anything</span>}
-            {" · "}model {v.cfg!.model} · prompts {v.cfg!.promptVersion} · AI spend this month {money(v.budget!.spentGbp, "GBP")} of the {money(v.budget!.capGbp, "GBP")} cap
+            {" · "}model {[...new Set(v.cfgs!.map((c) => c.model))].join(", ")} · prompts {v.cfgs!.map((c) => c.promptVersion).join(", ")} · AI spend this month {money(v.budget!.spentGbp, "GBP")} of the {money(v.budget!.capGbp, "GBP")} cap
           </p>
           <p className="text-sm">
             <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/ai/export?experiment=${v.exp.exp.id}`} className="inline-block px-3 py-1 rounded border border-accent text-accent hover:bg-surface-2">
@@ -243,9 +236,15 @@ export default async function AiPage({ searchParams }: { searchParams: Promise<{
                 {[...v.rounds].reverse().map((r) => (
                   <tr key={r.round.id} className="border-b border-border last:border-0">
                     <td className="px-3 py-1.5">{r.round.asOf}</td>
-                    <td className={`px-3 py-1.5 ${r.state?.status === "skipped" || r.state?.status === "failed" ? "text-warn" : ""}`}>
-                      {r.state?.status ?? "—"}
-                      {r.state?.message && <span className="text-muted"> · {r.state.message}</span>}
+                    <td className="px-3 py-1.5">
+                      {!r.states.length && "—"}
+                      {r.states.map((st) => (
+                        <div key={st.aiConfigId} className={st.status === "skipped" || st.status === "failed" ? "text-warn" : ""}>
+                          {r.states.length > 1 && <span className="text-muted">v{st.aiConfigId.split("@")[1]}: </span>}
+                          {st.status}
+                          {st.message && <span className="text-muted"> · {st.message}</span>}
+                        </div>
+                      ))}
                     </td>
                     <td className="px-3 py-1.5 num">{r.calls}</td>
                     <td className="px-3 py-1.5 num">{r.tokensIn.toLocaleString("en-GB")}</td>

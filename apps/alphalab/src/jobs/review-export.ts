@@ -4,6 +4,7 @@
 
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { researchSuffix } from "./ai";
+import { promptSet } from "@/ai/prompt-sets";
 import type { DB } from "@/db/client";
 import * as s from "@/db/schema";
 import type { DecisionDoc } from "@/ai/schemas";
@@ -27,7 +28,7 @@ const CLASSIFIER_FIX_AT = "2026-12-07T19:45:00Z";
 
 const REVIEWER_BRIEF = `You are reviewing a simulated-money investing experiment. Nothing here is real money.
 
-Two AI portfolios run beside a deterministic quantitative portfolio ("Buffett Quant") with the same starting cash, universe, limits and trading costs. Each week the quant rules rank companies and say what they would buy and sell; each AI arm sees that, plus research reports, and may accept, resize, reject, defer, or pick other names from the shortlist. The **structured** arm reads only financial data; the **full-information** arm also reads SEC filing text. Comparing the structured arm with the quant measures the value of reasoning; comparing the two AI arms measures the value of reading filings.
+AI portfolios (for each AI version, a structured and a full-information arm) run beside a deterministic quantitative portfolio ("Buffett Quant") with the same starting cash, universe, limits and trading costs. Each week the quant rules rank companies and say what they would buy and sell; each AI arm sees that, plus research reports, and may accept, resize, reject, defer, or pick other names from the shortlist. The **structured** arm reads only financial data; the **full-information** arm also reads SEC filing text. Comparing the structured arm with the quant measures the value of reasoning; comparing the two AI arms measures the value of reading filings.
 
 Please evaluate the AI arms' decisions. In particular:
 
@@ -97,7 +98,10 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   const ledger = await db.select().from(s.cashLedger).where(inArray(s.cashLedger.portfolioId, pfIds));
   const roundIndex = new Map(rounds.map((r, i) => [r.id, i]));
   const repeats = repeatIds(ivs.map((iv) => ({ ...iv, roundIndex: roundIndex.get(iv.roundId) ?? 0 })));
-  const cfg = ai[0].aiConfigJson ? parseStoredAiConfig(ai[0].aiConfigJson) : null;
+  // Several AI configs may share an experiment (D17): policy lines per config, each arm read with its own.
+  const cfgOf = (p: (typeof ai)[number]) => (p.aiConfigJson ? parseStoredAiConfig(p.aiConfigJson) : null);
+  const cfgs = [...new Map(ai.map(cfgOf).filter((c) => c != null).map((c) => [c.id, c])).values()];
+  const cfg0 = cfgs[0] ?? null;
   // The shortlist each round: the quant ranking's top eligible names, as the AI saw them.
   const shortlists = new Map<string, string[]>();
   // Recomputed from the stored snapshot and frozen rules: rounds rank in memory and don't always store a ranking run.
@@ -109,7 +113,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
       ranking.rows
         .filter((x) => x.eligible)
         .sort((a, b) => a.rank! - b.rank!)
-        .slice(0, cfg?.shortlistSize ?? 25)
+        .slice(0, cfg0?.shortlistSize ?? 25)
         .map((x) => x.securityId),
     );
   }
@@ -158,16 +162,21 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   line();
   line("* Every portfolio starts with £100,000 of simulated cash. Decisions are made each Friday on that day's data and fill at the next session's open, with spreads, slippage, FX fees and stamp duty charged.");
   line(`* Limits for every arm: no shorting or leverage; at most 10% in one company and 30% in one sector at purchase (drift above 12% / 35% is trimmed back); at most 25 holdings; £1,000 minimum trade; after the first round, at most 4 new positions and 4 exits a round; AI buys only from the quant's top-25 shortlist.`);
-  line(`* AI model: ${cfg?.model ?? "n/a"}, prompts ${cfg?.promptVersion ?? "n/a"}. The AI's own instructions and settings are frozen for the whole experiment.`);
+  line(`* AI model: ${[...new Set(cfgs.map((c) => c.model))].join(", ") || "n/a"}, prompts ${cfgs.map((c) => c.promptVersion).join(" and ") || "n/a"}. The AI's own instructions and settings are frozen for the whole experiment.`);
   line("* Each AI arm sees: its holdings and cash; what the quant rules would do with *its own* book; the shortlist with research digests; its open theses; its recent decisions. It does not see its past returns.");
   line("* Deviation kinds: **selection** (bought a name the rules didn't), **rejection** (didn't buy a name the rules bought), **allocation** (different size), **timing** (deferred a recommended trade), **retention** (kept a name the rules sold), **exit** (sold a name the rules kept).");
   line("* **Two quant comparisons, answering different questions.** (1) The *Buffett Quant portfolio* runs its own book from the same start: the portfolio-level comparison. (2) The *quant recommendation for the AI's own book* (what the rules would do holding exactly what the AI holds) is the decision-level comparison, and is what every deviation is measured against. Once the books differ, (2) differs from what the quant portfolio itself trades.");
   line("* **Shadow book.** Each deviation stores the signed difference *AI trade − quant trade* in GBP (a rejected £5,000 buy is −£5,000; an extra selection is +£5,000). At +30, +90 and +180 days that amount is marked from the open of the session the order would have filled (the next session after the decision; the same price and FX whether or not an order was placed), as GBP total return with dividends net of withholding, minus SONIA over the same days. Value added = difference × (security return − cash return), so **positive always means the AI's choice beat the quant's**. Trading costs are excluded. Entries are event studies: they overlap and are never summed into portfolio returns.");
   line("* **Repeats.** A rejection, deferral or retention that continues the same call from the round before (the quant recommends buying PAYX every week the AI doesn't own it) is marked *repeat* and left out of totals, since its exposure overlaps the first.");
   line(`* **Allocation threshold.** A size difference counts as an allocation deviation only if it exceeds the larger of £1,000 and 25% of the quant's trade; smaller tilts appear in the round tables but aren't deviations.${preFix.length ? ` (Rounds of ${preFix.join(" and ")} were classified before a fix: where the AI said it agreed but asked for a different size, the allocation wasn't recorded, and the stored records weren't changed afterwards. The round tables show the true sizes.)` : ""}`);
-  if (cfg?.cash) line(`* **Cash policy (v2):** buys and adds need an expected return of at least ${pct(cfg.cash.hurdleAnnualReturn, 0)} a year. Cash may be at most ${pct(cfg.cash.maxCashWeight, 0)} after the AI's trades; any excess is invested by rule (the AI's own buy/add/hold names by expected return, then shortlist names it didn't reject, in rank order, within the position and sector caps) and marked "cash cap" in the round tables. Rule top-ups are not counted as AI deviations. The AI must also explain reversals, give each deferral a missing fact and review date, and check each thesis condition.`);
-  if (cfg?.promptVersion === "buffett-ai-prompts@4") line("* **The cap wins (v4):** a cash plan above the cap is recorded, not rejected. Buys below the hurdle are allowed only to fill what the cap needs (excess cut, \"hurdle: cut\" in the notes). Cash left above the cap is invested by rule: the AI's names, then unrejected shortlist names, then, only if still short, names the AI avoided or deferred (\"overriding the AI's avoid\"), all by computed return and within sizing. v4 reads the same research as v3.");
-  if (cfg?.sizing) line(`* **Computed returns and sizing (v3):** the model supplies return inputs (normalised owner earnings per share, per-share growth, dividend payout, exit multiple, horizon) and a bear-case value; the code computes the expected return, ER = ((exit multiple × E_h + Σ payout × E_t) ÷ price)^(1/h) − 1, and tests the hurdle on that. The downside to the bear value caps the weight at purchase: ${cfg.sizing.bands.map((b) => `down no more than ${pct(-b.downside, 0)}: ${pct(b.maxWeight, 0)}`).join("; ")}; worse or none: ${pct(cfg.sizing.floorWeight, 0)}; confidence below ${cfg.sizing.lowConfidence.below}: at most ${pct(cfg.sizing.lowConfidence.maxWeight, 0)}. Larger targets are cut ("sizing: cut" in the validator notes), and the cash-cap top-up respects the same caps. The decision must answer each code-computed switch candidate (a holding below the hurdle against the best unheld name that clears it, by more than a round trip's costs) and explain any departure of more than 2 points from research's computed return. Research also names early warnings, which join each thesis's conditions.`);
+  for (const cfg of cfgs) {
+    if (cfgs.length > 1) line(`* **Policy of ${cfg.id}** (arms named "AI v${cfg.id.split("@")[1]}"):`);
+    if (cfg?.cash) line(`* **Cash policy (v2):** buys and adds need an expected return of at least ${pct(cfg.cash.hurdleAnnualReturn, 0)} a year. Cash may be at most ${pct(cfg.cash.maxCashWeight, 0)} after the AI's trades; any excess is invested by rule (the AI's own buy/add/hold names by expected return, then shortlist names it didn't reject, in rank order, within the position and sector caps) and marked "cash cap" in the round tables. Rule top-ups are not counted as AI deviations. The AI must also explain reversals, give each deferral a missing fact and review date, and check each thesis condition.`);
+    if (cfg?.promptVersion === "buffett-ai-prompts@5") line(`* **v5:** as v4, plus switch candidates that pair each holding with the best feasible alternative at any return (an unheld shortlist name or an add to another holding), where the alternative's base case gives at least ${pct(cfg.switching?.minAdvantage ?? 0.03, 0)} more terminal wealth over the holding's horizon after a round trip's costs; and more arithmetic for each name (today's multiple against the exit multiple and the return a year from that change, the price giving the hurdle, dividend cover, and the £ loss in the bear case). The "Chosen by" column says who chose each trade: the AI above the hurdle, the AI because of the cap, the rule's top-up, or the rule overriding an avoid. In practice this strategy is *at least 75% invested, preferring base-case returns of 10% or more*, not a strict 10% hurdle.`);
+    if (cfg?.promptVersion === "buffett-ai-prompts@6") line(`* **v6, fully invested:** v5's machinery with no return hurdle and cash at most ${pct(cfg.cash?.maxCashWeight ?? 0.02, 0)} after its trades, the rest invested by rule. It tests stock selection alone against the fully invested quant, so its *gap to quant, both fully invested* is close to its actual gap. In the "Chosen by" column, "AI, because of the cap" means a name with a negative base case bought to stay invested.`);
+    if (cfg && promptSet(cfg.promptVersion).capWins && cfg.promptVersion !== "buffett-ai-prompts@6") line("* **The cap wins (v4):** a cash plan above the cap is recorded, not rejected. Buys below the hurdle are allowed only to fill what the cap needs (excess cut, \"hurdle: cut\" in the notes). Cash left above the cap is invested by rule: the AI's names, then unrejected shortlist names, then, only if still short, names the AI avoided or deferred (\"overriding the AI's avoid\"), all by computed return and within sizing. v4 reads the same research as v3.");
+    if (cfg?.sizing) line(`* **Computed returns and sizing (v3):** the model supplies return inputs (normalised owner earnings per share, per-share growth, dividend payout, exit multiple, horizon) and a bear-case value; the code computes the expected return, ER = ((exit multiple × E_h + Σ payout × E_t) ÷ price)^(1/h) − 1, and tests the hurdle on that. The downside to the bear value caps the weight at purchase: ${cfg.sizing.bands.map((b) => `down no more than ${pct(-b.downside, 0)}: ${pct(b.maxWeight, 0)}`).join("; ")}; worse or none: ${pct(cfg.sizing.floorWeight, 0)}; confidence below ${cfg.sizing.lowConfidence.below}: at most ${pct(cfg.sizing.lowConfidence.maxWeight, 0)}. Larger targets are cut ("sizing: cut" in the validator notes), and the cash-cap top-up respects the same caps. The decision must answer each code-computed switch candidate (a holding below the hurdle against the best unheld name that clears it, by more than a round trip's costs) and explain any departure of more than 2 points from research's computed return. Research also names early warnings, which join each thesis's conditions.`);
+  }
   line("* **Cash effect (method).** For each book, a hypothetical series starts at the book's value and, from the first day it holds anything, compounds the daily return of its holdings sleeve: (holdings value today − holdings value yesterday − net purchases at cost today + dividends net of withholding today) ÷ holdings value yesterday. Before the first holding it follows the actual book (all cash). It assumes cash was always invested in proportion to the book's holdings at that day's weights, rebalanced daily, with no extra trading costs, interest or position limits: a diagnostic, not a portfolio the rules would allow. Cash effect = actual value − that series. The quant's own small cash balance gets the same treatment, so *gap to quant, both fully invested* compares like with like.");
   line("* **AI costs** (model calls) are tracked separately and are **not** deducted from portfolio values. Cash earns SONIA daily; that interest and any dividends are listed under Performance.");
   line();
@@ -175,7 +184,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   line();
   for (const [k, d] of METRIC_DEFINITIONS) line(`* \`${k}\`: ${d}`);
   line();
-  line(cfg?.cash
+  line(cfgs.some((c) => c.cash)
     ? "Fair-value ranges in research reports are the research model's own estimates. From v2 it sees its previous report on the company and must explain any material change (changeFromPrevious)."
     : "Fair-value ranges in research reports are the research model's own estimates, written afresh each week without sight of the previous week's report.");
   line();
@@ -188,6 +197,21 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
   const costBy = new Map<string, number>();
   const allocs = aiIds.length ? await db.select().from(s.costAllocations).where(inArray(s.costAllocations.portfolioId, aiIds)) : [];
   for (const a of allocs) costBy.set(a.portfolioId, (costBy.get(a.portfolioId) ?? 0) + a.costGbpE4 / E4);
+  // Research this arm read but another run paid for (copied between configs, D14): its cost, so this run's spend isn't read as the whole cost.
+  const reusedBy = new Map<string, number>();
+  {
+    const readIds = new Map(ai.map((p) => [p.id, reports.filter((x) => x.infoMode === p.infoMode && x.id.endsWith(`_${armHash(p.id)}`) && x.usageId)]));
+    const usageIds = [...new Set([...readIds.values()].flat().map((x) => x.usageId!))];
+    const paid = usageIds.length ? await db.select().from(s.costAllocations).where(inArray(s.costAllocations.usageId, usageIds)) : [];
+    for (const p of ai) {
+      let gbpReused = 0;
+      for (const x of readIds.get(p.id) ?? []) {
+        const al = paid.filter((a) => a.usageId === x.usageId);
+        if (!al.some((a) => aiIds.includes(a.portfolioId))) gbpReused += al.reduce((acc, a) => acc + a.costGbpE4 / E4, 0);
+      }
+      if (gbpReused > 0) reusedBy.set(p.id, gbpReused);
+    }
+  }
   const effects = new Map<string, Awaited<ReturnType<typeof cashEffect>>>();
   for (const p of pfs) if (p.category === "ai" || p.category === "quant") effects.set(p.id, await cashEffect(db, p.id));
   for (const p of pfs) {
@@ -198,7 +222,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
     const n = (JSON.parse(v.holdingsJson) as unknown[]).length;
     const sum = (kinds: string[]) => ledger.filter((l) => l.portfolioId === p.id && kinds.includes(l.kind)).reduce((a, l) => a + l.amountGbpE4, 0) / E4;
     const kind = p.category === "ai" ? (p.infoMode === "full" ? "AI, full information" : "AI, structured data") : p.category === "quant" ? "quant control" : "benchmark";
-    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | ${effects.get(p.id) ? signed(Math.round(effects.get(p.id)!.effect)) : "—"} | ${p.category === "ai" && quant && effects.get(p.id) && effects.get(quant.id) ? signed(Math.round(effects.get(p.id)!.fullyInvested - effects.get(quant.id)!.fullyInvested)) : "—"} | £${sum(["interest"]).toFixed(2)} | £${sum(["dividend", "withholding"]).toFixed(2)} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}` : "—"} |`);
+    line(`| ${cell(p.name)} | ${kind} | ${gbp(total)} | ${pct(total / start - 1, 2)} | ${gbp(v.cashGbpE4 / E4)} | ${pct(v.cashGbpE4 / v.totalGbpE4)} | ${n} | ${effects.get(p.id) ? signed(Math.round(effects.get(p.id)!.effect)) : "—"} | ${p.category === "ai" && quant && effects.get(p.id) && effects.get(quant.id) ? signed(Math.round(effects.get(p.id)!.fullyInvested - effects.get(quant.id)!.fullyInvested)) : "—"} | £${sum(["interest"]).toFixed(2)} | £${sum(["dividend", "withholding"]).toFixed(2)} | ${p.category === "ai" ? `£${(costBy.get(p.id) ?? 0).toFixed(2)}${reusedBy.has(p.id) ? ` (+£${reusedBy.get(p.id)!.toFixed(2)} research reused from another run)` : ""}` : "—"} |`);
   }
   line();
   line("Returns are simple (value / starting cash − 1); there are no deposits or withdrawals.");
@@ -280,10 +304,42 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         line(`**Cash plan:** target ${pct(plan.targetCashWeight)} cash. ${plan.reasoning} Would invest when: ${plan.deployWhen}`);
         line();
       }
-      line("| Company | Quant rules | AI decision | Target | Conf. | AI asked for | Order (after validator) | Deviation |");
-      line("|---|---|---|---|---|---|---|---|");
+      line("| Company | Quant rules | AI decision | Target | Conf. | AI asked for | Order (after validator) | Chosen by | Deviation |");
+      line("|---|---|---|---|---|---|---|---|---|");
+      // The book as the AI saw it, to turn its target weights back into the amounts it asked for, before any cut.
+      const seen = values.find((x) => x.portfolioId === p.id && x.date === r.asOf);
+      const seenTotal = seen ? seen.totalGbpE4 / E4 : null;
+      const seenHeld = new Map(seen ? (JSON.parse(seen.holdingsJson) as { securityId: string; valueGbpE4: number }[]).map((h) => [h.securityId, h.valueGbpE4 / E4]) : []);
+      const cfg = cfgOf(p);
+      const hurdleOf = cfg?.cash?.hurdleAnnualReturn ?? null;
+      const capWins = cfg ? promptSet(cfg.promptVersion).capWins : false;
+      const chosenBy = (sec: string, j: (typeof journal)[number] | undefined, pos: (typeof doc.positions)[number] | undefined) => {
+        if (!j) return "";
+        const det = JSON.parse(j.detailJson);
+        let parts: { by: string; reason: string; gbp: number }[] | undefined = det.origin;
+        if (!parts) {
+          // Records from before origins were stored: derived the same way.
+          const rule = det.cashCapTopUpGbp ?? 0;
+          const ai = Math.abs(j.estimateGbpE4 / E4) - rule;
+          const er = (pos as { expectedAnnualReturn?: number | null } | undefined)?.expectedAnnualReturn ?? null;
+          parts = [];
+          if (j.reasons.includes("V_drift_trim")) parts.push({ by: "rule", reason: "drift_trim", gbp: ai + rule });
+          else {
+            if (ai > 0.01) parts.push({ by: "ai", reason: capWins && hurdleOf != null && j.action === "buy" && (er ?? -9) < hurdleOf ? "ai_cap_required" : "ai_choice", gbp: ai });
+            if (rule > 0.01) parts.push({ by: "rule", reason: pos && (pos.action === "avoid" || pos.action === "defer") ? "rule_override_avoid" : "rule_top_up", gbp: rule });
+          }
+        }
+        const label: Record<string, string> = { ai_choice: "AI", ai_cap_required: "AI, because of the cap", rule_top_up: "rule (cash cap)", rule_override_avoid: "rule, overriding the AI's avoid", drift_trim: "rule (drift trim)" };
+        return parts.map((x) => (parts!.length > 1 ? `${label[x.reason] ?? x.reason} ${gbp(x.gbp)}` : label[x.reason] ?? x.reason)).join("; ");
+      };
       const secs = [...new Set([...qrecs.filter((q) => q.roundId === r.id && q.portfolioId === p.id).map((q) => q.securityId), ...doc.positions.map((x) => x.securityId)])].sort((a, b) => tk(a).localeCompare(tk(b)));
-      const asked = (j: (typeof journal)[number] | undefined, rej: { proposedGbp: number } | undefined) => {
+      const asked = (sec: string, pos: (typeof doc.positions)[number] | undefined, j: (typeof journal)[number] | undefined, rej: { proposedGbp: number } | undefined) => {
+        // From the AI's own target weight, before sizing, hurdle or validator cuts; stored records only as a fallback.
+        if (pos && seenTotal && ["buy", "add", "trim"].includes(pos.action)) {
+          const want = pos.targetWeight * seenTotal - (seenHeld.get(sec) ?? 0);
+          return Math.abs(want) >= 1 ? gbp(Math.abs(want)) : "";
+        }
+        if (pos?.action === "sell") return seenHeld.has(sec) ? gbp(seenHeld.get(sec)!) : "";
         const v = j ? (JSON.parse(j.detailJson).proposedGbp as number | null | undefined) : rej?.proposedGbp;
         return v ? gbp(Math.abs(v)) : "";
       };
@@ -294,10 +350,28 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         const iv = ivs.find((x) => x.roundId === r.id && x.portfolioId === p.id && x.securityId === sec);
         const rej = validation.rejected.find((x) => x.securityId === sec);
         line(
-          `| ${tk(sec)} | ${q ? `${q.action}${q.estimateGbpE4 ? ` ${gbp(q.estimateGbpE4 / E4)}` : ""}` : "—"} | ${pos?.action ?? "—"} | ${pos && pos.targetWeight > 0 ? pct(pos.targetWeight) : ""} | ${pos ? pos.confidence.toFixed(2) : ""} | ${asked(j, rej)} | ${j ? orderStatus(r.id, p.id, sec, j.action, j.estimateGbpE4 / E4) : rej ? `rejected by validator: ${cell(rej.reason)}` : "—"} | ${iv ? `${iv.kind}${repeats.has(iv.id) ? " (repeat)" : ""}` : ""} |`,
+          `| ${tk(sec)} | ${q ? `${q.action}${q.estimateGbpE4 ? ` ${gbp(q.estimateGbpE4 / E4)}` : ""}` : "—"} | ${pos?.action ?? "—"} | ${pos && pos.targetWeight > 0 ? pct(pos.targetWeight) : ""} | ${pos ? pos.confidence.toFixed(2) : ""} | ${asked(sec, pos, j, rej)} | ${j ? orderStatus(r.id, p.id, sec, j.action, j.estimateGbpE4 / E4) : rej ? `rejected by validator: ${cell(rej.reason)}` : "—"} | ${chosenBy(sec, j, pos)} | ${iv ? `${iv.kind}${repeats.has(iv.id) ? " (repeat)" : ""}` : ""} |`,
         );
       }
       line();
+      // v3 on: the arithmetic for every name the arm could choose from, so a reviewer can check its picks against the alternatives.
+      const slx = shortlists.get(r.id) ?? [];
+      const arith = [...new Set([...slx, ...seenHeld.keys()])]
+        .map((sec) => ({ sec, rj: (() => { const x = reports.find((y) => y.id === `rr_${r.snapshotId}_${sec}_${p.infoMode}_${armHash(p.id)}` && y.valid); return x?.reportJson ? JSON.parse(x.reportJson) : null; })() }))
+        .filter((x) => x.rj?.computed);
+      if (arith.length) {
+        line("Every name it could choose from: the shortlist and its holdings (base-case annualised return computed by code from research's inputs; one scenario, not a probability-weighted expectation):");
+        line();
+        line("| Company | Rank | Held | Price | Fair value | Base-case return | of which from multiple change | Downside to bear | Size cap | Research |");
+        line("|---|---|---|---|---|---|---|---|---|---|");
+        for (const { sec, rj } of arith.sort((a, b) => (b.rj.computed.expectedAnnualReturn ?? -9) - (a.rj.computed.expectedAnnualReturn ?? -9))) {
+          const c = rj.computed;
+          const ri = rj.returnInputs;
+          const mult = ri && c.price && ri.ownerEarningsPerShare > 0 ? (ri.exitMultiple / (c.price / ri.ownerEarningsPerShare)) ** (1 / ri.horizonYears) - 1 : null;
+          line(`| ${tk(sec)} | ${slx.includes(sec) ? slx.indexOf(sec) + 1 : "—"} | ${seenHeld.has(sec) && seenTotal ? pct(seenHeld.get(sec)! / seenTotal) : ""} | ${c.price ?? "—"} | ${rj.fairValueLow ?? "?"}–${rj.fairValueHigh ?? "?"} | ${c.expectedAnnualReturn == null ? "—" : pct(c.expectedAnnualReturn)} | ${mult == null ? "—" : pct(mult)} | ${c.downside == null ? "—" : pct(c.downside)} | ${pct(c.maxWeight, 0)} | ${rj.recommendation} |`);
+        }
+        line();
+      }
       line("Reasoning, position by position (research view in brackets: the report's recommendation and fair value range per share):");
       line();
       for (const pos of [...doc.positions].sort((a, b) => tk(a.securityId).localeCompare(tk(b.securityId)))) {
@@ -308,7 +382,7 @@ export async function reviewMarkdown(db: DB, experimentId: string): Promise<stri
         const p2 = pos as DecisionDocV2["positions"][number];
         const rj = rep?.reportJson ? JSON.parse(rep.reportJson) : null;
         const p3 = pos as typeof p2 & { computed?: { downside: number | null; maxWeight: number; ownInputs: boolean }; returnInputs?: { ownerEarningsPerShare: number; growthPerShare: number; payoutRatio: number; exitMultiple: number; horizonYears: number; basis: string } | null; differsFromResearch?: string };
-        const er = p2.expectedAnnualReturn != null ? `, ${p3.computed ? "computed return" : "expects"} ${pct(p2.expectedAnnualReturn)} a year${p3.computed ? ` (${p3.computed.ownInputs ? "its own inputs" : "research's inputs"}${p3.computed.downside != null ? `, downside ${pct(p3.computed.downside)}` : ""}, size cap ${pct(p3.computed.maxWeight, 0)})` : ""}` : "";
+        const er = p2.expectedAnnualReturn != null ? `, ${p3.computed ? "base-case return" : "expects"} ${pct(p2.expectedAnnualReturn)} a year${p3.computed ? ` (${p3.computed.ownInputs ? "its own inputs" : "research's inputs"}${p3.computed.downside != null ? `, downside ${pct(p3.computed.downside)}` : ""}, size cap ${pct(p3.computed.maxWeight, 0)})` : ""}` : "";
         const rer = rj?.expectedAnnualReturn != null ? `, expected ${pct(rj.expectedAnnualReturn)} a year` : "";
         line(`* **${tk(pos.securityId)}: ${pos.action}**${pos.targetWeight > 0 ? ` to ${pct(pos.targetWeight)}` : ""}, confidence ${pos.confidence.toFixed(2)}${er}, ${pos.agreesWithQuant ? "agrees" : "disagrees"} with the quant${rep ? ` [research: ${rep.recommendation}${fv}${rer}]` : ""}.`);
         line(`  ${pos.rationale}`);

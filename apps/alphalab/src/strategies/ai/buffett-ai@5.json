@@ -1,0 +1,54 @@
+{
+  "id": "buffett-ai@5",
+  "philosophy": "buffett",
+  "name": "Buffett AI v5",
+  "description": "As v4 (the 25% cash cap wins over the 10% hurdle), plus: switch candidates compare each holding with the best feasible alternative at any return, over the holding's horizon net of costs; the decision gets more arithmetic (today's multiple against the exit multiple and the return it implies, the price that gives the hurdle, dividend cover, and the £ loss if the bear case happens); and every trade records who chose it and why. Same research as v3 and v4 (D15).",
+  "control": "buffett-quant@2",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
+  "promptVersion": "buffett-ai-prompts@5",
+  "shortlistSize": 25,
+  "research": {
+    "effort": "medium",
+    "maxTokens": 12000
+  },
+  "decision": {
+    "effort": "high",
+    "maxTokens": 32000
+  },
+  "documents": {
+    "maxCharsPerSection": 16000,
+    "eightKDays": 120
+  },
+  "budget": {
+    "monthlyCapGbp": 30
+  },
+  "cash": {
+    "hurdleAnnualReturn": 0.1,
+    "maxCashWeight": 0.25
+  },
+  "sizing": {
+    "bands": [
+      {
+        "downside": -0.25,
+        "maxWeight": 0.1
+      },
+      {
+        "downside": -0.4,
+        "maxWeight": 0.07
+      },
+      {
+        "downside": -0.6,
+        "maxWeight": 0.05
+      }
+    ],
+    "floorWeight": 0.03,
+    "lowConfidence": {
+      "below": 0.5,
+      "maxWeight": 0.05
+    }
+  },
+  "switching": {
+    "minAdvantage": 0.03
+  }
+}

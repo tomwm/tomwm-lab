@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { experimentView, experimentsList } from "@/lib/portfolios";
+import { ExperimentPicker } from "../experiment-picker";
 import { money, pct, ratio } from "@/lib/format";
 import { seriesStyle } from "@/lib/series";
 import { ValueChart } from "./value-chart";
@@ -14,15 +15,7 @@ export default async function PortfoliosPage({ searchParams }: { searchParams: P
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Portfolios</h1>
-        {exps.length > 1 && (
-          <div className="flex gap-2 mt-2 text-sm">
-            {exps.map((e) => (
-              <Link key={e.id} href={`/portfolios?experiment=${e.id}`} className={`px-2 py-0.5 rounded border ${e.id === id ? "border-accent text-fg" : "border-border text-muted hover:text-fg"}`}>
-                {e.name}
-              </Link>
-            ))}
-          </div>
-        )}
+        <ExperimentPicker exps={exps} current={id} base="/portfolios" />
       </div>
       {!v ? (
         <p className="text-sm text-muted">No experiment yet. Create one with <code>npm run job -- experiment --experiment=&lt;id&gt; --start=&lt;Friday&gt;</code>.</p>
