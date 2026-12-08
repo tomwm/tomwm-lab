@@ -12,7 +12,11 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env.local src/db/migrate.ts",
-    "job": "tsx --env-file-if-exists=.env.local src/jobs/run.ts"
+    "job": "tsx --env-file-if-exists=.env.local src/jobs/run.ts",
+    "app:install": "bash scripts/install-launcher.sh",
+    "app:start": "bash scripts/launcher.sh start",
+    "app:stop": "bash scripts/launcher.sh stop",
+    "app:status": "bash scripts/launcher.sh status"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

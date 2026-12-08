@@ -6,6 +6,8 @@ import type { NextConfig } from "next";
 const basePath = process.env.VERCEL ? "/alphalab" : "";
 
 const nextConfig: NextConfig = {
+  // The Dock app runs its own production build here, apart from `npm run dev`.
+  distDir: process.env.ALPHALAB_DIST || ".next",
   ...(basePath ? { basePath } : {}),
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   serverExternalPackages: ["@libsql/client", "libsql"],

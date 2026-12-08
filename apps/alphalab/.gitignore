@@ -7,3 +7,4 @@
 next-env.d.ts
 # local database and HTTP cache
 data/
+/.next-app/
