@@ -11,6 +11,12 @@ set -u
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p data/logs
+
+# One run at a time: wait (up to 3 hours) for a daily or weekly run to finish.
+if [ -z "${ALPHALAB_LOCKED:-}" ]; then
+  export ALPHALAB_LOCKED=1
+  exec /usr/bin/lockf -t 10800 data/run.lock /bin/bash "$0" "$@"
+fi
 exec >>data/logs/weekly.log 2>&1
 
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') weekly run"
